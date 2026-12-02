@@ -1,16 +1,17 @@
-name: Agency Sniper v6 — 4-Agent Bespoke AI Website Factory
+name: Agency Sniper v6.1 — Operator Command Center & Bespoke AI Factory
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Mode: auto_hunt (finds real local clients!) OR single_client (manual entry)"
+        description: "Mode: single_client (test 1 shop), auto_hunt (finds real local clients!), or refresh_dashboard"
         required: true
         default: "single_client"
         type: choice
         options:
           - single_client
           - auto_hunt
+          - refresh_dashboard
       category:
         description: "Target Business Niche"
         required: true
@@ -64,9 +65,6 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   agent-factory-and-deploy:
     environment:
@@ -87,7 +85,7 @@ jobs:
           pip install requests playwright
           playwright install chromium --with-deps
 
-      - name: Run 4-Agent Autonomous Website Factory
+      - name: Run 4-Agent Factory & Build Operator Screen
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -105,24 +103,32 @@ jobs:
             --phone "${{ github.event.inputs.phone }}" \
             --email "${{ github.event.inputs.email }}"
 
-      - name: Save Demos, QA Screenshots & Lead Registry
+      - name: Save Demos, Command Center & Lead Registry
         run: |
           git config user.name "agency-visual-ai-bot"
           git config user.email "bot@agencysniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(visual-ai): publish 4-agent QA-verified demos"
+            git commit -m "feat(command-center): update operator screen & 3-tier demos"
             git pull --rebase origin main || true
             git push
           fi
 
+      - name: Stage Clean Site Bundle for GitHub Pages
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html _site/
+          [ -d demos ] && cp -r demos _site/ || true
+          [ -d data ] && cp -r data _site/ || true
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Site Artifact
+      - name: Upload Clean GitHub Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
 
       - name: Deploy Live to GitHub Pages
         id: deployment
