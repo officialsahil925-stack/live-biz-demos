@@ -1,4 +1,4 @@
-name: Agency Sniper v5 — 4-Agent AI Website Factory
+name: Agency Sniper v6 — 4-Agent Bespoke AI Website Factory
 
 on:
   workflow_dispatch:
@@ -6,11 +6,11 @@ on:
       mode:
         description: "Mode: auto_hunt (finds real local clients!) OR single_client (manual entry)"
         required: true
-        default: "auto_hunt"
+        default: "single_client"
         type: choice
         options:
-          - auto_hunt
           - single_client
+          - auto_hunt
       category:
         description: "Target Business Niche"
         required: true
@@ -29,8 +29,18 @@ on:
         required: true
         default: "Howrah, Kolkata"
         type: string
+      business_name:
+        description: "[For single_client] Business Name (e.g. Drive & Shine)"
+        required: false
+        default: "Drive & Shine"
+        type: string
+      phone:
+        description: "[For single_client] 10-Digit WhatsApp Number"
+        required: false
+        default: "6292070697"
+        type: string
       batch_size:
-        description: "How many new clients to hunt & build in auto_hunt (1 to 5)"
+        description: "[For auto_hunt] How many new clients to hunt & build (1 to 5)"
         required: false
         default: "3"
         type: string
@@ -38,16 +48,6 @@ on:
         description: "Starting One-Time Price Pitch (e.g. ₹1,999)"
         required: false
         default: "₹1,999"
-        type: string
-      business_name:
-        description: "[Only for single_client] Business Name"
-        required: false
-        default: ""
-        type: string
-      phone:
-        description: "[Only for single_client] 10-Digit WhatsApp Number"
-        required: false
-        default: ""
         type: string
       email:
         description: "[Optional] Client Email for Auto-Mail"
@@ -64,8 +64,11 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
-  hunt-build-and-deploy:
+  agent-factory-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -79,12 +82,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies & Headless Browser QA
+      - name: Install Dependencies & Chromium Visual QA
         run: |
           pip install requests playwright
           playwright install chromium --with-deps
 
-      - name: Hunt Niche Clients, AI-Generate & Vision-Audit 3-Tier Websites
+      - name: Run 4-Agent Autonomous Website Factory
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -102,13 +105,13 @@ jobs:
             --phone "${{ github.event.inputs.phone }}" \
             --email "${{ github.event.inputs.email }}"
 
-      - name: Save Demos & Lead Registry to Repo
+      - name: Save Demos, QA Screenshots & Lead Registry
         run: |
-          git config user.name "agency-sniper-bot"
+          git config user.name "agency-visual-ai-bot"
           git config user.email "bot@agencysniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(agency): auto-hunt & publish AI-audited 3-tier demos"
+            git commit -m "feat(visual-ai): publish 4-agent QA-verified demos"
             git pull --rebase origin main || true
             git push
           fi
