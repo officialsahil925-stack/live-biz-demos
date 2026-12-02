@@ -1,245 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drive &amp; Shine | Expert Studio Edition</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #05080E; --surface: #0C121E; --surface2: #121B2B;
-      --accent: #10B981; --accent-soft: rgba(16, 185, 129, 0.12); --accent-glow: rgba(16, 185, 129, 0.25);
-      --text: #F8FAFC; --muted: #94A3B8; --border: rgba(255,255,255,0.09);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 90px; }
-    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(5,8,14,0.84); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
-    .topbar-in { max-width: 1080px; margin: 0 auto; padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 17px; }
-    .brand-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: #050811; display: grid; place-items: center; font-weight: 800; }
-    .nav-links { display: none; gap: 22px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; }
-    @media (min-width: 760px) { .nav-links { display: flex; } }
-    .nav-btn { text-decoration: none; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
-    .bento-hero { margin-top: 22px; display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 820px) { .bento-hero { grid-template-columns: 1.35fr 0.65fr; } }
-    .hero-main { position: relative; border-radius: 24px; overflow: hidden; padding: 38px 26px; background: var(--surface); border: 1px solid var(--border); min-height: 410px; display: flex; flex-direction: column; justify-content: flex-end; }
-    .hero-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.34; }
-    .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,14,0.35), rgba(5,8,14,0.92) 78%); }
-    .hero-inner { position: relative; z-index: 2; }
-    .live-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(15,23,42,0.82); border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 14px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; }
-    .hero-inner h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(30px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.9px; font-weight: 800; }
-    .hero-inner p { margin-top: 12px; color: #CBD5E1; font-size: 15.5px; max-width: 560px; }
-    .hero-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .bento-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 14px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
-    .bento-stat strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; color: var(--accent); font-weight: 800; }
-    .bento-stat span { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: #050811; text-decoration: none; border: none; cursor: pointer; font-weight: 800; font-size: 14.5px; padding: 14px 22px; border-radius: 13px; box-shadow: 0 10px 28px var(--accent-glow); }
-    .btn-glass { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); color: var(--text); text-decoration: none; border: 1px solid var(--border); font-weight: 700; font-size: 14.5px; padding: 14px 20px; border-radius: 13px; }
-    section.block { padding: 56px 0 8px; }
-    .sec-head { margin-bottom: 24px; }
-    .kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
-    .sec-head h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(24px, 4vw, 34px); font-weight: 800; margin-top: 4px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 15px; }
-    .service-card { background: linear-gradient(180deg, var(--surface2), var(--surface)); border: 1px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
-    .service-top { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; font-weight: 700; }
-    .service-num { color: var(--accent); }
-    .service-dur { color: #CBD5E1; background: rgba(255,255,255,0.07); padding: 3px 10px; border-radius: 999px; }
-    .service-card h3 { font-size: 17.5px; margin-bottom: 8px; }
-    .service-card p { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
-    .service-btn { align-self: flex-start; background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; }
-    .pkg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; }
-    .pkg-card.featured { border: 1.5px solid var(--accent); background: linear-gradient(180deg, var(--accent-soft), var(--surface) 45%); box-shadow: 0 18px 40px var(--accent-glow); }
-    .pkg-badge { align-self: flex-start; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-bottom: 12px; }
-    .pkg-card.featured .pkg-badge { background: var(--accent); color: #050811; }
-    .pkg-price { font-size: 25px; font-weight: 800; color: var(--accent); margin: 8px 0 16px; }
-    .pkg-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; flex: 1; margin-bottom: 20px; font-size: 14px; color: #E2E8F0; }
-    .pkg-card li span { color: var(--accent); font-weight: 800; margin-right: 8px; }
-    .pkg-cta { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; cursor: pointer; }
-    .pkg-card.featured .pkg-cta { background: var(--accent); color: #050811; }
-    .gal-item { position: relative; border-radius: 18px; overflow: hidden; height: 215px; border: 1px solid var(--border); background: var(--surface); }
-    .gal-item img { width: 100%; height: 100%; object-fit: cover; }
-    .gal-item figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 14px 12px; background: linear-gradient(transparent, rgba(5,8,14,0.92)); font-size: 13.5px; font-weight: 700; }
-    .rev-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-    .rev-stars { display: flex; gap: 3px; margin-bottom: 10px; }
-    .rev-card p { font-size: 14px; color: #E2E8F0; margin-bottom: 14px; }
-    .rev-auth strong { display: block; font-size: 14px; }
-    .rev-auth span { font-size: 12px; color: var(--muted); }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; margin-bottom: 10px; }
-    .faq-item summary { list-style: none; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; }
-    .faq-item p { margin-top: 10px; font-size: 14px; color: var(--muted); }
-    .book-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 800px) { .book-grid { grid-template-columns: 1.2fr 0.8fr; } }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
-    .panel label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
-    .panel input, .panel select { width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; }
-    .info-row { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-    .sticky-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(5,8,14,0.94); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 10px; justify-content: center; z-index: 50; }
-    .sticky-bar a { flex: 1; max-width: 240px; padding: 12px; font-size: 14px; }
-    footer { text-align: center; padding: 40px 18px 18px; font-size: 13px; color: var(--muted); }
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Drive &amp; Shine | Expert Studio Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#05080E; --surface:#0B111E; --surface2:#131D30; --accent:#10B981; --accent-soft:rgba(16, 185, 129, 0.14); --accent-glow:rgba(16, 185, 129, 0.28); --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.09); }
+  * { box-sizing:border-box; margin:0; padding:0; } html { scroll-behavior:smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding-bottom:90px; overflow-x:hidden; }
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(5,8,14,0.88); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .topbar-in { max-width:1080px; margin:0 auto; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }
+  .brand-icon { width:32px; height:32px; border-radius:9px; background:var(--accent); color:#050811; display:grid; place-items:center; font-weight:800; }
+  .nav-btn { text-decoration:none; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:700; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 18px; }
+  .bento-hero { margin-top:20px; display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:820px) { .bento-hero { grid-template-columns:1.35fr 0.65fr; } }
+  .hero-main { position:relative; border-radius:24px; overflow:hidden; padding:36px 24px; background:var(--surface); border:1px solid var(--border); min-height:390px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .hero-main img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; }
+  .hero-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(5,8,14,0.35),rgba(5,8,14,0.92) 78%); }
+  .hero-inner { position:relative; z-index:2; }
+  .live-pill { display:inline-flex; align-items:center; gap:8px; background:rgba(15,23,42,0.82); border:1px solid var(--border); padding:5px 13px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:12px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#22C55E; }
+  .hero-inner h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(30px,5vw,48px); line-height:1.08; font-weight:800; }
+  .hero-inner p { margin-top:10px; color:#CBD5E1; font-size:15.5px; }
+  .hero-side { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .bento-stat { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px 12px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  .bento-stat strong { font-size:24px; color:var(--accent); font-weight:800; }
+  .bento-stat span { font-size:12px; color:var(--muted); margin-top:4px; }
+  .hero-btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .btn-primary { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#050811; text-decoration:none; border:none; cursor:pointer; font-weight:800; padding:14px 22px; border-radius:13px; }
+  .btn-glass { display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.06); color:var(--text); text-decoration:none; border:1px solid var(--border); font-weight:700; padding:14px 20px; border-radius:13px; }
+  section.block { padding:52px 0 8px; }
+  .sec-head { margin-bottom:22px; }
+  .kicker { font-size:11.5px; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+  .sec-head h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,4vw,34px); font-weight:800; margin-top:4px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:15px; }
+  .service-card, .pkg-card, .rev-card, .panel { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }
+  .service-card, .pkg-card, .rev-card { display:flex; flex-direction:column; justify-content:space-between; }
+  .service-top { display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; font-weight:700; }
+  .service-num { color:var(--accent); } .service-dur { color:#CBD5E1; background:rgba(255,255,255,0.07); padding:3px 10px; border-radius:999px; }
+  .service-card h3 { font-size:17.5px; margin-bottom:8px; } .service-card p { font-size:14px; color:var(--muted); margin-bottom:14px; }
+  .service-btn { align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; }
+  .pkg-card.featured { border:1.5px solid var(--accent); background:linear-gradient(180deg,var(--accent-soft),var(--surface) 45%); }
+  .pkg-badge { align-self:flex-start; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); margin-bottom:10px; }
+  .pkg-card.featured .pkg-badge { background:var(--accent); color:#050811; }
+  .pkg-price { font-size:25px; font-weight:800; color:var(--accent); margin:8px 0 14px; }
+  .pkg-card ul { list-style:none; display:flex; flex-direction:column; gap:9px; flex:1; margin-bottom:18px; font-size:14px; color:#E2E8F0; }
+  .pkg-card li span { color:var(--accent); font-weight:800; margin-right:8px; }
+  .pkg-cta { width:100%; padding:13px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:800; cursor:pointer; }
+  .pkg-card.featured .pkg-cta { background:var(--accent); color:#050811; }
+  .gal-item { position:relative; border-radius:18px; overflow:hidden; height:210px; border:1px solid var(--border); }
+  .gal-item img { width:100%; height:100%; object-fit:cover; }
+  .gal-item figcaption { position:absolute; left:0; right:0; bottom:0; padding:20px 14px 12px; background:linear-gradient(transparent,rgba(5,8,14,0.92)); font-size:13.5px; font-weight:700; }
+  .rev-stars { display:flex; gap:3px; margin-bottom:10px; }
+  .faq-item { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:15px 18px; margin-bottom:10px; }
+  .faq-item summary { list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }
+  .faq-item p { margin-top:10px; font-size:14px; color:var(--muted); }
+  .book-grid { display:grid; grid-template-columns:1fr; gap:18px; }
+  @media (min-width:800px) { .book-grid { grid-template-columns:1.15fr 0.85fr; } }
+  .panel label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }
+  .panel input, .panel select { width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:15px; }
+  .info-row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .map-frame { width:100%; height:170px; border:0; border-radius:14px; margin-top:14px; filter:invert(90%) hue-rotate(180deg); }
+  .sticky-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(5,8,14,0.94); border-top:1px solid var(--border); padding:10px 14px; display:flex; gap:10px; justify-content:center; z-index:50; }
+  .sticky-bar a { flex:1; max-width:240px; padding:12px; font-size:14px; }
+  footer { text-align:center; padding:36px 18px 16px; font-size:13px; color:var(--muted); }
+</style></head><body>
   <div style="background:#0F172A;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;border-bottom:1px solid rgba(255,255,255,0.1);"><span style="color:#94A3B8;font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;">Compare 3 Designs:</span><a href="../professional/" style="color:#CBD5E1;text-decoration:none;font-weight:600;padding:5px 10px;border-radius:999px;font-size:11.5px;border:1px solid rgba(255,255,255,0.14);">1. Professional</a><span style="background:#10B981;color:#050811;font-weight:800;padding:5px 11px;border-radius:999px;font-size:11.5px;">2. Expert</span><a href="../world-class/" style="color:#CBD5E1;text-decoration:none;font-weight:600;padding:5px 10px;border-radius:999px;font-size:11.5px;border:1px solid rgba(255,255,255,0.14);">3. World-Class ✦</a></div>
-  <header class="topbar"><div class="topbar-in">
-    <a href="#" class="brand"><span class="brand-icon">D</span>Drive &amp; Shine</a>
-    <nav class="nav-links"><a href="#services">Services</a><a href="#packages">Packages</a><a href="#gallery">Work</a><a href="#reviews">Reviews</a><a href="#book">Book</a></nav>
-    <a class="nav-btn" href="tel:+916292070697">📞 Call</a>
-  </div></header>
-
+  <header class="topbar"><div class="topbar-in"><a href="#" class="brand"><span class="brand-icon">D</span>Drive &amp; Shine</a><a class="nav-btn" href="tel:+916292070697">📞 Call</a></div></header>
   <main class="wrap">
     <div class="bento-hero">
-      <div class="hero-main">
-        <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=80" alt="Drive &amp; Shine" onerror="this.style.display='none'" />
-        <div class="hero-shade"></div>
-        <div class="hero-inner">
-          <div class="live-pill"><span class="dot"></span> Open Today • 4.9★ Google Rated</div>
-          <h1>Drive &amp; Shine</h1>
-          <p>Swirl-free machine polishing, deep interior sanitization &amp; showroom-grade paint protection engineered for daily drivers and luxury rides.</p>
-          <div class="hero-btns">
-            <a class="btn-primary" href="#book">Book Polishing Slot on WhatsApp →</a>
-            <a class="btn-glass" href="#packages">Explore Packages</a>
-          </div>
-        </div>
-      </div>
-      <div class="hero-side"><div class="bento-stat reveal"><strong>1,200+</strong><span>Vehicles Detailed</span></div><div class="bento-stat reveal"><strong>3-Step</strong><span>Paint Correction</span></div><div class="bento-stat reveal"><strong>Same Day</strong><span>Bay Turnaround</span></div><div class="bento-stat reveal"><strong>100%</strong><span>Safe Compounds</span></div></div>
+      <div class="hero-main"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=80" alt="Drive &amp; Shine" /><div class="hero-shade"></div>
+      <div class="hero-inner"><div class="live-pill"><span class="dot"></span> Open Today • 4.9★ Google Rated</div><h1>Drive &amp; Shine</h1><p>Swirl-free machine polishing, deep interior sanitization &amp; showroom-grade paint protection engineered for daily drivers and luxury rides.</p>
+      <div class="hero-btns"><a class="btn-primary" href="#book">Book Polishing Slot on WhatsApp →</a><a class="btn-glass" href="#packages">Explore Packages</a></div></div></div>
+      <div class="hero-side"><div class="bento-stat"><strong>1,200+</strong><span>Vehicles Detailed</span></div><div class="bento-stat"><strong>3-Step</strong><span>Paint Correction</span></div><div class="bento-stat"><strong>Same Day</strong><span>Bay Turnaround</span></div><div class="bento-stat"><strong>100%</strong><span>Safe Compounds</span></div></div>
     </div>
-
-    <section class="block" id="services">
-      <div class="sec-head reveal"><div class="kicker">EXPERT SERVICES</div><h2>Engineered For Results</h2></div>
-      <div class="grid-3"><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">01</span><span class="service-dur">2–3 hrs • ₹1,499</span></div>
-                <h3>3-Step Machine Polishing</h3>
-                <p>Eliminates swirl marks, dull oxidation &amp; minor scratches for a deep wet-look mirror gloss.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('3-Step Machine Polishing')">Select &amp; Book →</button>
-            </article><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">02</span><span class="service-dur">2 hrs • ₹999</span></div>
-                <h3>Heavy Paint Rubbing &amp; Gloss</h3>
-                <p>Restores faded paintwork with calibrated rotary/DA compounds and protective wax seal.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('Heavy Paint Rubbing & Gloss')">Select &amp; Book →</button>
-            </article><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">03</span><span class="service-dur">90 mins • ₹799</span></div>
-                <h3>Deep Interior Vacuum &amp; Spa</h3>
-                <p>Complete seat extraction, roof-liner cleaning, AC vent sanitization &amp; matte dashboard dressing.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('Deep Interior Vacuum & Spa')">Select &amp; Book →</button>
-            </article><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">04</span><span class="service-dur">60 mins • ₹499</span></div>
-                <h3>Bike Full Detailing &amp; Shine</h3>
-                <p>Precision tank rubbing, alloy &amp; chrome polish, and matte-safe UV dressing for motorcycles.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('Bike Full Detailing & Shine')">Select &amp; Book →</button>
-            </article><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">05</span><span class="service-dur">45 mins • ₹599</span></div>
-                <h3>Headlight Restoration</h3>
-                <p>Clears yellow fogging and restores crystal-clear night visibility without replacing lamps.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('Headlight Restoration')">Select &amp; Book →</button>
-            </article><article class="service-card reveal">
-                <div class="service-top"><span class="service-num">06</span><span class="service-dur">4–6 hrs • ₹4,999</span></div>
-                <h3>Ceramic &amp; Graphene Coating</h3>
-                <p>Long-lasting hydrophobic shield against rain, dust, UV rays and hard water spots.</p>
-                <button type="button" class="service-btn" onclick="selectServiceAndScroll('Ceramic & Graphene Coating')">Select &amp; Book →</button>
-            </article></div>
-    </section>
-
-    <section class="block" id="packages">
-      <div class="sec-head reveal"><div class="kicker">CURATED PACKAGES</div><h2>Transparent Local Value</h2></div>
-      <div class="grid-3"><div class="pkg-card reveal">
-                <span class="pkg-badge">Bikes &amp; Quick Refresh</span>
-                <h3>Express Shine</h3>
-                <div class="pkg-price">₹499</div>
-                <ul><li><span>✓</span>Machine Gloss Polish</li><li><span>✓</span>Full Interior Vacuuming</li><li><span>✓</span>Dashboard &amp; Tyre Dressing</li><li><span>✓</span>Streak-Free Glass Finish</li></ul>
-                <button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Express Shine')">Book This Package</button>
-            </div><div class="pkg-card featured reveal">
-                <span class="pkg-badge">Most Popular</span>
-                <h3>Signature Mirror Detail</h3>
-                <div class="pkg-price">₹1,499</div>
-                <ul><li><span>✓</span>3-Step Rubbing &amp; Machine Polish</li><li><span>✓</span>Deep Interior Dry-Clean &amp; Spa</li><li><span>✓</span>Swirl &amp; Light Scratch Removal</li><li><span>✓</span>Hydrophobic Gloss Sealant</li></ul>
-                <button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Signature Mirror Detail')">Book This Package</button>
-            </div><div class="pkg-card reveal">
-                <span class="pkg-badge">Maximum Protection</span>
-                <h3>Ceramic &amp; PPF Shield</h3>
-                <div class="pkg-price">Custom Quote</div>
-                <ul><li><span>✓</span>Multi-Stage Paint Correction</li><li><span>✓</span>Ceramic / Graphene Gloss Coat</li><li><span>✓</span>Headlight &amp; Trim Restoration</li><li><span>✓</span>Complete Cabin Sanitization</li></ul>
-                <button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Ceramic & PPF Shield')">Book This Package</button>
-            </div></div>
-    </section>
-
-    <section class="block" id="gallery">
-      <div class="sec-head reveal"><div class="kicker">STUDIO STANDARDS</div><h2>Inside Our Work</h2></div>
-      <div class="grid-3"><figure class="gal-item reveal"><img src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=800&q=80" alt="Mirror Gloss Machine Polish" loading="lazy" onerror="this.style.display='none'" /><figcaption>Mirror Gloss Machine Polish</figcaption></figure><figure class="gal-item reveal"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Paint Correction &amp; Ceramic Coat" loading="lazy" onerror="this.style.display='none'" /><figcaption>Paint Correction &amp; Ceramic Coat</figcaption></figure><figure class="gal-item reveal"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80" alt="Showroom Exterior Detailing" loading="lazy" onerror="this.style.display='none'" /><figcaption>Showroom Exterior Detailing</figcaption></figure></div>
-    </section>
-
-    <section class="block" id="reviews">
-      <div class="sec-head reveal"><div class="kicker">SOCIAL PROOF</div><h2>Verified Local Reviews</h2></div>
-      <div class="grid-3"><article class="rev-card reveal">
-            <div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-            <p>“My 4-year-old car looked dull from daily dust. After their 3-step polishing and interior vacuum, the paint looks literally showroom new.”</p>
-            <div class="rev-auth"><strong>Arjun Chatterjee</strong><span>Swift &amp; Royal Enfield • Verified</span></div>
-        </article><article class="rev-card reveal">
-            <div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-            <p>“Super transparent pricing and zero shortcuts. They took proper time on the bonnet swirl marks and cleaned every corner inside.”</p>
-            <div class="rev-auth"><strong>Soham Sen</strong><span>Hyundai Creta • Verified</span></div>
-        </article><article class="rev-card reveal">
-            <div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-            <p>“Booked directly on WhatsApp and got a same-day slot. Best mirror finish in the area without overpriced showroom bills.”</p>
-            <div class="rev-auth"><strong>Ritwik Das</strong><span>Honda City • Verified</span></div>
-        </article></div>
-    </section>
-
-    <section class="block" id="faq">
-      <div class="sec-head reveal"><div class="kicker">FAQ</div><h2>Quick Answers</h2></div>
-      <details class="faq-item reveal"><summary>How long does a full car polishing &amp; interior clean take?<span>+</span></summary><p>Most signature detailing packages take 2.5 to 4 hours depending on vehicle size and paint condition.</p></details><details class="faq-item reveal"><summary>Is machine rubbing safe for original factory paint?<span>+</span></summary><p>Yes. We use pH-balanced, clear-coat safe compounds and calibrated foam pads to preserve factory paint thickness.</p></details><details class="faq-item reveal"><summary>Do you detail both cars and two-wheelers?<span>+</span></summary><p>Yes, we have dedicated bays and packages for hatchbacks, sedans, SUVs, superbikes and daily commuters.</p></details><details class="faq-item reveal"><summary>How do I confirm my slot?<span>+</span></summary><p>Tap the WhatsApp button, pick your preferred time, and we confirm your bay slot immediately — zero advance required.</p></details>
-    </section>
-
-    <section class="block" id="book">
-      <div class="sec-head reveal"><div class="kicker">INSTANT BOOKING</div><h2>Lock Your Slot on WhatsApp</h2></div>
+    <section class="block" id="services"><div class="sec-head"><div class="kicker">EXPERT SERVICES</div><h2>Engineered For Results</h2></div><div class="grid-3"><article class="service-card"><div class="service-top"><span class="service-num">01</span><span class="service-dur">2–3 hrs • ₹1,499</span></div><h3>3-Step Machine Polishing</h3><p>Eliminates swirl marks, dull oxidation &amp; minor scratches for a deep wet-look mirror gloss.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('3-Step Machine Polishing')">Select &amp; Book →</button></article><article class="service-card"><div class="service-top"><span class="service-num">02</span><span class="service-dur">2 hrs • ₹999</span></div><h3>Heavy Paint Rubbing &amp; Gloss</h3><p>Restores faded paintwork with calibrated rotary/DA compounds and protective wax seal.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('Heavy Paint Rubbing & Gloss')">Select &amp; Book →</button></article><article class="service-card"><div class="service-top"><span class="service-num">03</span><span class="service-dur">90 mins • ₹799</span></div><h3>Deep Interior Vacuum &amp; Spa</h3><p>Complete seat extraction, roof-liner cleaning, AC vent sanitization &amp; matte dashboard dressing.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('Deep Interior Vacuum & Spa')">Select &amp; Book →</button></article><article class="service-card"><div class="service-top"><span class="service-num">04</span><span class="service-dur">60 mins • ₹499</span></div><h3>Bike Full Detailing &amp; Shine</h3><p>Precision tank rubbing, alloy &amp; chrome polish, and matte-safe UV dressing for motorcycles.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('Bike Full Detailing & Shine')">Select &amp; Book →</button></article><article class="service-card"><div class="service-top"><span class="service-num">05</span><span class="service-dur">45 mins • ₹599</span></div><h3>Headlight Restoration</h3><p>Clears yellow fogging and restores crystal-clear night visibility without replacing lamps.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('Headlight Restoration')">Select &amp; Book →</button></article><article class="service-card"><div class="service-top"><span class="service-num">06</span><span class="service-dur">4–6 hrs • ₹4,999</span></div><h3>Ceramic &amp; Graphene Coating</h3><p>Long-lasting hydrophobic shield against rain, dust, UV rays and hard water spots.</p><button type="button" class="service-btn" onclick="selectServiceAndScroll('Ceramic & Graphene Coating')">Select &amp; Book →</button></article></div></section>
+    <section class="block" id="packages"><div class="sec-head"><div class="kicker">PACKAGES</div><h2>Transparent Local Value</h2></div><div class="grid-3"><div class="pkg-card"><span class="pkg-badge">Bikes &amp; Quick Refresh</span><h3>Express Shine</h3><div class="pkg-price">₹499</div><ul><li><span>✓</span>Machine Gloss Polish</li><li><span>✓</span>Full Interior Vacuuming</li><li><span>✓</span>Dashboard &amp; Tyre Dressing</li><li><span>✓</span>Streak-Free Glass Finish</li></ul><button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Express Shine')">Book This Package</button></div><div class="pkg-card featured"><span class="pkg-badge">Most Popular</span><h3>Signature Mirror Detail</h3><div class="pkg-price">₹1,499</div><ul><li><span>✓</span>3-Step Rubbing &amp; Machine Polish</li><li><span>✓</span>Deep Interior Dry-Clean &amp; Spa</li><li><span>✓</span>Swirl &amp; Light Scratch Removal</li><li><span>✓</span>Hydrophobic Gloss Sealant</li></ul><button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Signature Mirror Detail')">Book This Package</button></div><div class="pkg-card"><span class="pkg-badge">Maximum Protection</span><h3>Ceramic &amp; PPF Shield</h3><div class="pkg-price">Custom Quote</div><ul><li><span>✓</span>Multi-Stage Paint Correction</li><li><span>✓</span>Ceramic / Graphene Gloss Coat</li><li><span>✓</span>Headlight &amp; Trim Restoration</li><li><span>✓</span>Complete Cabin Sanitization</li></ul><button type="button" class="pkg-cta" onclick="selectServiceAndScroll('Package: Ceramic & PPF Shield')">Book This Package</button></div></div></section>
+    <section class="block" id="gallery"><div class="sec-head"><div class="kicker">STANDARDS</div><h2>Inside Our Work</h2></div><div class="grid-3"><figure class="gal-item"><img src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=800&q=80" alt="Mirror Gloss Machine Polish" /><figcaption>Mirror Gloss Machine Polish</figcaption></figure><figure class="gal-item"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Paint Correction &amp; Ceramic Coat" /><figcaption>Paint Correction &amp; Ceramic Coat</figcaption></figure><figure class="gal-item"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80" alt="Showroom Exterior Detailing" /><figcaption>Showroom Exterior Detailing</figcaption></figure></div></section>
+    <section class="block" id="reviews"><div class="sec-head"><div class="kicker">SOCIAL PROOF</div><h2>Verified Local Reviews</h2></div><div class="grid-3"><article class="rev-card"><div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p>“My 4-year-old car looked dull from daily dust. After their 3-step polishing and interior vacuum, the paint looks literally showroom new.”</p><div class="rev-auth"><strong>Arjun Chatterjee</strong><span>Swift &amp; Royal Enfield • Verified</span></div></article><article class="rev-card"><div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p>“Super transparent pricing and zero shortcuts. They took proper time on the bonnet swirl marks and cleaned every corner inside.”</p><div class="rev-auth"><strong>Soham Sen</strong><span>Hyundai Creta • Verified</span></div></article><article class="rev-card"><div class="rev-stars"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><p>“Booked directly on WhatsApp and got a same-day slot. Best mirror finish in the area without overpriced showroom bills.”</p><div class="rev-auth"><strong>Ritwik Das</strong><span>Honda City • Verified</span></div></article></div></section>
+    <section class="block" id="faq"><div class="sec-head"><div class="kicker">FAQ</div><h2>Quick Answers</h2></div><details class="faq-item"><summary>How long does a full car polishing &amp; interior clean take?<span>+</span></summary><p>Most signature detailing packages take 2.5 to 4 hours depending on vehicle size and paint condition.</p></details><details class="faq-item"><summary>Is machine rubbing safe for original factory paint?<span>+</span></summary><p>Yes. We use pH-balanced, clear-coat safe compounds and calibrated foam pads to preserve factory paint thickness.</p></details><details class="faq-item"><summary>Do you detail both cars and two-wheelers?<span>+</span></summary><p>Yes, we have dedicated bays and packages for hatchbacks, sedans, SUVs, superbikes and daily commuters.</p></details><details class="faq-item"><summary>How do I confirm my slot?<span>+</span></summary><p>Tap the WhatsApp button, pick your preferred time, and we confirm your bay slot immediately — zero advance required.</p></details></section>
+    <section class="block" id="book"><div class="sec-head"><div class="kicker">BOOKING</div><h2>Lock Your Slot on WhatsApp</h2></div>
       <div class="book-grid">
-        <div class="panel reveal">
-          <label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your full name" />
-          <label for="cservice">Service or Package</label><select id="cservice"><option value="3-Step Machine Polishing">3-Step Machine Polishing</option><option value="Heavy Paint Rubbing &amp; Gloss">Heavy Paint Rubbing &amp; Gloss</option><option value="Deep Interior Vacuum &amp; Spa">Deep Interior Vacuum &amp; Spa</option><option value="Bike Full Detailing &amp; Shine">Bike Full Detailing &amp; Shine</option><option value="Headlight Restoration">Headlight Restoration</option><option value="Ceramic &amp; Graphene Coating">Ceramic &amp; Graphene Coating</option><option value="Package: Express Shine">Package: Express Shine</option><option value="Package: Signature Mirror Detail">Package: Signature Mirror Detail</option><option value="Package: Ceramic &amp; PPF Shield">Package: Ceramic &amp; PPF Shield</option></select>
-          <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5:00 PM" />
-          <button type="button" class="btn-primary" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button>
-        </div>
-        <aside class="panel reveal">
-          <h3 style="margin-bottom:10px;">Studio Info</h3>
-          <div class="info-row"><span>Business</span><strong>Drive &amp; Shine</strong></div>
-          <div class="info-row"><span>Location</span><strong>Kolkata</strong></div>
-          <div class="info-row"><span>Phone</span><strong>+91 62920 70697</strong></div>
-          <div class="info-row"><span>Hours</span><strong>Mon–Sun: 9:30 AM – 8:30 PM</strong></div>
-          <a class="btn-glass" style="width:100%;margin-top:16px;" href="https://www.google.com/maps/search/?api=1&query=Drive%20%26%20Shine%20Kolkata" target="_blank" rel="noopener">📍 Google Maps Directions</a>
-        </aside>
+        <div class="panel"><label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your full name" />
+        <label for="cservice">Service or Package</label><select id="cservice"><option value="3-Step Machine Polishing">3-Step Machine Polishing</option><option value="Heavy Paint Rubbing &amp; Gloss">Heavy Paint Rubbing &amp; Gloss</option><option value="Deep Interior Vacuum &amp; Spa">Deep Interior Vacuum &amp; Spa</option><option value="Bike Full Detailing &amp; Shine">Bike Full Detailing &amp; Shine</option><option value="Headlight Restoration">Headlight Restoration</option><option value="Ceramic &amp; Graphene Coating">Ceramic &amp; Graphene Coating</option><option value="Package: Express Shine">Package: Express Shine</option><option value="Package: Signature Mirror Detail">Package: Signature Mirror Detail</option><option value="Package: Ceramic &amp; PPF Shield">Package: Ceramic &amp; PPF Shield</option></select>
+        <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5:00 PM" />
+        <button type="button" class="btn-primary" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button></div>
+        <aside class="panel"><h3>Studio Location</h3><div class="info-row"><span>Business</span><strong>Drive &amp; Shine</strong></div><div class="info-row"><span>Location</span><strong>Howrah, Kolkata</strong></div><div class="info-row"><span>Phone</span><strong>+91 62920 70697</strong></div><iframe class="map-frame" src="https://maps.google.com/maps?q=Drive%20%26%20Shine%20Howrah%2C%20Kolkata&t=&z=14&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Map"></iframe></aside>
       </div>
     </section>
   </main>
-
-  <footer>© 2026 Drive &amp; Shine • Kolkata</footer>
-  <div class="sticky-bar">
-    <a class="btn-primary" href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20saw%20your%20website%20and%20want%20to%20book%20a%20slot%20/%20get%20details." target="_blank" rel="noopener">💬 WhatsApp Now</a>
-    <a class="btn-glass" href="tel:+916292070697">📞 Call</a>
-  </div>
+  <footer>© 2026 Drive &amp; Shine • Howrah, Kolkata</footer>
+  <div class="sticky-bar"><a class="btn-primary" href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20saw%20your%20website%20and%20want%20to%20book%20a%20slot%20/%20get%20details." target="_blank" rel="noopener">💬 WhatsApp Now</a><a class="btn-glass" href="tel:+916292070697">📞 Call</a></div>
   <script>
-    function selectServiceAndScroll(val) {
-      var sel = document.getElementById('cservice');
-      for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === val) { sel.selectedIndex = i; break; } }
-      document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
-    }
-    function sendBooking() {
-      var n = document.getElementById('cname').value.trim() || 'Customer';
-      var s = document.getElementById('cservice').value;
-      var t = document.getElementById('ctime').value.trim() || 'Earliest available slot';
-      window.open('https://wa.me/916292070697?text=' + encodeURIComponent('Hi Drive &amp; Shine, my name is ' + n + '. I want to book: ' + s + ' (' + t + ').'), '_blank');
-    }
-    if ('IntersectionObserver' in window) {
-      var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); o.unobserve(e.target); } }); }, {threshold:0.1});
-      document.querySelectorAll('.reveal').forEach(function(el){ o.observe(el); });
-    } else { document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('visible'); }); }
+    function selectServiceAndScroll(v){var s=document.getElementById('cservice');for(var i=0;i<s.options.length;i++){if(s.options[i].value===v){s.selectedIndex=i;break;}}document.getElementById('book').scrollIntoView({behavior:'smooth'});}
+    function sendBooking(){var n=document.getElementById('cname').value.trim()||'Customer';var s=document.getElementById('cservice').value;var t=document.getElementById('ctime').value.trim()||'Earliest slot';window.open('https://wa.me/916292070697?text='+encodeURIComponent('Hi Drive &amp; Shine, I am '+n+'. Booking: '+s+' ('+t+').'),'_blank');}
   </script>
-</body>
-</html>
+</body></html>
