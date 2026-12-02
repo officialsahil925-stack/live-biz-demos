@@ -1,0 +1,77 @@
+name: Demo Sniper — 10-Second Live Client Website
+
+on:
+  workflow_dispatch:
+    inputs:
+      business_name:
+        description: "Client Shop / Clinic / Business Name (e.g. Roy Dental Clinic)"
+        required: true
+        type: string
+      category:
+        description: "Business Niche"
+        required: true
+        default: "dental_clinic"
+        type: choice
+        options:
+          - dental_clinic
+          - salon_spa
+          - car_detailing
+          - gym_fitness
+          - jewellery_store
+          - restaurant_cafe
+          - local_service
+      city_area:
+        description: "Area & City (e.g. Salt Lake, Kolkata)"
+        required: true
+        default: "Kolkata"
+        type: string
+      phone:
+        description: "Client WhatsApp Number (10 digits, e.g. 9830012345)"
+        required: true
+        type: string
+      rating:
+        description: "Google Rating Badge (e.g. 4.8★ Google Rated)"
+        required: false
+        default: "4.8★ Google Rated"
+        type: string
+      offer_price:
+        description: "Your One-Time Price Pitch (e.g. ₹1,999 or ₹2,999)"
+        required: false
+        default: "₹1,999"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-live-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Lightweight Dependencies
+        run: pip install requests
+
+      - name: Generate QA-Verified Live Demo Website
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+        run: |
+          python sniper_demo_factory.py             --business-name "${{ github.event.inputs.business_name }}"             --category "${{ github.event.inputs.category }}"             --city-area "${{ github.event.inputs.city_area }}"             --phone "${{ github.event.inputs.phone }}"             --rating "${{ github.event.inputs.rating }}"             --offer-price "${{ github.event.inputs.offer_price }}"
+
+      - name: Publish Live to GitHub Pages
+        run: |
+          git config user.name "demo-sniper-bot"
+          git config user.email "bot@demosniper.local"
+          git add demos/ data/ index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "feat(demo): publish live demo for ${{ github.event.inputs.business_name }}"
+            git pull --rebase origin main || true
+            git push
+          fi
