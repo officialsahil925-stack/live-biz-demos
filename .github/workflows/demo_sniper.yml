@@ -1,4 +1,4 @@
-name: Agency Sniper v6.1 — Operator Command Center & Bespoke AI Factory
+name: Agency Sniper v6.2 — Operator Command Center & Bespoke AI Factory
 
 on:
   workflow_dispatch:
@@ -114,22 +114,27 @@ jobs:
             git push
           fi
 
-      - name: Stage Clean Site Bundle for GitHub Pages
+      - name: Stage & Package GitHub Pages Tarball
         run: |
-          rm -rf _site
-          mkdir -p _site
+          rm -rf _site "${{ runner.temp }}/pages_pkg"
+          mkdir -p _site "${{ runner.temp }}/pages_pkg"
           cp index.html _site/
           [ -d demos ] && cp -r demos _site/ || true
           [ -d data ] && cp -r data _site/ || true
+          tar --dereference -cf "${{ runner.temp }}/pages_pkg/artifact.tar" -C _site .
+          ls -lh "${{ runner.temp }}/pages_pkg/artifact.tar"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Clean GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload GitHub Pages Artifact (v4 Native)
+        uses: actions/upload-artifact@v4
         with:
-          path: '_site'
+          name: github-pages
+          path: "${{ runner.temp }}/pages_pkg/artifact.tar"
+          retention-days: 1
 
       - name: Deploy Live to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        
