@@ -1,41 +1,51 @@
-name: Demo Sniper — 10-Second Live Client Website
+name: Demo Sniper — 3-Tier Agency Website Factory
 
 on:
   workflow_dispatch:
     inputs:
       business_name:
-        description: "Client Shop / Clinic / Business Name (e.g. Roy Dental Clinic)"
+        description: "Client Shop / Clinic / Business Name (e.g. Drive & Shine)"
         required: true
         type: string
       category:
         description: "Business Niche"
         required: true
-        default: "dental_clinic"
+        default: "car_detailing"
         type: choice
         options:
+          - car_detailing
           - dental_clinic
           - salon_spa
-          - car_detailing
           - gym_fitness
           - jewellery_store
           - restaurant_cafe
           - local_service
+      tier:
+        description: "Website UI/UX Tier (all_three builds all 3 + Comparison Portal!)"
+        required: true
+        default: "all_three"
+        type: choice
+        options:
+          - all_three
+          - world_class
+          - expert
+          - professional
       city_area:
-        description: "Area & City (e.g. Salt Lake, Kolkata)"
+        description: "Area & City (e.g. Howrah, Kolkata)"
         required: true
         default: "Kolkata"
         type: string
       phone:
-        description: "Client WhatsApp Number (10 digits, e.g. 9830012345)"
+        description: "Client WhatsApp Number (10 digits, e.g. 6292070697)"
         required: true
         type: string
       rating:
-        description: "Google Rating Badge (e.g. 4.8★ Google Rated)"
+        description: "Google Rating Badge (e.g. 4.9★ Google Rated)"
         required: false
-        default: "4.8★ Google Rated"
+        default: "4.9★ Google Rated"
         type: string
       offer_price:
-        description: "Your One-Time Price Pitch (e.g. ₹1,999 or ₹2,999)"
+        description: "Starting One-Time Price Pitch (e.g. ₹1,999 or ₹2,999)"
         required: false
         default: "₹1,999"
         type: string
@@ -67,7 +77,7 @@ jobs:
       - name: Install Lightweight Dependencies
         run: pip install requests
 
-      - name: Generate QA-Verified Live Demo Website
+      - name: Generate QA-Verified 3-Tier Website
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
@@ -75,6 +85,7 @@ jobs:
           python sniper_demo_factory.py \
             --business-name "${{ github.event.inputs.business_name }}" \
             --category "${{ github.event.inputs.category }}" \
+            --tier "${{ github.event.inputs.tier }}" \
             --city-area "${{ github.event.inputs.city_area }}" \
             --phone "${{ github.event.inputs.phone }}" \
             --rating "${{ github.event.inputs.rating }}" \
@@ -86,7 +97,7 @@ jobs:
           git config user.email "bot@demosniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(demo): publish live demo for ${{ github.event.inputs.business_name }}"
+            git commit -m "feat(demo): publish 3-tier demo for ${{ github.event.inputs.business_name }}"
             git pull --rebase origin main || true
             git push
           fi
