@@ -1,22 +1,309 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3-Tier AI Agency Showcase</title>
-<style>
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#05080F; color:#F8FAFC; margin:0; padding:34px 18px; }
-  .wrap { max-width:980px; margin:0 auto; }
-  h1 { font-size:30px; margin-bottom:6px; } .sub { color:#94A3B8; margin-bottom:28px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-  .card { display:block; text-decoration:none; color:inherit; background:#0D1422; border:1px solid rgba(255,255,255,0.09); border-radius:16px; padding:20px; }
-  .tag { font-size:11px; color:#10B981; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; }
-  h3 { margin:8px 0 4px; font-size:19px; } p { color:#94A3B8; font-size:13.5px; margin:0 0 14px; }
-  span { color:#F59E0B; font-size:13.5px; font-weight:700; }
-</style></head><body><div class="wrap">
-  <h1>Live Client Website Showcase</h1>
-  <div class="sub">AI-crafted &amp; visually audited Professional, Expert &amp; World-Class websites.</div>
-  <div class="grid"><a class="card" href="demos/drive-shine/">
-                <div class="tag">Automotive Detailing &amp; Gloss Studio</div>
-                <h3>Drive &amp; Shine</h3>
-                <p>Howrah, Kolkata • Flagship Engine • 92/100</p>
-                <span>Open 3-Tier Live Portal →</span>
-            </a></div>
-</div></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agency Sniper — Operator Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#05080F; --surface:#0C1322; --surface2:#121C30;
+      --accent:#10B981; --blue:#38BDF8; --amber:#F59E0B;
+      --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.10);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; padding-bottom:84px; }
+    .topbar {
+      position:sticky; top:0; z-index:40; background:rgba(5,8,15,0.92); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border); padding:12px 16px;
+    }
+    .topbar-in { max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .logo { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:8px; }
+    .logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); }
+    .run-btn {
+      text-decoration:none; background:var(--accent); color:#05080F; font-weight:800; font-size:12.5px;
+      padding:9px 14px; border-radius:10px; white-space:nowrap;
+    }
+    .wrap { max-width:1040px; margin:0 auto; padding:18px 16px; }
+
+    /* SECTION NAV TABS */
+    .sec-tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; }
+    .sec-tabs a {
+      text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border);
+      padding:8px 13px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap;
+    }
+
+    /* SECTION 1: PIPELINE KPIs */
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:24px; }
+    @media (min-width:720px) { .kpi-grid { grid-template-columns:repeat(4,1fr); } }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; }
+    .kpi strong { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; color:var(--accent); }
+    .kpi span { font-size:12px; color:var(--muted); }
+
+    .sec-block { margin-top:28px; }
+    .sec-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:800; margin-bottom:4px; }
+    .sec-sub { font-size:13.5px; color:var(--muted); margin-bottom:14px; }
+
+    /* SECTION 2: LEAD VERIFICATION PIPELINE */
+    .pipe-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width:760px) { .pipe-grid { grid-template-columns:repeat(3,1fr); } }
+    .pipe-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; }
+    .pipe-step { font-size:11px; font-weight:800; color:var(--blue); letter-spacing:1px; text-transform:uppercase; }
+    .pipe-card h4 { font-size:16px; margin:6px 0; }
+    .pipe-card p { font-size:13px; color:var(--muted); }
+
+    /* SECTION 3: CHANNELS & PAYLOAD CLARITY */
+    .chan-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:820px) { .chan-grid { grid-template-columns:repeat(3,1fr); } }
+    .chan-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .chan-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .st-pill { font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; }
+    .st-on { background:rgba(16,185,129,0.16); color:#10B981; }
+    .st-opt { background:rgba(245,158,11,0.16); color:#F59E0B; }
+    .payload-box {
+      background:#060A13; border:1px solid var(--border); border-radius:12px; padding:12px;
+      font-size:12px; color:#CBD5E1; white-space:pre-wrap; margin:10px 0; max-height:175px; overflow-y:auto;
+    }
+    .chan-foot { font-size:12px; color:var(--muted); }
+    .chan-foot a { color:var(--blue); text-decoration:none; font-weight:700; }
+
+    /* SECTION 4: LEADS & 3-TIER VAULT */
+    .filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .filter-bar select {
+      background:var(--surface); color:var(--text); border:1px solid var(--border);
+      padding:9px 12px; border-radius:10px; font-size:13px; font-weight:600;
+    }
+    .leads-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:820px) { .leads-grid { grid-template-columns:repeat(2,1fr); } }
+    .lead-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; }
+    .lc-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .badge-niche { font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase; }
+    .badge-src { font-size:10.5px; color:var(--muted); background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:999px; margin-left:6px; }
+    .stage-sel { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 8px; font-size:12px; font-weight:700; }
+    .lead-card h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; }
+    .lc-meta { font-size:13px; color:var(--muted); margin:4px 0 12px; }
+    .verify-box {
+      background:var(--surface2); border:1px solid var(--border); border-radius:13px; padding:11px 12px;
+      display:grid; grid-template-columns:1fr; gap:7px; margin-bottom:12px; font-size:12.5px;
+    }
+    .verify-box div { display:flex; justify-content:space-between; gap:8px; }
+    .verify-box span { color:var(--muted); text-align:right; }
+    .tier-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+    .t-btn {
+      text-align:center; text-decoration:none; background:rgba(255,255,255,0.06); color:var(--text);
+      padding:8px 4px; border-radius:9px; font-size:11.5px; font-weight:700; border:1px solid var(--border);
+    }
+    .t-btn.wc { background:rgba(16,185,129,0.14); color:var(--accent); border-color:var(--accent); }
+    .proof-row { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted); margin-bottom:12px; }
+    .proof-row a { color:var(--blue); text-decoration:none; font-weight:600; }
+    .action-row { display:flex; gap:8px; }
+    .btn-wa {
+      flex:1; text-align:center; text-decoration:none; background:var(--accent); color:#05080F;
+      font-weight:800; font-size:13.5px; padding:12px; border-radius:11px;
+    }
+    .btn-copy {
+      background:rgba(255,255,255,0.07); color:var(--text); border:1px solid var(--border);
+      font-weight:700; font-size:13px; padding:12px 14px; border-radius:11px; cursor:pointer;
+    }
+    .empty-box { background:var(--surface); border:1px dashed var(--border); border-radius:18px; padding:28px; text-align:center; color:var(--muted); }
+    .empty-box strong { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="logo"><span class="logo-dot"></span>Agency Sniper Control Room</div>
+      <a class="run-btn" href="https://github.com/officialsahil925-stack/live-biz-demos/actions/workflows/demo_sniper.yml" target="_blank">🚀 Run New Hunt</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="sec-tabs">
+      <a href="#sec-overview">1. Overview</a>
+      <a href="#sec-verify">2. Lead Verification</a>
+      <a href="#sec-channels">3. WhatsApp &amp; Telegram Share</a>
+      <a href="#sec-leads">4. Live Client Vault (1)</a>
+    </nav>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="sec-overview">
+      <div class="kpi-grid">
+        <div class="kpi"><strong>1</strong><span>Verified Leads &amp; Demos</span></div>
+        <div class="kpi"><strong>3</strong><span>Live Websites (3 Tiers Each)</span></div>
+        <div class="kpi"><strong>ON ✅</strong><span>Gemini 2.5 Visual AI</span></div>
+        <div class="kpi"><strong>0</strong><span>Public Emails Captured</span></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HOW LEADS ARE GENERATED & VERIFIED -->
+    <section class="sec-block" id="sec-verify">
+      <div class="sec-title">2. Lead Generation &amp; Verification Pipeline</div>
+      <p class="sec-sub">Har lead ko outreach list mein laane se pehle yeh 3 automatic filters pass karne padte hain:</p>
+      <div class="pipe-grid">
+        <div class="pipe-card">
+          <div class="pipe-step">Step 1 • Discovery Radar</div>
+          <h4>No-Website Filter</h4>
+          <p>OpenStreetMap Overpass API Kolkata/Howrah ke selected niche scan karta hai aur sirf un shops/clinics ko rakhta hai jinke paas <strong>website nahi hai</strong>.</p>
+        </div>
+        <div class="pipe-card">
+          <div class="pipe-step">Step 2 • Contact Check</div>
+          <h4>10-Digit Indian Mobile Lock</h4>
+          <p>Landlines (`033...`) aur invalid numbers reject hote hain — sirf valid `+91` WhatsApp-capable mobile numbers hi save hote hain.</p>
+        </div>
+        <div class="pipe-card">
+          <div class="pipe-step">Step 3 • Visual AI QA</div>
+          <h4>Playwright + Gemini Vision</h4>
+          <p>Har client ke 3 designs (`Professional`, `Expert`, `World-Class`) real `390×844` mobile browser mein render hokar `0–100` score pass karte hain.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EXACT WHATSAPP, TELEGRAM & EMAIL SHARE CLARITY -->
+    <section class="sec-block" id="sec-channels">
+      <div class="sec-title">3. Kahan Kya Share Hoga (Exact Output Preview)</div>
+      <p class="sec-sub">Teeno channels ka exact message aur destination yahan locked hai:</p>
+      <div class="chan-grid">
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>📱 Client WhatsApp (1-Tap)</strong><span class="st-pill st-on">100% Ready</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Tumhare Vivo V23 WhatsApp se seedha client ke number par yeh personalized message + live link open hoga:</p>
+            <div class="payload-box">Namaste [Business Name] team! Maine aapka business listing dekha ([Area]) — aapki local reputation kaafi achi hai par online booking website missing thi. Maine aapke liye 3 alag-alag live website designs (Professional, Expert &amp; World-Class) ready kiye hain — ek baar dekhiye: https://officialsahil925-stack.github.io/live-biz-demos/demos/[client-slug]/
+
+Jo design aapko sabse zyada pasand aaye, woh aaj hi sirf ₹1,999 (one-time) se aapke final details &amp; Google Maps ke saath live ho jayega. Koi monthly fee nahi.</div>
+          </div>
+          <div class="chan-foot">Zero WhatsApp ban risk • 1 tap per client</div>
+        </div>
+
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>✈️ Admin Telegram DM</strong><span class="st-pill st-opt">Optional Secret</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Naya lead bante hi tumhare Telegram par instant alert card + 3 inline buttons aayenge:</p>
+            <div class="payload-box">🎯 4-AGENT CLIENT READY
+🏢 [Business Name]
+📍 Area: [Howrah/Kolkata]
+📞 Phone: +91 XXXXX XXXXX
+🛡️ Visual QA: Gemini 2.5 • 94/100
+🌐 3-Tier Live Portal: https://officialsahil925-stack.github.io/live-biz-demos/demos/...
+
+[⚡ 1-Tap Send Pitch on WhatsApp]
+[👀 Open Live Site] [📍 Google Maps]</div>
+          </div>
+          <div class="chan-foot">Optional: <a href="https://github.com/officialsahil925-stack/live-biz-demos/settings/secrets/actions" target="_blank">Add TELEGRAM_BOT_TOKEN &amp; TELEGRAM_ADMIN_CHAT_ID</a></div>
+        </div>
+
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>📧 Client Auto-Email</strong><span class="st-pill st-opt">Optional Secret</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Agar business listing par email milega toh bot khud HTML proposal email bhej dega:</p>
+            <div class="payload-box">Subject: Custom Mobile Booking Website Preview for [Business Name]
+
+Namaste [Business Name] team,
+We created 3 live website previews (Professional, Expert &amp; World-Class) for your business:
+[View Your 3 Live Website Designs →]
+One-time launch: ₹1,999 (zero monthly fee).</div>
+          </div>
+          <div class="chan-foot">Optional: <a href="https://github.com/officialsahil925-stack/live-biz-demos/settings/secrets/actions" target="_blank">Add GMAIL_USER &amp; GMAIL_APP_PASSWORD</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE CLIENT LEADS & 3-TIER VAULT -->
+    <section class="sec-block" id="sec-leads">
+      <div class="sec-title">4. Verified Client Vault &amp; 1-Tap Outreach (1)</div>
+      <p class="sec-sub">Har client ke teeno live websites preview karo aur 1-tap mein WhatsApp pitch bhejo:</p>
+      <div class="filter-bar">
+        <select id="catFilter" onchange="filterLeads()">
+          <option value="ALL">All Niches (1)</option>
+          <option value="car_detailing">Car Detailing</option>
+          <option value="dental_clinic">Dental Clinic</option>
+          <option value="salon_spa">Salon &amp; Spa</option>
+          <option value="gym_fitness">Gym &amp; Fitness</option>
+          <option value="jewellery_store">Jewellery Store</option>
+          <option value="restaurant_cafe">Restaurant &amp; Cafe</option>
+          <option value="local_service">Local Service</option>
+        </select>
+      </div>
+      <div class="leads-grid" id="leadsGrid">
+        <article class="lead-card" data-slug="drive-shine" data-cat="car_detailing">
+          <div class="lc-top">
+            <div>
+              <span class="badge-niche">Automotive Detailing &amp; Gloss Studio</span>
+              <span class="badge-src">Manual Entry</span>
+            </div>
+            <select class="stage-sel" onchange="saveStage('drive-shine', this.value)" aria-label="Deal Stage">
+              <option value="NEW">🟡 New Lead</option>
+              <option value="PITCHED">🔵 WhatsApp Sent</option>
+              <option value="FOLLOWUP">🟠 Follow-Up</option>
+              <option value="CLOSED">🟢 Closed ₹ Paid</option>
+            </select>
+          </div>
+
+          <h3>Drive &amp; Shine</h3>
+          <div class="lc-meta">📍 Howrah, Kolkata &nbsp;•&nbsp; 📞 <code>+91 62920 70697</code></div>
+
+          <div class="verify-box">
+            <div><strong>✅ Website Missing Verified</strong><span>High-intent buyer</span></div>
+            <div><strong>🛡️ Flagship Engine • 92/100</strong><span>PASSED 92/100 (Mobile + Desktop Verified)</span></div>
+            <div><strong>📧 Email Dispatch</strong><span>No public email listed</span></div>
+          </div>
+
+          <div class="tier-row">
+            <a class="t-btn" href="demos/drive-shine/" target="_blank">3-Tier Portal</a>
+            <a class="t-btn" href="demos/drive-shine/professional/" target="_blank">1. Pro</a>
+            <a class="t-btn" href="demos/drive-shine/expert/" target="_blank">2. Expert</a>
+            <a class="t-btn wc" href="demos/drive-shine/world-class/" target="_blank">3. World-Class ✦</a>
+          </div>
+
+          <div class="proof-row">
+            <a href="demos/drive-shine/world-class/preview-mobile.png" target="_blank">📱 Mobile QA Shot</a>
+            <span>•</span>
+            <a href="demos/drive-shine/world-class/preview-desktop.png" target="_blank">🖥️ Desktop QA Shot</a>
+            <span>•</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=Drive%20%26%20Shine%20Howrah%2C%20Kolkata" target="_blank">📍 Google Maps</a>
+          </div>
+
+          <div class="action-row">
+            <a class="btn-wa" href="https://wa.me/916292070697?text=Namaste%20Drive%20%26%20Shine%20team%21%20Maine%20aapka%20business%20listing%20dekha%20%28Howrah%2C%20Kolkata%29%20%E2%80%94%20aapki%20local%20reputation%20kaafi%20achi%20hai%20par%20online%20booking%20website%20missing%20thi.%20Maine%20aapke%20liye%203%20alag-alag%20live%20website%20designs%20%28Professional%2C%20Expert%20%26%20World-Class%29%20ready%20kiye%20hain%20%E2%80%94%20ek%20baar%20dekhiye%3A%20https%3A//officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/%0A%0AJo%20design%20aapko%20sabse%20zyada%20pasand%20aaye%2C%20woh%20aaj%20hi%20sirf%20%E2%82%B91%2C999%20%28one-time%29%20se%20aapke%20final%20details%20%26%20Google%20Maps%20ke%20saath%20live%20ho%20jayega.%20Koi%20monthly%20fee%20nahi." target="_blank" onclick="markPitched('drive-shine')">⚡ 1-Tap Send on WhatsApp</a>
+            <button type="button" class="btn-copy" onclick="copyPitch(this)" data-pitch="Namaste Drive &amp; Shine team! Maine aapka business listing dekha (Howrah, Kolkata) — aapki local reputation kaafi achi hai par online booking website missing thi. Maine aapke liye 3 alag-alag live website designs (Professional, Expert &amp; World-Class) ready kiye hain — ek baar dekhiye: https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/
+
+Jo design aapko sabse zyada pasand aaye, woh aaj hi sirf ₹1,999 (one-time) se aapke final details &amp; Google Maps ke saath live ho jayega. Koi monthly fee nahi.">📋 Copy Pitch</button>
+          </div>
+        </article>
+        </div>
+    </section>
+  </main>
+
+  <script>
+    function saveStage(slug, val) {
+      try { localStorage.setItem('sniper_stage_' + slug, val); } catch (e) {}
+    }
+    function markPitched(slug) {
+      saveStage(slug, 'PITCHED');
+      var card = document.querySelector('.lead-card[data-slug="' + slug + '"]');
+      if (card) { var sel = card.querySelector('.stage-sel'); if (sel) sel.value = 'PITCHED'; }
+    }
+    function copyPitch(btn) {
+      var txt = btn.getAttribute('data-pitch') || '';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function() {
+          var old = btn.textContent; btn.textContent = 'Copied ✅';
+          setTimeout(function() { btn.textContent = old; }, 1600);
+        });
+      }
+    }
+    function filterLeads() {
+      var v = document.getElementById('catFilter').value;
+      document.querySelectorAll('.lead-card').forEach(function(el) {
+        el.style.display = (v === 'ALL' || el.getAttribute('data-cat') === v) ? '' : 'none';
+      });
+    }
+    document.querySelectorAll('.lead-card').forEach(function(card) {
+      var slug = card.getAttribute('data-slug');
+      try {
+        var saved = localStorage.getItem('sniper_stage_' + slug);
+        if (saved) { var sel = card.querySelector('.stage-sel'); if (sel) sel.value = saved; }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
