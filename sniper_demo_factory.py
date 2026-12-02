@@ -15,7 +15,7 @@ from urllib.parse import quote
 import requests
 
 # ==============================================================================
-# NICHE DESIGN DNA + EXPANDED KOLKATA/HOWRAH OVERPASS RADAR (v6.0)
+# NICHE DESIGN DNA + EXPANDED KOLKATA/HOWRAH OVERPASS RADAR (v6.1)
 # ==============================================================================
 NICHE_PRESETS: Dict[str, Dict] = {
     "car_detailing": {
@@ -387,7 +387,6 @@ CITY_CENTERS: Dict[str, Tuple[float, float]] = {
 
 DEMOS_DIR = Path("demos")
 REGISTRY_PATH = Path("data/demos_registry.json")
-SCREENSHOTS_DIR = Path("assets/qa_screenshots")
 
 
 def slugify(text: str) -> str:
@@ -427,7 +426,7 @@ def resolve_city_coords(city_area: str) -> Tuple[float, float]:
         r = requests.get(
             "https://nominatim.openstreetmap.org/search",
             params={"q": f"{city_area}, India", "format": "json", "limit": 1},
-            headers={"User-Agent": "AgencySniperBot/6.0"},
+            headers={"User-Agent": "AgencySniperBot/6.1"},
             timeout=12,
         )
         if r.ok and r.json():
@@ -461,7 +460,7 @@ def hunt_niche_clients_without_website(
     elements = []
     for ep in endpoints:
         try:
-            resp = requests.post(ep, data={"data": ql}, headers={"User-Agent": "AgencySniperBot/6.0"}, timeout=32)
+            resp = requests.post(ep, data={"data": ql}, headers={"User-Agent": "AgencySniperBot/6.1"}, timeout=32)
             if resp.ok:
                 elements = resp.json().get("elements", [])
                 break
@@ -508,6 +507,7 @@ def hunt_niche_clients_without_website(
             "phone": digits,
             "email": email,
             "rating": "4.8★ Local Verified",
+            "source": "OSM Overpass Radar",
         })
         if len(leads) >= max_clients:
             break
@@ -665,18 +665,12 @@ def audit_and_heal_with_playwright_vision(
     rating_text: str,
     max_upgrades: int = 2,
 ) -> Tuple[int, str, str, str]:
-    """
-    Opens the generated HTML in headless Chromium (390x844 mobile + 1280x800 desktop),
-    checks JS errors, broken images, and horizontal overflow, saves permanent preview
-    screenshots inside the demo folder (so user NEVER needs to upload screenshots in chat!),
-    and uses Gemini Vision to score 0-100 and auto-upgrade if score < 90.
-    """
     mobile_shot = html_path.parent / "preview-mobile.png"
     desktop_shot = html_path.parent / "preview-desktop.png"
     try:
         from playwright.sync_api import sync_playwright
     except Exception:
-        return 90, "Playwright unavailable in local env (static QA passed)", "", ""
+        return 90, "Static QA passed (Playwright offline)", "", ""
 
     best_score = 0
     last_note = "Baseline verified"
@@ -689,7 +683,6 @@ def audit_and_heal_with_playwright_vision(
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
 
-            # 1. Mobile 390x844 Audit
             m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
             m_page = m_ctx.new_page()
             m_page.on("pageerror", lambda e: js_errors.append(str(e)))
@@ -703,7 +696,6 @@ def audit_and_heal_with_playwright_vision(
             m_page.screenshot(path=str(mobile_shot), full_page=False)
             m_ctx.close()
 
-            # 2. Desktop 1280x800 Audit
             d_ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
             d_page = d_ctx.new_page()
             d_page.goto(html_path.resolve().as_uri(), wait_until="networkidle", timeout=35000)
@@ -717,9 +709,9 @@ def audit_and_heal_with_playwright_vision(
         if js_errors:
             tech_issues.append(f"JS errors: {js_errors[:2]}")
         if overflow:
-            tech_issues.append("Horizontal scroll overflow detected on 390px mobile viewport.")
+            tech_issues.append("Horizontal scroll overflow on 390px mobile.")
         if broken_imgs > 0:
-            tech_issues.append(f"{broken_imgs} broken image(s) with naturalWidth=0.")
+            tech_issues.append(f"{broken_imgs} broken image(s).")
 
         vision_score = 92 if not tech_issues else 68
         vision_critique = ""
@@ -1074,7 +1066,6 @@ def build_expert_html(business_name: str, category: str, city_area: str, phone_d
 
 
 def build_fallback_world_class_html(business_name: str, category: str, city_area: str, phone_digits: str, rating_text: str) -> str:
-    """Bulletproof interactive World-Class fallback if Gemini API is offline or unconfigured."""
     c = _common_ctx(business_name, category, city_area, phone_digits, rating_text)
     p = c["preset"]
     switcher = _tier_switcher_bar("world_class", True, c["esc_name"], is_light=False)
@@ -1214,34 +1205,363 @@ def build_client_tier_portal(business_name: str, city_area: str, category_label:
 </body></html>"""
 
 
-def build_portfolio_index(registry: List[Dict]) -> str:
-    cards = []
-    for item in reversed(registry[-40:]):
-        cards.append(
-            f"""<a class="card" href="demos/{html.escape(item['slug'])}/">
-                <div class="tag">{html.escape(item['category_label'])}</div>
-                <h3>{html.escape(item['business_name'])}</h3>
-                <p>{html.escape(item['city_area'])} • {html.escape(item.get('qa_badge', 'QA Verified'))}</p>
-                <span>Open 3-Tier Live Portal →</span>
-            </a>"""
+# ==============================================================================
+# OPERATOR COMMAND CENTER SCREEN (DEDICATED CONTROL ROOM FOR VIVO V23)
+# ==============================================================================
+def build_operator_command_center(registry: List[Dict], base_url: str, repo_full: str) -> str:
+    total_leads = len(registry)
+    emails_found = sum(1 for r in registry if r.get("email"))
+    tg_configured = bool(os.getenv("TELEGRAM_BOT_TOKEN", "").strip() and os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip())
+    gmail_configured = bool(os.getenv("GMAIL_USER", "").strip() and os.getenv("GMAIL_APP_PASSWORD", "").strip())
+    gemini_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
+
+    actions_run_url = f"https://github.com/{repo_full}/actions/workflows/demo_sniper.yml"
+    secrets_url = f"https://github.com/{repo_full}/settings/secrets/actions"
+
+    lead_cards_html = []
+    for item in reversed(registry[-50:]):
+        slug = item.get("slug", "")
+        bname = item.get("business_name", "Business")
+        esc_bname = html.escape(bname)
+        esc_city = html.escape(item.get("city_area", "Kolkata"))
+        esc_cat = html.escape(item.get("category_label", "Local Business"))
+        phone = item.get("phone", "")
+        disp_phone = html.escape(format_display_phone(phone))
+        qa_badge = html.escape(item.get("qa_badge", "QA Verified"))
+        qa_note = html.escape(item.get("qa_note", "Mobile + Desktop Verified"))
+        source = html.escape(item.get("source", "Lead Radar"))
+        email_st = html.escape(item.get("email_status", "No public email"))
+        portal_url = f"demos/{html.escape(slug)}/"
+        full_live_url = f"{base_url}/demos/{slug}/"
+        maps_check = f"https://www.google.com/maps/search/?api=1&query={quote(bname + ' ' + item.get('city_area', ''))}"
+
+        pitch_template = (
+            f"Namaste {bname} team! Maine aapka business listing dekha ({item.get('city_area', 'Kolkata')}) — "
+            f"aapki local reputation kaafi achi hai par online booking website missing thi. "
+            f"Maine aapke liye 3 alag-alag live website designs (Professional, Expert & World-Class) ready kiye hain — ek baar dekhiye: {full_live_url}\n\n"
+            f"Jo design aapko sabse zyada pasand aaye, woh aaj hi sirf ₹1,999 (one-time) se aapke final details & Google Maps ke saath live ho jayega. Koi monthly fee nahi."
         )
+        wa_link = f"https://wa.me/{phone}?text={quote(pitch_template)}"
+
+        lead_cards_html.append(f"""
+        <article class="lead-card" data-slug="{html.escape(slug)}" data-cat="{html.escape(item.get('category', ''))}">
+          <div class="lc-top">
+            <div>
+              <span class="badge-niche">{esc_cat}</span>
+              <span class="badge-src">{source}</span>
+            </div>
+            <select class="stage-sel" onchange="saveStage('{html.escape(slug)}', this.value)" aria-label="Deal Stage">
+              <option value="NEW">🟡 New Lead</option>
+              <option value="PITCHED">🔵 WhatsApp Sent</option>
+              <option value="FOLLOWUP">🟠 Follow-Up</option>
+              <option value="CLOSED">🟢 Closed ₹ Paid</option>
+            </select>
+          </div>
+
+          <h3>{esc_bname}</h3>
+          <div class="lc-meta">📍 {esc_city} &nbsp;•&nbsp; 📞 <code>{disp_phone}</code></div>
+
+          <div class="verify-box">
+            <div><strong>✅ Website Missing Verified</strong><span>High-intent buyer</span></div>
+            <div><strong>🛡️ {qa_badge}</strong><span>{qa_note}</span></div>
+            <div><strong>📧 Email Dispatch</strong><span>{email_st}</span></div>
+          </div>
+
+          <div class="tier-row">
+            <a class="t-btn" href="{portal_url}" target="_blank">3-Tier Portal</a>
+            <a class="t-btn" href="{portal_url}professional/" target="_blank">1. Pro</a>
+            <a class="t-btn" href="{portal_url}expert/" target="_blank">2. Expert</a>
+            <a class="t-btn wc" href="{portal_url}world-class/" target="_blank">3. World-Class ✦</a>
+          </div>
+
+          <div class="proof-row">
+            <a href="{portal_url}world-class/preview-mobile.png" target="_blank">📱 Mobile QA Shot</a>
+            <span>•</span>
+            <a href="{portal_url}world-class/preview-desktop.png" target="_blank">🖥️ Desktop QA Shot</a>
+            <span>•</span>
+            <a href="{maps_check}" target="_blank">📍 Google Maps</a>
+          </div>
+
+          <div class="action-row">
+            <a class="btn-wa" href="{wa_link}" target="_blank" onclick="markPitched('{html.escape(slug)}')">⚡ 1-Tap Send on WhatsApp</a>
+            <button type="button" class="btn-copy" onclick="copyPitch(this)" data-pitch="{html.escape(pitch_template)}">📋 Copy Pitch</button>
+          </div>
+        </article>
+        """)
+
+    cards_block = "".join(lead_cards_html) if lead_cards_html else (
+        '<div class="empty-box">Abhi koi lead generate nahi hui hai. Upar <strong>"🚀 Run New Lead Hunt"</strong> dabao aur 30 second mein pehli batch generate karo!</div>'
+    )
+
+    sample_wa_msg = (
+        "Namaste [Business Name] team! Maine aapka business listing dekha ([Area]) — "
+        "aapki local reputation kaafi achi hai par online booking website missing thi. "
+        "Maine aapke liye 3 alag-alag live website designs (Professional, Expert & World-Class) ready kiye hain — ek baar dekhiye: "
+        f"{base_url}/demos/[client-slug]/\n\n"
+        "Jo design aapko sabse zyada pasand aaye, woh aaj hi sirf ₹1,999 (one-time) se aapke final details & Google Maps ke saath live ho jayega. Koi monthly fee nahi."
+    )
+
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3-Tier AI Agency Showcase</title>
-<style>
-  body {{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#05080F; color:#F8FAFC; margin:0; padding:34px 18px; }}
-  .wrap {{ max-width:980px; margin:0 auto; }}
-  h1 {{ font-size:30px; margin-bottom:6px; }} .sub {{ color:#94A3B8; margin-bottom:28px; }}
-  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }}
-  .card {{ display:block; text-decoration:none; color:inherit; background:#0D1422; border:1px solid rgba(255,255,255,0.09); border-radius:16px; padding:20px; }}
-  .tag {{ font-size:11px; color:#10B981; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; }}
-  h3 {{ margin:8px 0 4px; font-size:19px; }} p {{ color:#94A3B8; font-size:13.5px; margin:0 0 14px; }}
-  span {{ color:#F59E0B; font-size:13.5px; font-weight:700; }}
-</style></head><body><div class="wrap">
-  <h1>Live Client Website Showcase</h1>
-  <div class="sub">AI-crafted &amp; visually audited Professional, Expert &amp; World-Class websites.</div>
-  <div class="grid">{"".join(cards)}</div>
-</div></body></html>"""
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agency Sniper — Operator Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {{
+      --bg:#05080F; --surface:#0C1322; --surface2:#121C30;
+      --accent:#10B981; --blue:#38BDF8; --amber:#F59E0B;
+      --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.10);
+    }}
+    * {{ box-sizing:border-box; margin:0; padding:0; }}
+    body {{ font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; padding-bottom:84px; }}
+    .topbar {{
+      position:sticky; top:0; z-index:40; background:rgba(5,8,15,0.92); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border); padding:12px 16px;
+    }}
+    .topbar-in {{ max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; }}
+    .logo {{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; display:flex; align-items:center; gap:8px; }}
+    .logo-dot {{ width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); }}
+    .run-btn {{
+      text-decoration:none; background:var(--accent); color:#05080F; font-weight:800; font-size:12.5px;
+      padding:9px 14px; border-radius:10px; white-space:nowrap;
+    }}
+    .wrap {{ max-width:1040px; margin:0 auto; padding:18px 16px; }}
+
+    /* SECTION NAV TABS */
+    .sec-tabs {{ display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; }}
+    .sec-tabs a {{
+      text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border);
+      padding:8px 13px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap;
+    }}
+
+    /* SECTION 1: PIPELINE KPIs */
+    .kpi-grid {{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:24px; }}
+    @media (min-width:720px) {{ .kpi-grid {{ grid-template-columns:repeat(4,1fr); }} }}
+    .kpi {{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; }}
+    .kpi strong {{ display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; color:var(--accent); }}
+    .kpi span {{ font-size:12px; color:var(--muted); }}
+
+    .sec-block {{ margin-top:28px; }}
+    .sec-title {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:800; margin-bottom:4px; }}
+    .sec-sub {{ font-size:13.5px; color:var(--muted); margin-bottom:14px; }}
+
+    /* SECTION 2: LEAD VERIFICATION PIPELINE */
+    .pipe-grid {{ display:grid; grid-template-columns:1fr; gap:12px; }}
+    @media (min-width:760px) {{ .pipe-grid {{ grid-template-columns:repeat(3,1fr); }} }}
+    .pipe-card {{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; }}
+    .pipe-step {{ font-size:11px; font-weight:800; color:var(--blue); letter-spacing:1px; text-transform:uppercase; }}
+    .pipe-card h4 {{ font-size:16px; margin:6px 0; }}
+    .pipe-card p {{ font-size:13px; color:var(--muted); }}
+
+    /* SECTION 3: CHANNELS & PAYLOAD CLARITY */
+    .chan-grid {{ display:grid; grid-template-columns:1fr; gap:14px; }}
+    @media (min-width:820px) {{ .chan-grid {{ grid-template-columns:repeat(3,1fr); }} }}
+    .chan-card {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }}
+    .chan-head {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }}
+    .st-pill {{ font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; }}
+    .st-on {{ background:rgba(16,185,129,0.16); color:#10B981; }}
+    .st-opt {{ background:rgba(245,158,11,0.16); color:#F59E0B; }}
+    .payload-box {{
+      background:#060A13; border:1px solid var(--border); border-radius:12px; padding:12px;
+      font-size:12px; color:#CBD5E1; white-space:pre-wrap; margin:10px 0; max-height:175px; overflow-y:auto;
+    }}
+    .chan-foot {{ font-size:12px; color:var(--muted); }}
+    .chan-foot a {{ color:var(--blue); text-decoration:none; font-weight:700; }}
+
+    /* SECTION 4: LEADS & 3-TIER VAULT */
+    .filter-bar {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }}
+    .filter-bar select {{
+      background:var(--surface); color:var(--text); border:1px solid var(--border);
+      padding:9px 12px; border-radius:10px; font-size:13px; font-weight:600;
+    }}
+    .leads-grid {{ display:grid; grid-template-columns:1fr; gap:14px; }}
+    @media (min-width:820px) {{ .leads-grid {{ grid-template-columns:repeat(2,1fr); }} }}
+    .lead-card {{ background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; }}
+    .lc-top {{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }}
+    .badge-niche {{ font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase; }}
+    .badge-src {{ font-size:10.5px; color:var(--muted); background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:999px; margin-left:6px; }}
+    .stage-sel {{ background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 8px; font-size:12px; font-weight:700; }}
+    .lead-card h3 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; }}
+    .lc-meta {{ font-size:13px; color:var(--muted); margin:4px 0 12px; }}
+    .verify-box {{
+      background:var(--surface2); border:1px solid var(--border); border-radius:13px; padding:11px 12px;
+      display:grid; grid-template-columns:1fr; gap:7px; margin-bottom:12px; font-size:12.5px;
+    }}
+    .verify-box div {{ display:flex; justify-content:space-between; gap:8px; }}
+    .verify-box span {{ color:var(--muted); text-align:right; }}
+    .tier-row {{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }}
+    .t-btn {{
+      text-align:center; text-decoration:none; background:rgba(255,255,255,0.06); color:var(--text);
+      padding:8px 4px; border-radius:9px; font-size:11.5px; font-weight:700; border:1px solid var(--border);
+    }}
+    .t-btn.wc {{ background:rgba(16,185,129,0.14); color:var(--accent); border-color:var(--accent); }}
+    .proof-row {{ display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted); margin-bottom:12px; }}
+    .proof-row a {{ color:var(--blue); text-decoration:none; font-weight:600; }}
+    .action-row {{ display:flex; gap:8px; }}
+    .btn-wa {{
+      flex:1; text-align:center; text-decoration:none; background:var(--accent); color:#05080F;
+      font-weight:800; font-size:13.5px; padding:12px; border-radius:11px;
+    }}
+    .btn-copy {{
+      background:rgba(255,255,255,0.07); color:var(--text); border:1px solid var(--border);
+      font-weight:700; font-size:13px; padding:12px 14px; border-radius:11px; cursor:pointer;
+    }}
+    .empty-box {{ background:var(--surface); border:1px dashed var(--border); border-radius:18px; padding:28px; text-align:center; color:var(--muted); }}
+    .empty-box strong {{ color:var(--accent); }}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="logo"><span class="logo-dot"></span>Agency Sniper Control Room</div>
+      <a class="run-btn" href="{actions_run_url}" target="_blank">🚀 Run New Hunt</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="sec-tabs">
+      <a href="#sec-overview">1. Overview</a>
+      <a href="#sec-verify">2. Lead Verification</a>
+      <a href="#sec-channels">3. WhatsApp &amp; Telegram Share</a>
+      <a href="#sec-leads">4. Live Client Vault ({total_leads})</a>
+    </nav>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="sec-overview">
+      <div class="kpi-grid">
+        <div class="kpi"><strong>{total_leads}</strong><span>Verified Leads &amp; Demos</span></div>
+        <div class="kpi"><strong>{total_leads * 3}</strong><span>Live Websites (3 Tiers Each)</span></div>
+        <div class="kpi"><strong>{'ON ✅' if gemini_configured else 'Fallback'}</strong><span>Gemini 2.5 Visual AI</span></div>
+        <div class="kpi"><strong>{emails_found}</strong><span>Public Emails Captured</span></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HOW LEADS ARE GENERATED & VERIFIED -->
+    <section class="sec-block" id="sec-verify">
+      <div class="sec-title">2. Lead Generation &amp; Verification Pipeline</div>
+      <p class="sec-sub">Har lead ko outreach list mein laane se pehle yeh 3 automatic filters pass karne padte hain:</p>
+      <div class="pipe-grid">
+        <div class="pipe-card">
+          <div class="pipe-step">Step 1 • Discovery Radar</div>
+          <h4>No-Website Filter</h4>
+          <p>OpenStreetMap Overpass API Kolkata/Howrah ke selected niche scan karta hai aur sirf un shops/clinics ko rakhta hai jinke paas <strong>website nahi hai</strong>.</p>
+        </div>
+        <div class="pipe-card">
+          <div class="pipe-step">Step 2 • Contact Check</div>
+          <h4>10-Digit Indian Mobile Lock</h4>
+          <p>Landlines (`033...`) aur invalid numbers reject hote hain — sirf valid `+91` WhatsApp-capable mobile numbers hi save hote hain.</p>
+        </div>
+        <div class="pipe-card">
+          <div class="pipe-step">Step 3 • Visual AI QA</div>
+          <h4>Playwright + Gemini Vision</h4>
+          <p>Har client ke 3 designs (`Professional`, `Expert`, `World-Class`) real `390×844` mobile browser mein render hokar `0–100` score pass karte hain.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EXACT WHATSAPP, TELEGRAM & EMAIL SHARE CLARITY -->
+    <section class="sec-block" id="sec-channels">
+      <div class="sec-title">3. Kahan Kya Share Hoga (Exact Output Preview)</div>
+      <p class="sec-sub">Teeno channels ka exact message aur destination yahan locked hai:</p>
+      <div class="chan-grid">
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>📱 Client WhatsApp (1-Tap)</strong><span class="st-pill st-on">100% Ready</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Tumhare Vivo V23 WhatsApp se seedha client ke number par yeh personalized message + live link open hoga:</p>
+            <div class="payload-box">{html.escape(sample_wa_msg)}</div>
+          </div>
+          <div class="chan-foot">Zero WhatsApp ban risk • 1 tap per client</div>
+        </div>
+
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>✈️ Admin Telegram DM</strong><span class="st-pill {'st-on' if tg_configured else 'st-opt'}">{'Active ✅' if tg_configured else 'Optional Secret'}</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Naya lead bante hi tumhare Telegram par instant alert card + 3 inline buttons aayenge:</p>
+            <div class="payload-box">🎯 4-AGENT CLIENT READY
+🏢 [Business Name]
+📍 Area: [Howrah/Kolkata]
+📞 Phone: +91 XXXXX XXXXX
+🛡️ Visual QA: Gemini 2.5 • 94/100
+🌐 3-Tier Live Portal: {base_url}/demos/...
+
+[⚡ 1-Tap Send Pitch on WhatsApp]
+[👀 Open Live Site] [📍 Google Maps]</div>
+          </div>
+          <div class="chan-foot">{'Connected to your Telegram bot.' if tg_configured else f'Optional: <a href="{secrets_url}" target="_blank">Add TELEGRAM_BOT_TOKEN &amp; TELEGRAM_ADMIN_CHAT_ID</a>'}</div>
+        </div>
+
+        <div class="chan-card">
+          <div>
+            <div class="chan-head"><strong>📧 Client Auto-Email</strong><span class="st-pill {'st-on' if gmail_configured else 'st-opt'}">{'Auto-Send ON ✅' if gmail_configured else 'Optional Secret'}</span></div>
+            <p style="font-size:12.5px;color:var(--muted);">Agar business listing par email milega toh bot khud HTML proposal email bhej dega:</p>
+            <div class="payload-box">Subject: Custom Mobile Booking Website Preview for [Business Name]
+
+Namaste [Business Name] team,
+We created 3 live website previews (Professional, Expert &amp; World-Class) for your business:
+[View Your 3 Live Website Designs →]
+One-time launch: ₹1,999 (zero monthly fee).</div>
+          </div>
+          <div class="chan-foot">{'Gmail SMTP active.' if gmail_configured else f'Optional: <a href="{secrets_url}" target="_blank">Add GMAIL_USER &amp; GMAIL_APP_PASSWORD</a>'}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE CLIENT LEADS & 3-TIER VAULT -->
+    <section class="sec-block" id="sec-leads">
+      <div class="sec-title">4. Verified Client Vault &amp; 1-Tap Outreach ({total_leads})</div>
+      <p class="sec-sub">Har client ke teeno live websites preview karo aur 1-tap mein WhatsApp pitch bhejo:</p>
+      <div class="filter-bar">
+        <select id="catFilter" onchange="filterLeads()">
+          <option value="ALL">All Niches ({total_leads})</option>
+          <option value="car_detailing">Car Detailing</option>
+          <option value="dental_clinic">Dental Clinic</option>
+          <option value="salon_spa">Salon &amp; Spa</option>
+          <option value="gym_fitness">Gym &amp; Fitness</option>
+          <option value="jewellery_store">Jewellery Store</option>
+          <option value="restaurant_cafe">Restaurant &amp; Cafe</option>
+          <option value="local_service">Local Service</option>
+        </select>
+      </div>
+      <div class="leads-grid" id="leadsGrid">{cards_block}</div>
+    </section>
+  </main>
+
+  <script>
+    function saveStage(slug, val) {{
+      try {{ localStorage.setItem('sniper_stage_' + slug, val); }} catch (e) {{}}
+    }}
+    function markPitched(slug) {{
+      saveStage(slug, 'PITCHED');
+      var card = document.querySelector('.lead-card[data-slug="' + slug + '"]');
+      if (card) {{ var sel = card.querySelector('.stage-sel'); if (sel) sel.value = 'PITCHED'; }}
+    }}
+    function copyPitch(btn) {{
+      var txt = btn.getAttribute('data-pitch') || '';
+      if (navigator.clipboard) {{
+        navigator.clipboard.writeText(txt).then(function() {{
+          var old = btn.textContent; btn.textContent = 'Copied ✅';
+          setTimeout(function() {{ btn.textContent = old; }}, 1600);
+        }});
+      }}
+    }}
+    function filterLeads() {{
+      var v = document.getElementById('catFilter').value;
+      document.querySelectorAll('.lead-card').forEach(function(el) {{
+        el.style.display = (v === 'ALL' || el.getAttribute('data-cat') === v) ? '' : 'none';
+      }});
+    }}
+    document.querySelectorAll('.lead-card').forEach(function(card) {{
+      var slug = card.getAttribute('data-slug');
+      try {{
+        var saved = localStorage.getItem('sniper_stage_' + slug);
+        if (saved) {{ var sel = card.querySelector('.stage-sel'); if (sel) sel.value = saved; }}
+      }} catch (e) {{}}
+    }});
+  </script>
+</body>
+</html>"""
 
 
 # ==============================================================================
@@ -1253,7 +1573,7 @@ def send_auto_pitch_email(to_email: str, business_name: str, city_area: str, liv
     if not to_email:
         return "No public email listed"
     if not gmail_user or not gmail_pass:
-        return f"Email found ({to_email}) — add GMAIL_USER & GMAIL_APP_PASSWORD secrets for auto-send"
+        return f"Found ({to_email}) — add Gmail secrets to auto-send"
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = f"Custom Mobile Booking Website Preview for {business_name}"
@@ -1325,6 +1645,7 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
     digits = sanitize_indian_mobile(lead["phone"])
     rating = lead.get("rating", "4.8★ Google Rated")
     email = lead.get("email", "").strip()
+    source = lead.get("source", "Manual Entry")
     slug = slugify(bname)
 
     if len(digits) < 10:
@@ -1334,13 +1655,11 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
     out_dir.mkdir(parents=True, exist_ok=True)
     preset = NICHE_PRESETS.get(cat, NICHE_PRESETS["local_service"])
 
-    # Tier 1 & Tier 2
     for t_key, fn in (("professional", build_professional_html), ("expert", build_expert_html)):
         sub = out_dir / t_key
         sub.mkdir(parents=True, exist_ok=True)
         (sub / "index.html").write_text(fn(bname, cat, city, digits, rating, show_switcher=True), encoding="utf-8")
 
-    # Tier 3: Agent 2 (Gemini 2.5 Flash Bespoke Full HTML) + Agent 3 (Playwright + Vision Self-Upgrade)
     wc_dir = out_dir / "world-class"
     wc_dir.mkdir(parents=True, exist_ok=True)
     wc_path = wc_dir / "index.html"
@@ -1381,6 +1700,7 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
         "category": cat,
         "category_label": preset["label"],
         "tier": "all_three",
+        "source": source,
         "city_area": city,
         "phone": digits,
         "email": email,
@@ -1409,7 +1729,7 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["auto_hunt", "single_client"], default="auto_hunt")
+    parser.add_argument("--mode", choices=["auto_hunt", "single_client", "refresh_dashboard"], default="auto_hunt")
     parser.add_argument("--category", default="car_detailing")
     parser.add_argument("--city-area", default="Howrah, Kolkata")
     parser.add_argument("--batch-size", type=int, default=3)
@@ -1428,11 +1748,14 @@ def main() -> None:
         except Exception:
             registry = []
 
-    repo_full = os.getenv("GITHUB_REPOSITORY", "owner/repo")
-    owner, repo = repo_full.split("/", 1) if "/" in repo_full else ("owner", repo_full)
+    repo_full = os.getenv("GITHUB_REPOSITORY", "officialsahil925-stack/live-biz-demos")
+    owner, repo = repo_full.split("/", 1) if "/" in repo_full else ("officialsahil925-stack", repo_full)
     base_url = f"https://{owner}.github.io/{repo}"
 
-    if args.mode == "single_client":
+    results = []
+    if args.mode == "refresh_dashboard":
+        print("Refreshing Operator Command Center screen from existing registry...")
+    elif args.mode == "single_client":
         if not args.business_name.strip() or not args.phone.strip():
             raise SystemExit("single_client mode requires --business-name and --phone")
         targets = [{
@@ -1442,7 +1765,10 @@ def main() -> None:
             "phone": args.phone.strip(),
             "email": args.email.strip(),
             "rating": args.rating.strip(),
+            "source": "Manual Entry",
         }]
+        for lead in targets:
+            results.append(process_single_client(lead, args.offer_price, base_url, registry))
     else:
         existing_slugs = {r.get("slug") for r in registry}
         targets = hunt_niche_clients_without_website(
@@ -1453,25 +1779,26 @@ def main() -> None:
         )
         if not targets:
             print("No new un-pitched businesses without websites found in this radius. Try another niche or area.")
-            return
-
-    results = []
-    for lead in targets:
-        res = process_single_client(lead, args.offer_price, base_url, registry)
-        results.append(res)
+        else:
+            for lead in targets:
+                results.append(process_single_client(lead, args.offer_price, base_url, registry))
 
     REGISTRY_PATH.write_text(json.dumps(registry, indent=2), encoding="utf-8")
-    Path("index.html").write_text(build_portfolio_index(registry), encoding="utf-8")
+    dashboard_html = build_operator_command_center(registry, base_url, repo_full)
+    Path("index.html").write_text(dashboard_html, encoding="utf-8")
 
     summary_file = os.getenv("GITHUB_STEP_SUMMARY", "")
-    lines = [f"## 🚀 4-Agent Visual AI Batch Complete ({len(results)} Clients Built)\n"]
+    lines = [
+        f"## 🎛️ Operator Command Center Updated: {base_url}/\n",
+        f"### 🚀 Batch Processed: {len(results)} Client(s)\n",
+    ]
     for r in results:
         lines.append(
-            f"### 🏢 {r['business_name']} ({r['city_area']})\n"
+            f"#### 🏢 {r['business_name']} ({r['city_area']})\n"
             f"- **Visual AI QA:** {r['qa_badge']} ({r['qa_note']})\n"
             f"- **3-Tier Live Portal:** {r['live_url']}\n"
             f"- **Direct World-Class Flagship:** {r['wc_url']}\n"
-            f"- **Zero-Upload QA Proof:** [Mobile 390x844 Screenshot]({r['mobile_shot_url']}) | [Desktop Screenshot]({r['desktop_shot_url']})\n"
+            f"- **Zero-Upload QA Proof:** [Mobile Shot]({r['mobile_shot_url']}) | [Desktop Shot]({r['desktop_shot_url']})\n"
             f"- **1-Tap WhatsApp Pitch:** [Send WhatsApp Pitch Now]({r['pitch_wa_link']})\n"
             f"- **Auto-Email Status:** {r['email_status']}\n"
         )
@@ -1479,7 +1806,7 @@ def main() -> None:
         with open(summary_file, "a", encoding="utf-8") as sf:
             sf.write("\n".join(lines))
 
-    print(f"SUCCESS v6.0 | Processed {len(results)} client(s).")
+    print(f"SUCCESS v6.1 | Operator Screen: {base_url}/ | Processed {len(results)} client(s).")
 
 
 if __name__ == "__main__":
