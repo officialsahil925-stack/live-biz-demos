@@ -1,26 +1,26 @@
-name: Agency Sniper v6.2 — Operator Command Center & Bespoke AI Factory
+name: Agency Sniper v7.0 — Native App OS & 4-Agent Factory
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Mode: single_client (test 1 shop), auto_hunt (finds real local clients!), or refresh_dashboard"
+        description: "Mode: auto_hunt (finds real local clients!), single_client, or refresh_dashboard"
         required: true
-        default: "single_client"
+        default: "auto_hunt"
         type: choice
         options:
-          - single_client
           - auto_hunt
+          - single_client
           - refresh_dashboard
       category:
         description: "Target Business Niche"
         required: true
-        default: "car_detailing"
+        default: "dental_clinic"
         type: choice
         options:
-          - car_detailing
           - dental_clinic
           - salon_spa
+          - car_detailing
           - gym_fitness
           - jewellery_store
           - restaurant_cafe
@@ -29,16 +29,6 @@ on:
         description: "Target Area & City (e.g. Howrah, Kolkata or Salt Lake, Kolkata)"
         required: true
         default: "Howrah, Kolkata"
-        type: string
-      business_name:
-        description: "[For single_client] Business Name (e.g. Drive & Shine)"
-        required: false
-        default: "Drive & Shine"
-        type: string
-      phone:
-        description: "[For single_client] 10-Digit WhatsApp Number"
-        required: false
-        default: "6292070697"
         type: string
       batch_size:
         description: "[For auto_hunt] How many new clients to hunt & build (1 to 5)"
@@ -49,6 +39,16 @@ on:
         description: "Starting One-Time Price Pitch (e.g. ₹1,999)"
         required: false
         default: "₹1,999"
+        type: string
+      business_name:
+        description: "[Only for single_client] Business Name"
+        required: false
+        default: ""
+        type: string
+      phone:
+        description: "[Only for single_client] 10-Digit WhatsApp Number"
+        required: false
+        default: ""
         type: string
       email:
         description: "[Optional] Client Email for Auto-Mail"
@@ -85,7 +85,7 @@ jobs:
           pip install requests playwright
           playwright install chromium --with-deps
 
-      - name: Run 4-Agent Factory & Build Operator Screen
+      - name: Run 4-Agent Factory & Update Native App OS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -103,13 +103,13 @@ jobs:
             --phone "${{ github.event.inputs.phone }}" \
             --email "${{ github.event.inputs.email }}"
 
-      - name: Save Demos, Command Center & Lead Registry
+      - name: Save Demos, App OS & Agent Logs
         run: |
           git config user.name "agency-visual-ai-bot"
           git config user.email "bot@agencysniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(command-center): update operator screen & 3-tier demos"
+            git commit -m "feat(app-os): update native app dashboard & 4-agent client demos"
             git pull --rebase origin main || true
             git push
           fi
@@ -122,7 +122,6 @@ jobs:
           [ -d demos ] && cp -r demos _site/ || true
           [ -d data ] && cp -r data _site/ || true
           tar --dereference -cf "${{ runner.temp }}/pages_pkg/artifact.tar" -C _site .
-          ls -lh "${{ runner.temp }}/pages_pkg/artifact.tar"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -137,4 +136,3 @@ jobs:
       - name: Deploy Live to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
