@@ -1,14 +1,18 @@
-name: Demo Sniper — 3-Tier Agency Website Factory
+name: Agency Sniper v5 — 4-Agent AI Website Factory
 
 on:
   workflow_dispatch:
     inputs:
-      business_name:
-        description: "Client Shop / Clinic / Business Name (e.g. Drive & Shine)"
+      mode:
+        description: "Mode: auto_hunt (finds real local clients!) OR single_client (manual entry)"
         required: true
-        type: string
+        default: "auto_hunt"
+        type: choice
+        options:
+          - auto_hunt
+          - single_client
       category:
-        description: "Business Niche"
+        description: "Target Business Niche"
         required: true
         default: "car_detailing"
         type: choice
@@ -20,34 +24,35 @@ on:
           - jewellery_store
           - restaurant_cafe
           - local_service
-      tier:
-        description: "Website UI/UX Tier (all_three builds all 3 + Comparison Portal!)"
-        required: true
-        default: "all_three"
-        type: choice
-        options:
-          - all_three
-          - world_class
-          - expert
-          - professional
       city_area:
-        description: "Area & City (e.g. Howrah, Kolkata)"
+        description: "Target Area & City (e.g. Howrah, Kolkata or Salt Lake, Kolkata)"
         required: true
-        default: "Kolkata"
+        default: "Howrah, Kolkata"
         type: string
-      phone:
-        description: "Client WhatsApp Number (10 digits, e.g. 6292070697)"
-        required: true
-        type: string
-      rating:
-        description: "Google Rating Badge (e.g. 4.9★ Google Rated)"
+      batch_size:
+        description: "How many new clients to hunt & build in auto_hunt (1 to 5)"
         required: false
-        default: "4.9★ Google Rated"
+        default: "3"
         type: string
       offer_price:
-        description: "Starting One-Time Price Pitch (e.g. ₹1,999 or ₹2,999)"
+        description: "Starting One-Time Price Pitch (e.g. ₹1,999)"
         required: false
         default: "₹1,999"
+        type: string
+      business_name:
+        description: "[Only for single_client] Business Name"
+        required: false
+        default: ""
+        type: string
+      phone:
+        description: "[Only for single_client] 10-Digit WhatsApp Number"
+        required: false
+        default: ""
+        type: string
+      email:
+        description: "[Optional] Client Email for Auto-Mail"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -60,7 +65,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  hunt-build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -74,30 +79,36 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Lightweight Dependencies
-        run: pip install requests
+      - name: Install Dependencies & Headless Browser QA
+        run: |
+          pip install requests playwright
+          playwright install chromium --with-deps
 
-      - name: Generate QA-Verified 3-Tier Website
+      - name: Hunt Niche Clients, AI-Generate & Vision-Audit 3-Tier Websites
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: |
           python sniper_demo_factory.py \
-            --business-name "${{ github.event.inputs.business_name }}" \
+            --mode "${{ github.event.inputs.mode }}" \
             --category "${{ github.event.inputs.category }}" \
-            --tier "${{ github.event.inputs.tier }}" \
             --city-area "${{ github.event.inputs.city_area }}" \
+            --batch-size "${{ github.event.inputs.batch_size }}" \
+            --offer-price "${{ github.event.inputs.offer_price }}" \
+            --business-name "${{ github.event.inputs.business_name }}" \
             --phone "${{ github.event.inputs.phone }}" \
-            --rating "${{ github.event.inputs.rating }}" \
-            --offer-price "${{ github.event.inputs.offer_price }}"
+            --email "${{ github.event.inputs.email }}"
 
-      - name: Save Demo Files to Repo
+      - name: Save Demos & Lead Registry to Repo
         run: |
-          git config user.name "demo-sniper-bot"
-          git config user.email "bot@demosniper.local"
+          git config user.name "agency-sniper-bot"
+          git config user.email "bot@agencysniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(demo): publish 3-tier demo for ${{ github.event.inputs.business_name }}"
+            git commit -m "feat(agency): auto-hunt & publish AI-audited 3-tier demos"
             git pull --rebase origin main || true
             git push
           fi
