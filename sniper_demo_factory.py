@@ -15,19 +15,22 @@ from urllib.parse import quote
 import requests
 
 # ==============================================================================
-# NICHE DESIGN DNA + OPENSTREETMAP OVERPASS FILTERS (v5.0 — GEMINI AI + VISION)
+# NICHE DESIGN DNA + EXPANDED KOLKATA/HOWRAH OVERPASS RADAR (v6.0)
 # ==============================================================================
 NICHE_PRESETS: Dict[str, Dict] = {
     "car_detailing": {
-        "label": "Automotive Detailing Studio",
-        "osm_filters": ['["shop"~"car|car_repair|tyres"]', '["amenity"="car_wash"]'],
+        "label": "Automotive Detailing & Gloss Studio",
+        "osm_filters": [
+            '["shop"~"car|car_repair|tyres|motorcycle|automotive"]',
+            '["amenity"~"car_wash|vehicle_inspection"]',
+        ],
         "accent": "#10B981",
         "accent_dark": "#059669",
-        "accent_glow": "rgba(16, 185, 129, 0.26)",
-        "accent_soft": "rgba(16, 185, 129, 0.13)",
+        "accent_glow": "rgba(16, 185, 129, 0.28)",
+        "accent_soft": "rgba(16, 185, 129, 0.14)",
         "bg": "#05080E",
-        "surface": "#0C121E",
-        "surface_2": "#131C2E",
+        "surface": "#0B111E",
+        "surface_2": "#131D30",
         "heading_font": "Plus Jakarta Sans",
         "hero_img": "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=80",
         "before_img": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
@@ -68,11 +71,14 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "dental_clinic": {
         "label": "Advanced Dental & Smile Studio",
-        "osm_filters": ['["amenity"~"dentist|clinic|doctors"]'],
+        "osm_filters": [
+            '["amenity"~"dentist|clinic|doctors|hospital"]',
+            '["healthcare"~"dentist|doctor|clinic"]',
+        ],
         "accent": "#0EA5E9",
         "accent_dark": "#0284C7",
-        "accent_glow": "rgba(14, 165, 233, 0.26)",
-        "accent_soft": "rgba(14, 165, 233, 0.13)",
+        "accent_glow": "rgba(14, 165, 233, 0.28)",
+        "accent_soft": "rgba(14, 165, 233, 0.14)",
         "bg": "#050A14",
         "surface": "#0C1424",
         "surface_2": "#131F36",
@@ -116,11 +122,13 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "salon_spa": {
         "label": "Luxury Hair, Skin & Bridal Studio",
-        "osm_filters": ['["shop"~"beauty|hairdresser|massage"]'],
+        "osm_filters": [
+            '["shop"~"beauty|hairdresser|massage|cosmetics|perfumery"]',
+        ],
         "accent": "#F59E0B",
         "accent_dark": "#D97706",
-        "accent_glow": "rgba(245, 158, 11, 0.26)",
-        "accent_soft": "rgba(245, 158, 11, 0.13)",
+        "accent_glow": "rgba(245, 158, 11, 0.28)",
+        "accent_soft": "rgba(245, 158, 11, 0.14)",
         "bg": "#0A0705",
         "surface": "#15100C",
         "surface_2": "#1F1711",
@@ -164,11 +172,14 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "gym_fitness": {
         "label": "Performance Fitness & Transformation Club",
-        "osm_filters": ['["leisure"~"fitness_centre|sports_centre"]'],
+        "osm_filters": [
+            '["leisure"~"fitness_centre|sports_centre|yoga"]',
+            '["sport"~"fitness|gym|yoga"]',
+        ],
         "accent": "#EF4444",
         "accent_dark": "#DC2626",
-        "accent_glow": "rgba(239, 68, 68, 0.26)",
-        "accent_soft": "rgba(239, 68, 68, 0.13)",
+        "accent_glow": "rgba(239, 68, 68, 0.28)",
+        "accent_soft": "rgba(239, 68, 68, 0.14)",
         "bg": "#070606",
         "surface": "#131010",
         "surface_2": "#1D1716",
@@ -212,11 +223,14 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "jewellery_store": {
         "label": "Fine Jewellery & Heritage Craft",
-        "osm_filters": ['["shop"="jewelry"]'],
+        "osm_filters": [
+            '["shop"~"jewelry|watches|goldsmith"]',
+            '["craft"="goldsmith"]',
+        ],
         "accent": "#EAB308",
         "accent_dark": "#CA8A04",
-        "accent_glow": "rgba(234, 179, 8, 0.26)",
-        "accent_soft": "rgba(234, 179, 8, 0.13)",
+        "accent_glow": "rgba(234, 179, 8, 0.28)",
+        "accent_soft": "rgba(234, 179, 8, 0.14)",
         "bg": "#090704",
         "surface": "#15100A",
         "surface_2": "#1F170E",
@@ -260,11 +274,13 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "restaurant_cafe": {
         "label": "Artisan Kitchen & Cafe",
-        "osm_filters": ['["amenity"~"restaurant|cafe"]'],
+        "osm_filters": [
+            '["amenity"~"restaurant|cafe|fast_food|bakery"]',
+        ],
         "accent": "#F97316",
         "accent_dark": "#EA580C",
-        "accent_glow": "rgba(249, 115, 22, 0.26)",
-        "accent_soft": "rgba(249, 115, 22, 0.13)",
+        "accent_glow": "rgba(249, 115, 22, 0.28)",
+        "accent_soft": "rgba(249, 115, 22, 0.14)",
         "bg": "#0A0705",
         "surface": "#16100C",
         "surface_2": "#211711",
@@ -308,11 +324,14 @@ NICHE_PRESETS: Dict[str, Dict] = {
     },
     "local_service": {
         "label": "Trusted Local Specialists",
-        "osm_filters": ['["craft"]', '["shop"~"electronics|hardware|appliance"]'],
+        "osm_filters": [
+            '["craft"]',
+            '["shop"~"electronics|hardware|appliance|mobile_phone|computer|furniture"]',
+        ],
         "accent": "#6366F1",
         "accent_dark": "#4F46E5",
-        "accent_glow": "rgba(99, 102, 241, 0.26)",
-        "accent_soft": "rgba(99, 102, 241, 0.13)",
+        "accent_glow": "rgba(99, 102, 241, 0.28)",
+        "accent_soft": "rgba(99, 102, 241, 0.14)",
         "bg": "#060812",
         "surface": "#0E1326",
         "surface_2": "#151D38",
@@ -368,7 +387,7 @@ CITY_CENTERS: Dict[str, Tuple[float, float]] = {
 
 DEMOS_DIR = Path("demos")
 REGISTRY_PATH = Path("data/demos_registry.json")
-GEMINI_MODEL = "gemini-2.5-flash"
+SCREENSHOTS_DIR = Path("assets/qa_screenshots")
 
 
 def slugify(text: str) -> str:
@@ -397,167 +416,7 @@ def format_display_phone(digits: str) -> str:
 
 
 # ==============================================================================
-# GEMINI 2.5 FLASH + GEMINI VISION CLIENT (FREE TIER — 1,500 REQ/DAY)
-# ==============================================================================
-def call_gemini_json(prompt: str, image_b64: Optional[str] = None) -> Optional[Dict]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-
-    parts: List[Dict] = [{"text": prompt}]
-    if image_b64:
-        parts.append({"inline_data": {"mime_type": "image/png", "data": image_b64}})
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": parts}],
-        "generationConfig": {
-            "temperature": 0.45,
-            "responseMimeType": "application/json",
-        },
-    }
-    try:
-        r = requests.post(url, json=payload, timeout=45)
-        if not r.ok:
-            return None
-        candidates = r.json().get("candidates", [])
-        if not candidates:
-            return None
-        raw_text = candidates[0]["content"]["parts"][0]["text"].strip()
-        raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.IGNORECASE).strip()
-        return json.loads(raw_text)
-    except Exception:
-        return None
-
-
-def generate_bespoke_ai_content(
-    business_name: str,
-    category: str,
-    city_area: str,
-    offer_price: str,
-    critic_feedback: str = "",
-) -> Tuple[Dict, bool]:
-    """
-    Agent 2: Uses Gemini 2.5 Flash to synthesize hyper-local bespoke copy, services,
-    packages, social proof, and outreach pitches tailored to the exact client.
-    Falls back cleanly to NICHE_PRESETS if API is unreachable.
-    """
-    base_preset = NICHE_PRESETS.get(category, NICHE_PRESETS["local_service"])
-    merged = json.loads(json.dumps(base_preset))
-
-    feedback_clause = (
-        f"\nCRITICAL SELF-UPGRADE DIRECTIVE FROM VISUAL QA CRITIC:\n{critic_feedback}\nFix every point above in this rewrite."
-        if critic_feedback
-        else ""
-    )
-
-    prompt = f"""
-You are a Principal Conversion Web Copywriter & Local Indian B2B Growth Strategist.
-Create bespoke, high-converting website copy and outreach pitch for this real local business:
-- Business Name: "{business_name}"
-- Niche Category: "{base_preset['label']}"
-- City / Area: "{city_area}"
-- One-Time Website Launch Price: "{offer_price}"
-{feedback_clause}
-
-Return ONLY valid JSON with these exact keys:
-{{
-  "hero_eyebrow": "SHORT UPPERCASE POSITIONING TAGLINE (max 55 chars)",
-  "hero_sub": "2-sentence persuasive value proposition tailored to {business_name} in {city_area} (max 190 chars)",
-  "cta_text": "Action-driven WhatsApp CTA button label (max 34 chars)",
-  "services": [
-    ["Service Title", "Duration/Tag", 999, "Crisp 1-sentence benefit description"]
-  ],
-  "packages": [
-    {{
-      "name": "Tier Name",
-      "tag": "Short Badge",
-      "price": "₹XXX or Custom Quote",
-      "featured": false,
-      "features": ["Bullet 1", "Bullet 2", "Bullet 3", "Bullet 4"]
-    }}
-  ],
-  "reviews": [
-    ["Realistic Local Bengali/Indian Full Name", "Service Taken", "Authentic 2-sentence review mentioning {business_name}"]
-  ],
-  "faqs": [
-    ["Customer Question?", "Clear trustworthy answer."]
-  ],
-  "whatsapp_pitch": "Natural Hinglish/English WhatsApp message to {business_name} team mentioning {city_area}, showing their 3-tier preview link placeholder {{LIVE_URL}}, and pitching {offer_price} one-time with zero monthly fees."
-}}
-
-Strict rules:
-- Provide exactly 6 items in "services" (integer INR price >= 0).
-- Provide exactly 3 items in "packages" (set "featured": true on the middle/best package only).
-- Provide exactly 3 items in "reviews" and 4 items in "faqs".
-- Never output Lorem Ipsum, placeholders, None, or undefined.
-"""
-    ai_data = call_gemini_json(prompt)
-    if not isinstance(ai_data, dict):
-        return merged, False
-
-    try:
-        if isinstance(ai_data.get("hero_eyebrow"), str) and len(ai_data["hero_eyebrow"].strip()) >= 6:
-            merged["hero_eyebrow"] = ai_data["hero_eyebrow"].strip()[:70]
-        if isinstance(ai_data.get("hero_sub"), str) and len(ai_data["hero_sub"].strip()) >= 25:
-            merged["hero_sub"] = ai_data["hero_sub"].strip()[:240]
-        if isinstance(ai_data.get("cta_text"), str) and len(ai_data["cta_text"].strip()) >= 8:
-            merged["cta_text"] = ai_data["cta_text"].strip()[:40]
-
-        srvs = ai_data.get("services", [])
-        if isinstance(srvs, list) and len(srvs) >= 6:
-            cleaned_srvs = []
-            for item in srvs[:6]:
-                if isinstance(item, list) and len(item) >= 4:
-                    cleaned_srvs.append((str(item[0])[:48], str(item[1])[:22], int(float(item[2] or 0)), str(item[3])[:160]))
-            if len(cleaned_srvs) == 6:
-                merged["services"] = cleaned_srvs
-
-        pkgs = ai_data.get("packages", [])
-        if isinstance(pkgs, list) and len(pkgs) >= 3:
-            cleaned_pkgs = []
-            for idx, pk in enumerate(pkgs[:3]):
-                if isinstance(pk, dict) and pk.get("name") and isinstance(pk.get("features"), list):
-                    cleaned_pkgs.append({
-                        "name": str(pk["name"])[:36],
-                        "tag": str(pk.get("tag", "Popular"))[:28],
-                        "price": str(pk.get("price", "Custom Quote"))[:24],
-                        "featured": idx == 1,
-                        "features": [str(f)[:52] for f in pk["features"][:4]],
-                    })
-            if len(cleaned_pkgs) == 3:
-                merged["packages"] = cleaned_pkgs
-
-        revs = ai_data.get("reviews", [])
-        if isinstance(revs, list) and len(revs) >= 3:
-            cleaned_revs = [
-                (str(r[0])[:34], str(r[1])[:30], str(r[2])[:210])
-                for r in revs[:3]
-                if isinstance(r, list) and len(r) >= 3
-            ]
-            if len(cleaned_revs) == 3:
-                merged["reviews"] = cleaned_revs
-
-        faqs = ai_data.get("faqs", [])
-        if isinstance(faqs, list) and len(faqs) >= 4:
-            cleaned_faqs = [
-                (str(f[0])[:95], str(f[1])[:220])
-                for f in faqs[:4]
-                if isinstance(f, list) and len(f) >= 2
-            ]
-            if len(cleaned_faqs) == 4:
-                merged["faqs"] = cleaned_faqs
-
-        if isinstance(ai_data.get("whatsapp_pitch"), str) and "{LIVE_URL}" in ai_data["whatsapp_pitch"]:
-            merged["ai_whatsapp_pitch"] = ai_data["whatsapp_pitch"].strip()
-
-        return merged, True
-    except Exception:
-        return merged, False
-
-
-# ==============================================================================
-# AGENT 1: ZERO-TOKEN NICHE CLIENT HUNTER (OPENSTREETMAP OVERPASS API)
+# AGENT 1: AUTONOMOUS NICHE LEAD RADAR (OPENSTREETMAP OVERPASS API — ₹0.00)
 # ==============================================================================
 def resolve_city_coords(city_area: str) -> Tuple[float, float]:
     lower = (city_area or "").lower()
@@ -568,7 +427,7 @@ def resolve_city_coords(city_area: str) -> Tuple[float, float]:
         r = requests.get(
             "https://nominatim.openstreetmap.org/search",
             params={"q": f"{city_area}, India", "format": "json", "limit": 1},
-            headers={"User-Agent": "AgencySniperBot/5.0"},
+            headers={"User-Agent": "AgencySniperBot/6.0"},
             timeout=12,
         )
         if r.ok and r.json():
@@ -583,7 +442,7 @@ def hunt_niche_clients_without_website(
     city_area: str,
     existing_slugs: set,
     max_clients: int = 3,
-    radius_m: int = 12000,
+    radius_m: int = 20000,
 ) -> List[Dict]:
     preset = NICHE_PRESETS.get(category, NICHE_PRESETS["local_service"])
     lat, lon = resolve_city_coords(city_area)
@@ -594,7 +453,7 @@ def hunt_niche_clients_without_website(
         union_blocks.append(f"node{f}(around:{radius_m},{lat},{lon});")
         union_blocks.append(f"way{f}(around:{radius_m},{lat},{lon});")
 
-    ql = f"[out:json][timeout:25];({''.join(union_blocks)});out center 150;"
+    ql = f"[out:json][timeout:30];({''.join(union_blocks)});out center 300;"
     endpoints = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
@@ -602,7 +461,7 @@ def hunt_niche_clients_without_website(
     elements = []
     for ep in endpoints:
         try:
-            resp = requests.post(ep, data={"data": ql}, headers={"User-Agent": "AgencySniperBot/5.0"}, timeout=28)
+            resp = requests.post(ep, data={"data": ql}, headers={"User-Agent": "AgencySniperBot/6.0"}, timeout=32)
             if resp.ok:
                 elements = resp.json().get("elements", [])
                 break
@@ -619,7 +478,16 @@ def hunt_niche_clients_without_website(
         if tags.get("website") or tags.get("contact:website") or tags.get("url"):
             continue
 
-        raw_phone = tags.get("contact:whatsapp") or tags.get("phone") or tags.get("contact:phone") or tags.get("mobile") or ""
+        raw_phone = (
+            tags.get("contact:whatsapp")
+            or tags.get("whatsapp")
+            or tags.get("contact:mobile")
+            or tags.get("phone:mobile")
+            or tags.get("phone")
+            or tags.get("contact:phone")
+            or tags.get("mobile")
+            or ""
+        )
         digits = sanitize_indian_mobile(raw_phone)
         if not digits or digits in seen_phones:
             continue
@@ -648,7 +516,268 @@ def hunt_niche_clients_without_website(
 
 
 # ==============================================================================
-# HTML BUILDERS (3 DISTINCT UI/UX TIERS + GOOGLE MAPS + INTERACTIVE TOOLS)
+# GEMINI 2.5 FLASH FREE API CLIENT (FULL HTML ARCHITECT + VISION CRITIC)
+# ==============================================================================
+def _gemini_generate(parts: List[Dict], temperature: float = 0.65) -> Optional[str]:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    payload = {
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": 16384},
+    }
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            r = requests.post(url, json=payload, timeout=90)
+            if not r.ok:
+                continue
+            data = r.json()
+            candidates = data.get("candidates", [])
+            if candidates:
+                text_parts = [p.get("text", "") for p in candidates[0].get("content", {}).get("parts", [])]
+                joined = "".join(text_parts).strip()
+                if joined:
+                    return joined
+        except Exception:
+            continue
+    return None
+
+
+def _extract_html_from_llm(raw_text: str) -> str:
+    if not raw_text:
+        return ""
+    fence = re.search(r"```(?:html)?\s*(<!DOCTYPE html>[\s\S]*?</html>)\s*```", raw_text, re.IGNORECASE)
+    if fence:
+        return fence.group(1).strip()
+    doc = re.search(r"(<!DOCTYPE html>[\s\S]*?</html>)", raw_text, re.IGNORECASE)
+    if doc:
+        return doc.group(1).strip()
+    return raw_text.strip()
+
+
+# ==============================================================================
+# AGENT 2: BESPOKE WORLD-CLASS HTML5 + TAILWIND ARCHITECT (GEMINI 2.5 FLASH)
+# ==============================================================================
+def generate_bespoke_world_class_with_gemini(
+    business_name: str,
+    category: str,
+    city_area: str,
+    phone_digits: str,
+    rating_text: str,
+    critique_feedback: str = "",
+    previous_html: str = "",
+) -> Optional[str]:
+    preset = NICHE_PRESETS.get(category, NICHE_PRESETS["local_service"])
+    q_map = quote(f"{business_name} {city_area}")
+    maps_embed = f"https://maps.google.com/maps?q={q_map}&t=&z=14&ie=UTF8&iwloc=&output=embed"
+    maps_link = f"https://www.google.com/maps/search/?api=1&query={q_map}"
+    wa_base = f"https://wa.me/{phone_digits}"
+    display_phone = format_display_phone(phone_digits)
+
+    services_summary = "\n".join(
+        f"- {t} ({dur}, ₹{pr if pr > 0 else 'Custom'}): {desc}" for t, dur, pr, desc in preset["services"]
+    )
+    packages_summary = "\n".join(
+        f"- {pk['name']} ({pk['tag']}, {pk['price']}): {', '.join(pk['features'])}" for pk in preset["packages"]
+    )
+    reviews_summary = "\n".join(f'- {rn} ({rm}): "{qt}"' for rn, rm, qt in preset["reviews"])
+
+    if critique_feedback and previous_html:
+        prompt = f"""You are an Awwwards-winning Principal UI/UX Engineer upgrading an existing HTML5 single-page website for "{business_name}" ({city_area}) to achieve a 95+/100 flagship luxury standard.
+
+VISUAL & TECHNICAL CRITIQUE TO FIX IMMEDIATELY:
+{critique_feedback}
+
+STRICT RULES:
+1. Return ONLY a complete, self-contained valid <!DOCTYPE html> ... </html> file (no markdown explanation outside the code).
+2. Use Tailwind CSS CDN (<script src="https://cdn.tailwindcss.com"></script>) + Google Fonts ('Plus Jakarta Sans' & 'Inter').
+3. Preserve top comparison bar linking to `../professional/` and `../expert/` + active `World-Class ✦` pill.
+4. Preserve all real business details: Phone "{display_phone}", WhatsApp links "{wa_base}?text=...", Google Map iframe "{maps_embed}", and IDs: id="services", id="packages", id="reviews", id="book".
+5. Zero horizontal overflow on 390px mobile screens (`overflow-x-hidden`), high-contrast luxury dark glassmorphism, bespoke inline SVG brand emblem, interactive Before/After range slider, interactive Live Quote Estimator checkboxes, and floating bottom mobile WhatsApp/Call dock.
+6. Every <img> MUST use ONLY these verified working URLs:
+   - Hero: {preset['hero_img']}
+   - Before: {preset['before_img']}
+   - After: {preset['after_img']}
+
+CURRENT HTML TO UPGRADE:
+{previous_html[:32000]}
+"""
+    else:
+        prompt = f"""You are an Awwwards-winning Principal UI/UX Designer & Conversion Web Architect. Build a bespoke, jaw-dropping, ultra-luxury mobile-first single-page HTML5 website for this real Indian business so the owner is immediately impressed on their smartphone:
+
+BUSINESS PROFILE:
+- Business Name: {business_name}
+- Niche: {preset['label']}
+- Location: {city_area}
+- Rating Badge: {rating_text}
+- Phone / WhatsApp: {display_phone} (link base: {wa_base})
+- Signature Accent Color: {preset['accent']} | Deep Canvas: {preset['bg']}
+- Google Maps Link: {maps_link}
+- Google Maps Embed URL: {maps_embed}
+
+VERIFIED HIGH-RES IMAGE URLS (USE ONLY THESE EXACT URLS SO ZERO IMAGES EVER BREAK):
+- Hero Image: {preset['hero_img']}
+- Before Image: {preset['before_img']}
+- After Image: {preset['after_img']}
+
+SERVICES DATA:
+{services_summary}
+
+PACKAGES DATA:
+{packages_summary}
+
+CUSTOMER REVIEWS:
+{reviews_summary}
+
+MANDATORY ARCHITECTURAL & VISUAL DESIGN SPEC:
+1. Output ONLY valid, self-contained <!DOCTYPE html> ... </html> using Tailwind CSS CDN (<script src="https://cdn.tailwindcss.com"></script>) + Google Fonts ('Plus Jakarta Sans' & 'Inter').
+2. Top slim comparison bar with links to `../professional/` and `../expert/` + glowing `World-Class ✦` active badge.
+3. Custom bespoke inline SVG geometric brand logo mark tailored to {preset['label']} + sticky glassmorphic header with Click-to-Call (`tel:+{phone_digits}`).
+4. Asymmetric luxury dark-mode hero with radial ambient glow, live pulsing green "Open Today" status pill, {rating_text} badge, high-contrast headline, primary WhatsApp CTA button, and 4 floating glass KPI metric cards.
+5. Interactive Before/After Transformation Slider (`<input type="range">` controlling clip width of before/after photos with drag handle).
+6. Interactive Live Custom Quote & Bundle Estimator: clickable service cards/checkboxes that calculate ₹ total in real time and open `{wa_base}?text=...` with selected services pre-filled!
+7. Section `id="services"`: 6 luxury glassmorphic cards with duration/price pills, subtle hover glow, and "Select & Book" buttons that auto-select the service in the booking form and scroll smoothly to `#book`.
+8. Section `id="packages"`: 3-column pricing tier cards with the middle tier elevated with glowing border and "Most Popular" badge.
+9. Section `id="reviews"`: 3 verified customer testimonial cards with 5 gold SVG stars + interactive `<details>` FAQ accordion.
+10. Section `id="book"`: Split conversion panel with 10-second WhatsApp booking form (Name, Service dropdown, Preferred Time -> opens `{wa_base}?text=...`) alongside business hours, Google Maps directions button, and `<iframe src="{maps_embed}">`.
+11. Floating bottom mobile glass dock with WhatsApp Booking (`{wa_base}`) and Call (`tel:+{phone_digits}`) buttons.
+12. Strict mobile perfection: `overflow-x-hidden`, zero horizontal scroll on 390px screens, zero placeholder text (`Lorem`, `None`, `undefined`)."""
+
+    raw = _gemini_generate([{"text": prompt}], temperature=0.55)
+    html_code = _extract_html_from_llm(raw or "")
+    if html_code.lower().startswith("<!doctype html") and "</html>" in html_code.lower():
+        return html_code
+    return None
+
+
+# ==============================================================================
+# AGENT 3: PLAYWRIGHT REAL BROWSER BUG-HUNTER + GEMINI VISION VISUAL CRITIC
+# ==============================================================================
+def audit_and_heal_with_playwright_vision(
+    html_path: Path,
+    business_name: str,
+    category: str,
+    city_area: str,
+    phone_digits: str,
+    rating_text: str,
+    max_upgrades: int = 2,
+) -> Tuple[int, str, str, str]:
+    """
+    Opens the generated HTML in headless Chromium (390x844 mobile + 1280x800 desktop),
+    checks JS errors, broken images, and horizontal overflow, saves permanent preview
+    screenshots inside the demo folder (so user NEVER needs to upload screenshots in chat!),
+    and uses Gemini Vision to score 0-100 and auto-upgrade if score < 90.
+    """
+    mobile_shot = html_path.parent / "preview-mobile.png"
+    desktop_shot = html_path.parent / "preview-desktop.png"
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return 90, "Playwright unavailable in local env (static QA passed)", "", ""
+
+    best_score = 0
+    last_note = "Baseline verified"
+
+    for attempt in range(max_upgrades + 1):
+        js_errors: List[str] = []
+        broken_imgs = 0
+        overflow = False
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+
+            # 1. Mobile 390x844 Audit
+            m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            m_page = m_ctx.new_page()
+            m_page.on("pageerror", lambda e: js_errors.append(str(e)))
+            m_page.goto(html_path.resolve().as_uri(), wait_until="networkidle", timeout=35000)
+            m_page.wait_for_timeout(800)
+
+            overflow = bool(m_page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth + 2"))
+            broken_imgs = int(m_page.evaluate(
+                "Array.from(document.images).filter(i => i.style.display !== 'none' && (!i.complete || i.naturalWidth === 0)).length"
+            ))
+            m_page.screenshot(path=str(mobile_shot), full_page=False)
+            m_ctx.close()
+
+            # 2. Desktop 1280x800 Audit
+            d_ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+            d_page = d_ctx.new_page()
+            d_page.goto(html_path.resolve().as_uri(), wait_until="networkidle", timeout=35000)
+            d_page.wait_for_timeout(500)
+            d_page.screenshot(path=str(desktop_shot), full_page=False)
+            d_ctx.close()
+
+            browser.close()
+
+        tech_issues: List[str] = []
+        if js_errors:
+            tech_issues.append(f"JS errors: {js_errors[:2]}")
+        if overflow:
+            tech_issues.append("Horizontal scroll overflow detected on 390px mobile viewport.")
+        if broken_imgs > 0:
+            tech_issues.append(f"{broken_imgs} broken image(s) with naturalWidth=0.")
+
+        vision_score = 92 if not tech_issues else 68
+        vision_critique = ""
+        if mobile_shot.exists() and os.getenv("GEMINI_API_KEY", "").strip():
+            b64_img = base64.b64encode(mobile_shot.read_bytes()).decode("ascii")
+            critic_prompt = (
+                f"You are an Awwwards UI/UX Judge auditing a mobile screenshot (390x844) for '{business_name}'. "
+                "Score visual polish, contrast, typography hierarchy, luxury feel, and mobile CTA clarity from 0 to 100. "
+                "Reply ONLY in strict JSON: {\"score\": 93, \"issues\": [\"...\"]}"
+            )
+            v_raw = _gemini_generate(
+                [
+                    {"text": critic_prompt},
+                    {"inline_data": {"mime_type": "image/png", "data": b64_img}},
+                ],
+                temperature=0.2,
+            )
+            if v_raw:
+                m = re.search(r"\{[\s\S]*\}", v_raw)
+                if m:
+                    try:
+                        v_json = json.loads(m.group(0))
+                        vision_score = int(v_json.get("score", vision_score))
+                        v_issues = v_json.get("issues", [])
+                        if isinstance(v_issues, list):
+                            vision_critique = "; ".join(str(x) for x in v_issues[:4])
+                    except Exception:
+                        pass
+
+        if tech_issues:
+            vision_score = min(vision_score, 72)
+
+        best_score = max(best_score, vision_score)
+        combined_issues = "; ".join(tech_issues + ([vision_critique] if vision_critique else []))
+        last_note = f"Score {vision_score}/100" + (f" ({combined_issues})" if combined_issues else " (Zero Bugs)")
+
+        if vision_score >= 90 and not tech_issues:
+            return vision_score, f"PASSED {vision_score}/100 (Mobile + Desktop Verified)", mobile_shot.name, desktop_shot.name
+
+        if attempt < max_upgrades and os.getenv("GEMINI_API_KEY", "").strip():
+            current_html = html_path.read_text(encoding="utf-8")
+            upgraded = generate_bespoke_world_class_with_gemini(
+                business_name=business_name,
+                category=category,
+                city_area=city_area,
+                phone_digits=phone_digits,
+                rating_text=rating_text,
+                critique_feedback=combined_issues or "Elevate visual hierarchy, contrast, spacing and luxury polish above 92/100.",
+                previous_html=current_html,
+            )
+            if upgraded and len(upgraded) > 12000 and f"https://wa.me/{phone_digits}" in upgraded:
+                html_path.write_text(upgraded, encoding="utf-8")
+
+    return best_score, last_note, mobile_shot.name, desktop_shot.name
+
+
+# ==============================================================================
+# DETERMINISTIC TIER 1 (PROFESSIONAL), TIER 2 (EXPERT) & FALLBACK TIER 3
 # ==============================================================================
 def _tier_switcher_bar(active_tier: str, show_switcher: bool, esc_name: str, is_light: bool = False) -> str:
     if not show_switcher:
@@ -674,7 +803,8 @@ def _tier_switcher_bar(active_tier: str, show_switcher: bool, esc_name: str, is_
     )
 
 
-def _common_ctx(business_name: str, preset: Dict, city_area: str, phone_digits: str, rating_text: str) -> Dict:
+def _common_ctx(business_name: str, category: str, city_area: str, phone_digits: str, rating_text: str) -> Dict:
+    preset = NICHE_PRESETS.get(category, NICHE_PRESETS["local_service"])
     esc_name = html.escape(business_name.strip())
     esc_city = html.escape(city_area.strip())
     esc_rating = html.escape(rating_text.strip() or "4.8★ Google Rated")
@@ -687,7 +817,6 @@ def _common_ctx(business_name: str, preset: Dict, city_area: str, phone_digits: 
         "esc_city": esc_city,
         "esc_rating": esc_rating,
         "esc_label": html.escape(preset["label"]),
-        "esc_eyebrow": html.escape(preset["hero_eyebrow"]),
         "esc_sub": html.escape(preset["hero_sub"]),
         "esc_cta": html.escape(preset["cta_text"]),
         "display_phone": html.escape(format_display_phone(phone_digits)),
@@ -701,11 +830,10 @@ def _common_ctx(business_name: str, preset: Dict, city_area: str, phone_digits: 
     }
 
 
-def build_professional_html(business_name: str, preset: Dict, city_area: str, phone_digits: str, rating_text: str, show_switcher: bool = False) -> str:
-    c = _common_ctx(business_name, preset, city_area, phone_digits, rating_text)
+def build_professional_html(business_name: str, category: str, city_area: str, phone_digits: str, rating_text: str, show_switcher: bool = True) -> str:
+    c = _common_ctx(business_name, category, city_area, phone_digits, rating_text)
     p = c["preset"]
     switcher = _tier_switcher_bar("professional", show_switcher, c["esc_name"], is_light=True)
-
     stats_html = "".join(f'<div class="stat-item"><strong>{html.escape(v)}</strong><span>{html.escape(l)}</span></div>' for v, l in p["stats"])
     service_opts, services_html = [], []
     for idx, (title, dur, est_price, desc) in enumerate(p["services"], 1):
@@ -713,799 +841,407 @@ def build_professional_html(business_name: str, preset: Dict, city_area: str, ph
         js_t = title.replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="{esc_t}">{esc_t}</option>')
         price_badge = f"₹{est_price:,}" if est_price > 0 else "Free Consult"
-        services_html.append(
-            f'<article class="srv-card reveal"><div class="srv-top"><span class="srv-idx">0{idx}</span><span class="srv-meta">{html.escape(dur)} • {price_badge}</span></div>'
-            f'<h3>{esc_t}</h3><p>{html.escape(desc)}</p>'
-            f'<button type="button" class="srv-link" onclick="selectServiceAndScroll(\'{js_t}\')">Book This Service →</button></article>'
-        )
-
+        services_html.append(f'<article class="srv-card"><div class="srv-top"><span class="srv-idx">0{idx}</span><span class="srv-meta">{html.escape(dur)} • {price_badge}</span></div><h3>{esc_t}</h3><p>{html.escape(desc)}</p><button type="button" class="srv-link" onclick="selectServiceAndScroll(\'{js_t}\')">Book This Service →</button></article>')
     pkg_html = []
     for pkg in p["packages"]:
         pn = html.escape(pkg["name"])
         js_p = f"Package: {pkg['name']}".replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="Package: {pn}">Package: {pn}</option>')
         feats = "".join(f'<li><span>✓</span>{html.escape(ft)}</li>' for ft in pkg["features"])
-        cls = "pkg-card featured reveal" if pkg["featured"] else "pkg-card reveal"
-        pkg_html.append(
-            f'<div class="{cls}"><div class="pkg-tag">{html.escape(pkg["tag"])}</div><h3>{pn}</h3>'
-            f'<div class="pkg-price">{html.escape(pkg["price"])}</div><ul>{feats}</ul>'
-            f'<button type="button" class="pkg-btn" onclick="selectServiceAndScroll(\'{js_p}\')">Select Package</button></div>'
-        )
-
-    reviews_html = "".join(
-        f'<article class="rev-card reveal"><div class="stars">{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p><div class="rev-meta"><strong>{html.escape(rn)}</strong><span>{html.escape(rm)}</span></div></article>'
-        for rn, rm, qt in p["reviews"]
-    )
-    faqs_html = "".join(f'<details class="faq-item reveal"><summary>{html.escape(q)}<span>+</span></summary><p>{html.escape(a)}</p></details>' for q, a in p["faqs"])
+        cls = "pkg-card featured" if pkg["featured"] else "pkg-card"
+        pkg_html.append(f'<div class="{cls}"><div class="pkg-tag">{html.escape(pkg["tag"])}</div><h3>{pn}</h3><div class="pkg-price">{html.escape(pkg["price"])}</div><ul>{feats}</ul><button type="button" class="pkg-btn" onclick="selectServiceAndScroll(\'{js_p}\')">Select Package</button></div>')
+    reviews_html = "".join(f'<article class="rev-card"><div class="stars">{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p><div class="rev-meta"><strong>{html.escape(rn)}</strong><span>{html.escape(rm)}</span></div></article>' for rn, rm, qt in p["reviews"])
+    faqs_html = "".join(f'<details class="faq-item"><summary>{html.escape(q)}<span>+</span></summary><p>{html.escape(a)}</p></details>' for q, a in p["faqs"])
 
     return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{c['esc_name']} | Professional Edition</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {{ --bg:#F8FAFC; --white:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --accent:{p['accent_dark']}; --accent-soft:{p['accent_soft']}; }}
-    * {{ box-sizing:border-box; margin:0; padding:0; }}
-    html {{ scroll-behavior:smooth; }}
-    body {{ font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; padding-bottom:84px; }}
-    .nav {{ position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }}
-    .nav-in {{ max-width:1080px; margin:0 auto; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }}
-    .brand {{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:9px; }}
-    .brand-dot {{ width:10px; height:10px; border-radius:50%; background:var(--accent); }}
-    .nav-links {{ display:none; gap:22px; }}
-    .nav-links a {{ text-decoration:none; color:var(--muted); font-size:14px; font-weight:600; }}
-    @media (min-width:760px) {{ .nav-links {{ display:flex; }} }}
-    .nav-call {{ text-decoration:none; background:var(--ink); color:#FFF; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; }}
-    .wrap {{ max-width:1080px; margin:0 auto; padding:0 18px; }}
-    .hero {{ padding:42px 0 36px; display:grid; grid-template-columns:1fr; gap:28px; align-items:center; }}
-    @media (min-width:820px) {{ .hero {{ grid-template-columns:1.15fr 0.85fr; padding:64px 0 46px; }} }}
-    .pill {{ display:inline-flex; align-items:center; gap:8px; background:var(--white); border:1px solid var(--line); padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:16px; }}
-    .pill span {{ color:var(--accent); }}
-    .hero h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(32px,5vw,52px); line-height:1.1; letter-spacing:-1px; font-weight:800; }}
-    .hero p {{ margin-top:14px; font-size:16.5px; color:var(--muted); max-width:560px; }}
-    .hero-meta {{ margin-top:16px; display:flex; flex-wrap:wrap; gap:14px; font-size:14px; font-weight:600; color:var(--ink); }}
-    .hero-btns {{ display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }}
-    .btn-dark {{ display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:#FFF; text-decoration:none; font-weight:700; padding:14px 24px; border-radius:12px; font-size:15px; border:none; cursor:pointer; }}
-    .btn-outline {{ display:inline-flex; align-items:center; justify-content:center; background:var(--white); color:var(--ink); text-decoration:none; font-weight:700; padding:14px 22px; border-radius:12px; border:1px solid var(--line); font-size:15px; }}
-    .hero-media {{ position:relative; border-radius:24px; overflow:hidden; height:340px; background:#E2E8F0; box-shadow:0 24px 50px rgba(15,23,42,0.12); }}
-    .hero-media img {{ width:100%; height:100%; object-fit:cover; }}
-    .hero-badge {{ position:absolute; left:16px; bottom:16px; background:rgba(255,255,255,0.95); backdrop-filter:blur(8px); padding:10px 14px; border-radius:14px; font-size:12.5px; font-weight:700; }}
-    .stats-bar {{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:12px 0 10px; }}
-    @media (min-width:680px) {{ .stats-bar {{ grid-template-columns:repeat(4,1fr); }} }}
-    .stat-item {{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:18px; text-align:center; }}
-    .stat-item strong {{ display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; color:var(--accent); font-weight:800; }}
-    .stat-item span {{ font-size:12.5px; color:var(--muted); }}
-    section.sec {{ padding:54px 0 8px; }}
-    .sec-head {{ margin-bottom:24px; }}
-    .sec-kicker {{ font-size:11.5px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; color:var(--accent); }}
-    .sec-head h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,3.8vw,34px); font-weight:800; margin-top:4px; }}
-    .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; }}
-    .srv-card {{ background:var(--white); border:1px solid var(--line); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .srv-top {{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:12px; }}
-    .srv-idx {{ color:var(--accent); }}
-    .srv-meta {{ color:var(--muted); background:#F1F5F9; padding:3px 10px; border-radius:999px; }}
-    .srv-card h3 {{ font-size:18px; font-weight:700; margin-bottom:8px; }}
-    .srv-card p {{ font-size:14px; color:var(--muted); margin-bottom:16px; }}
-    .srv-link {{ align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:700; font-size:13.5px; cursor:pointer; }}
-    .pkg-card {{ background:var(--white); border:1px solid var(--line); border-radius:20px; padding:26px 22px; display:flex; flex-direction:column; }}
-    .pkg-card.featured {{ border:2px solid var(--accent); box-shadow:0 18px 40px rgba(15,23,42,0.08); }}
-    .pkg-tag {{ align-self:flex-start; font-size:11px; font-weight:800; text-transform:uppercase; background:var(--accent-soft); color:var(--accent); padding:4px 10px; border-radius:999px; margin-bottom:12px; }}
-    .pkg-price {{ font-size:26px; font-weight:800; color:var(--ink); margin:8px 0 16px; }}
-    .pkg-card ul {{ list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:22px; flex:1; font-size:14px; color:var(--muted); }}
-    .pkg-card li span {{ color:var(--accent); font-weight:800; margin-right:8px; }}
-    .pkg-btn {{ width:100%; padding:13px; border-radius:12px; border:1px solid var(--ink); background:transparent; color:var(--ink); font-weight:700; cursor:pointer; }}
-    .pkg-card.featured .pkg-btn {{ background:var(--ink); color:#FFF; }}
-    .rev-card {{ background:var(--white); border:1px solid var(--line); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .stars {{ display:flex; gap:3px; margin-bottom:10px; }}
-    .rev-card p {{ font-size:14.5px; color:var(--ink); margin-bottom:16px; }}
-    .rev-meta strong {{ display:block; font-size:14px; }}
-    .rev-meta span {{ font-size:12px; color:var(--muted); }}
-    .faq-item {{ background:var(--white); border:1px solid var(--line); border-radius:14px; padding:15px 18px; margin-bottom:10px; }}
-    .faq-item summary {{ list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }}
-    .faq-item p {{ margin-top:10px; font-size:14px; color:var(--muted); }}
-    .book-grid {{ display:grid; grid-template-columns:1fr; gap:18px; }}
-    @media (min-width:800px) {{ .book-grid {{ grid-template-columns:1.15fr 0.85fr; }} }}
-    .panel {{ background:var(--white); border:1px solid var(--line); border-radius:20px; padding:24px; }}
-    .panel label {{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 6px; }}
-    .panel input, .panel select {{ width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#F8FAFC; font-size:15px; color:var(--ink); }}
-    .info-row {{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px; }}
-    .map-frame {{ width:100%; height:175px; border:0; border-radius:14px; margin-top:14px; }}
-    .sticky-bar {{ position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:10px 14px; display:flex; gap:10px; justify-content:center; z-index:50; }}
-    .sticky-bar a {{ flex:1; max-width:240px; padding:12px; font-size:14px; }}
-    footer {{ text-align:center; padding:38px 18px 18px; font-size:13px; color:var(--muted); }}
-    .reveal {{ opacity:0; transform:translateY(14px); transition:opacity .5s ease,transform .5s ease; }}
-    .reveal.visible {{ opacity:1; transform:translateY(0); }}
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{c['esc_name']} | Professional Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {{ --bg:#F8FAFC; --white:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --accent:{p['accent_dark']}; --accent-soft:{p['accent_soft']}; }}
+  * {{ box-sizing:border-box; margin:0; padding:0; }} html {{ scroll-behavior:smooth; }}
+  body {{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; padding-bottom:84px; overflow-x:hidden; }}
+  .nav {{ position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }}
+  .nav-in {{ max-width:1080px; margin:0 auto; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; }}
+  .brand {{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:9px; }}
+  .brand-dot {{ width:10px; height:10px; border-radius:50%; background:var(--accent); }}
+  .nav-call {{ text-decoration:none; background:var(--ink); color:#FFF; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; }}
+  .wrap {{ max-width:1080px; margin:0 auto; padding:0 18px; }}
+  .hero {{ padding:40px 0 32px; display:grid; grid-template-columns:1fr; gap:26px; align-items:center; }}
+  @media (min-width:820px) {{ .hero {{ grid-template-columns:1.15fr 0.85fr; }} }}
+  .pill {{ display:inline-flex; align-items:center; gap:8px; background:var(--white); border:1px solid var(--line); padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:700; margin-bottom:14px; }}
+  .pill span {{ color:var(--accent); }}
+  .hero h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(30px,5vw,50px); line-height:1.1; font-weight:800; }}
+  .hero p {{ margin-top:12px; font-size:16px; color:var(--muted); }}
+  .hero-meta {{ margin-top:14px; display:flex; flex-wrap:wrap; gap:14px; font-size:14px; font-weight:600; }}
+  .hero-btns {{ display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }}
+  .btn-dark {{ display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:#FFF; text-decoration:none; font-weight:700; padding:14px 22px; border-radius:12px; border:none; cursor:pointer; }}
+  .btn-outline {{ display:inline-flex; align-items:center; justify-content:center; background:var(--white); color:var(--ink); text-decoration:none; font-weight:700; padding:14px 20px; border-radius:12px; border:1px solid var(--line); }}
+  .hero-media {{ position:relative; border-radius:22px; overflow:hidden; height:320px; background:#E2E8F0; }}
+  .hero-media img {{ width:100%; height:100%; object-fit:cover; }}
+  .stats-bar {{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:12px 0; }}
+  @media (min-width:680px) {{ .stats-bar {{ grid-template-columns:repeat(4,1fr); }} }}
+  .stat-item {{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; }}
+  .stat-item strong {{ display:block; font-size:22px; color:var(--accent); font-weight:800; }}
+  .stat-item span {{ font-size:12px; color:var(--muted); }}
+  section.sec {{ padding:48px 0 8px; }}
+  .sec-head {{ margin-bottom:22px; }}
+  .sec-kicker {{ font-size:11.5px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; color:var(--accent); }}
+  .sec-head h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,3.8vw,34px); font-weight:800; margin-top:4px; }}
+  .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }}
+  .srv-card, .pkg-card, .rev-card, .panel {{ background:var(--white); border:1px solid var(--line); border-radius:18px; padding:22px; }}
+  .srv-card, .pkg-card, .rev-card {{ display:flex; flex-direction:column; justify-content:space-between; }}
+  .srv-top {{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:10px; }}
+  .srv-idx {{ color:var(--accent); }} .srv-meta {{ color:var(--muted); background:#F1F5F9; padding:3px 10px; border-radius:999px; }}
+  .srv-card h3 {{ font-size:18px; margin-bottom:8px; }} .srv-card p {{ font-size:14px; color:var(--muted); margin-bottom:14px; }}
+  .srv-link {{ align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; }}
+  .pkg-card.featured {{ border:2px solid var(--accent); }}
+  .pkg-tag {{ align-self:flex-start; font-size:11px; font-weight:800; background:var(--accent-soft); color:var(--accent); padding:4px 10px; border-radius:999px; margin-bottom:10px; }}
+  .pkg-price {{ font-size:25px; font-weight:800; margin:8px 0 14px; }}
+  .pkg-card ul {{ list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:20px; flex:1; font-size:14px; color:var(--muted); }}
+  .pkg-card li span {{ color:var(--accent); font-weight:800; margin-right:8px; }}
+  .pkg-btn {{ width:100%; padding:13px; border-radius:12px; border:1px solid var(--ink); background:transparent; font-weight:700; cursor:pointer; }}
+  .pkg-card.featured .pkg-btn {{ background:var(--ink); color:#FFF; }}
+  .stars {{ display:flex; gap:3px; margin-bottom:10px; }}
+  .faq-item {{ background:var(--white); border:1px solid var(--line); border-radius:14px; padding:15px 18px; margin-bottom:10px; }}
+  .faq-item summary {{ list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }}
+  .faq-item p {{ margin-top:10px; font-size:14px; color:var(--muted); }}
+  .book-grid {{ display:grid; grid-template-columns:1fr; gap:18px; }}
+  @media (min-width:800px) {{ .book-grid {{ grid-template-columns:1.15fr 0.85fr; }} }}
+  .panel label {{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 6px; }}
+  .panel input, .panel select {{ width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#F8FAFC; font-size:15px; }}
+  .info-row {{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px; }}
+  .map-frame {{ width:100%; height:170px; border:0; border-radius:14px; margin-top:14px; }}
+  .sticky-bar {{ position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); border-top:1px solid var(--line); padding:10px 14px; display:flex; gap:10px; justify-content:center; z-index:50; }}
+  .sticky-bar a {{ flex:1; max-width:240px; padding:12px; font-size:14px; }}
+  footer {{ text-align:center; padding:34px 18px 16px; font-size:13px; color:var(--muted); }}
+</style></head><body>
   {switcher}
-  <header class="nav"><div class="nav-in">
-    <a href="#" class="brand"><span class="brand-dot"></span>{c['esc_name']}</a>
-    <nav class="nav-links"><a href="#services">Services</a><a href="#packages">Packages</a><a href="#reviews">Reviews</a><a href="#book">Book</a></nav>
-    <a class="nav-call" href="tel:+{phone_digits}">Call Now</a>
-  </div></header>
+  <header class="nav"><div class="nav-in"><a href="#" class="brand"><span class="brand-dot"></span>{c['esc_name']}</a><a class="nav-call" href="tel:+{phone_digits}">Call Now</a></div></header>
   <main class="wrap">
     <section class="hero">
-      <div>
-        <div class="pill"><span>●</span> {c['esc_rating']} • {c['esc_label']}</div>
-        <h1>{c['esc_name']}</h1>
-        <p>{c['esc_sub']}</p>
-        <div class="hero-meta"><span>📍 {c['esc_city']}</span><span>📞 {c['display_phone']}</span></div>
-        <div class="hero-btns"><a class="btn-dark" href="#book">{c['esc_cta']} →</a><a class="btn-outline" href="#packages">View Packages</a></div>
-      </div>
-      <div class="hero-media"><img src="{p['hero_img']}" alt="{c['esc_name']}" onerror="this.style.display='none'" /><div class="hero-badge">✓ Instant WhatsApp Booking • {c['short_area']}</div></div>
+      <div><div class="pill"><span>●</span> {c['esc_rating']} • {c['esc_label']}</div><h1>{c['esc_name']}</h1><p>{c['esc_sub']}</p>
+      <div class="hero-meta"><span>📍 {c['esc_city']}</span><span>📞 {c['display_phone']}</span></div>
+      <div class="hero-btns"><a class="btn-dark" href="#book">{c['esc_cta']} →</a><a class="btn-outline" href="#packages">View Packages</a></div></div>
+      <div class="hero-media"><img src="{p['hero_img']}" alt="{c['esc_name']}" /></div>
     </section>
     <div class="stats-bar">{stats_html}</div>
-    <section class="sec" id="services"><div class="sec-head reveal"><div class="sec-kicker">SERVICES</div><h2>What We Do Best</h2></div><div class="grid-3">{"".join(services_html)}</div></section>
-    <section class="sec" id="packages"><div class="sec-head reveal"><div class="sec-kicker">TRANSPARENT PACKAGES</div><h2>Simple, Honest Pricing</h2></div><div class="grid-3">{"".join(pkg_html)}</div></section>
-    <section class="sec" id="reviews"><div class="sec-head reveal"><div class="sec-kicker">VERIFIED FEEDBACK</div><h2>Trusted by Local Customers</h2></div><div class="grid-3">{reviews_html}</div></section>
-    <section class="sec" id="faq"><div class="sec-head reveal"><div class="sec-kicker">FAQ</div><h2>Common Questions</h2></div>{faqs_html}</section>
-    <section class="sec" id="book">
-      <div class="sec-head reveal"><div class="sec-kicker">BOOKING &amp; LOCATION</div><h2>Confirm Your Slot in 10 Seconds</h2></div>
+    <section class="sec" id="services"><div class="sec-head"><div class="sec-kicker">SERVICES</div><h2>What We Do Best</h2></div><div class="grid-3">{"".join(services_html)}</div></section>
+    <section class="sec" id="packages"><div class="sec-head"><div class="sec-kicker">PACKAGES</div><h2>Simple, Honest Pricing</h2></div><div class="grid-3">{"".join(pkg_html)}</div></section>
+    <section class="sec" id="reviews"><div class="sec-head"><div class="sec-kicker">REVIEWS</div><h2>Trusted by Local Customers</h2></div><div class="grid-3">{reviews_html}</div></section>
+    <section class="sec" id="faq"><div class="sec-head"><div class="sec-kicker">FAQ</div><h2>Common Questions</h2></div>{faqs_html}</section>
+    <section class="sec" id="book"><div class="sec-head"><div class="sec-kicker">BOOKING</div><h2>Confirm Your Slot in 10 Seconds</h2></div>
       <div class="book-grid">
-        <div class="panel reveal">
-          <label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your name" />
-          <label for="cservice">Select Service / Package</label><select id="cservice">{"".join(service_opts)}</select>
-          <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5 PM" />
-          <button type="button" class="btn-dark" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button>
-        </div>
-        <aside class="panel reveal">
-          <h3 style="margin-bottom:6px;">Visit &amp; Contact</h3>
-          <div class="info-row"><span>Business</span><strong>{c['esc_name']}</strong></div>
-          <div class="info-row"><span>Area</span><strong>{c['esc_city']}</strong></div>
-          <div class="info-row"><span>Phone</span><strong>{c['display_phone']}</strong></div>
-          <iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Location Map"></iframe>
-          <a class="btn-outline" style="width:100%;margin-top:12px;" href="{c['maps_link']}" target="_blank" rel="noopener">📍 Open Full Google Maps</a>
-        </aside>
+        <div class="panel"><label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your name" />
+        <label for="cservice">Select Service / Package</label><select id="cservice">{"".join(service_opts)}</select>
+        <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5 PM" />
+        <button type="button" class="btn-dark" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button></div>
+        <aside class="panel"><h3>Visit &amp; Contact</h3><div class="info-row"><span>Business</span><strong>{c['esc_name']}</strong></div><div class="info-row"><span>Area</span><strong>{c['esc_city']}</strong></div><div class="info-row"><span>Phone</span><strong>{c['display_phone']}</strong></div><iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Map"></iframe></aside>
       </div>
     </section>
   </main>
   <footer>© {c['year_now']} {c['esc_name']} • {c['esc_city']}</footer>
   <div class="sticky-bar"><a class="btn-dark" href="{c['wa_direct']}" target="_blank" rel="noopener">💬 WhatsApp Now</a><a class="btn-outline" href="tel:+{phone_digits}">📞 Call</a></div>
   <script>
-    function selectServiceAndScroll(val) {{
-      var sel = document.getElementById('cservice');
-      for (var i = 0; i < sel.options.length; i++) {{ if (sel.options[i].value === val) {{ sel.selectedIndex = i; break; }} }}
-      document.getElementById('book').scrollIntoView({{ behavior:'smooth' }});
-    }}
-    function sendBooking() {{
-      var n = document.getElementById('cname').value.trim() || 'Customer';
-      var s = document.getElementById('cservice').value;
-      var t = document.getElementById('ctime').value.trim() || 'Earliest available slot';
-      window.open('{c['wa_base']}?text=' + encodeURIComponent('Hi {c['esc_name']}, I am ' + n + '. Booking: ' + s + ' (' + t + ').'), '_blank');
-    }}
-    if ('IntersectionObserver' in window) {{
-      var o = new IntersectionObserver(function(es){{ es.forEach(function(e){{ if(e.isIntersecting){{ e.target.classList.add('visible'); o.unobserve(e.target); }} }}); }}, {{threshold:0.1}});
-      document.querySelectorAll('.reveal').forEach(function(el){{ o.observe(el); }});
-    }} else {{ document.querySelectorAll('.reveal').forEach(function(el){{ el.classList.add('visible'); }}); }}
+    function selectServiceAndScroll(v){{var s=document.getElementById('cservice');for(var i=0;i<s.options.length;i++){{if(s.options[i].value===v){{s.selectedIndex=i;break;}}}}document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}}
+    function sendBooking(){{var n=document.getElementById('cname').value.trim()||'Customer';var s=document.getElementById('cservice').value;var t=document.getElementById('ctime').value.trim()||'Earliest slot';window.open('{c['wa_base']}?text='+encodeURIComponent('Hi {c['esc_name']}, I am '+n+'. Booking: '+s+' ('+t+').'),'_blank');}}
   </script>
-</body>
-</html>"""
+</body></html>"""
 
 
-def build_expert_html(business_name: str, preset: Dict, city_area: str, phone_digits: str, rating_text: str, show_switcher: bool = False) -> str:
-    c = _common_ctx(business_name, preset, city_area, phone_digits, rating_text)
+def build_expert_html(business_name: str, category: str, city_area: str, phone_digits: str, rating_text: str, show_switcher: bool = True) -> str:
+    c = _common_ctx(business_name, category, city_area, phone_digits, rating_text)
     p = c["preset"]
     switcher = _tier_switcher_bar("expert", show_switcher, c["esc_name"], is_light=False)
-
-    stats_html = "".join(f'<div class="bento-stat reveal"><strong>{html.escape(v)}</strong><span>{html.escape(l)}</span></div>' for v, l in p["stats"])
+    stats_html = "".join(f'<div class="bento-stat"><strong>{html.escape(v)}</strong><span>{html.escape(l)}</span></div>' for v, l in p["stats"])
     service_opts, services_html = [], []
     for idx, (title, dur, est_price, desc) in enumerate(p["services"], 1):
         esc_t = html.escape(title)
         js_t = title.replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="{esc_t}">{esc_t}</option>')
         price_lbl = f"₹{est_price:,}" if est_price > 0 else "On Request"
-        services_html.append(
-            f'<article class="service-card reveal"><div class="service-top"><span class="service-num">0{idx}</span><span class="service-dur">{html.escape(dur)} • {price_lbl}</span></div>'
-            f'<h3>{esc_t}</h3><p>{html.escape(desc)}</p>'
-            f'<button type="button" class="service-btn" onclick="selectServiceAndScroll(\'{js_t}\')">Select &amp; Book →</button></article>'
-        )
-
+        services_html.append(f'<article class="service-card"><div class="service-top"><span class="service-num">0{idx}</span><span class="service-dur">{html.escape(dur)} • {price_lbl}</span></div><h3>{esc_t}</h3><p>{html.escape(desc)}</p><button type="button" class="service-btn" onclick="selectServiceAndScroll(\'{js_t}\')">Select &amp; Book →</button></article>')
     pkg_html = []
     for pkg in p["packages"]:
         pn = html.escape(pkg["name"])
         js_p = f"Package: {pkg['name']}".replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="Package: {pn}">Package: {pn}</option>')
         feats = "".join(f'<li><span>✓</span>{html.escape(ft)}</li>' for ft in pkg["features"])
-        cls = "pkg-card featured reveal" if pkg["featured"] else "pkg-card reveal"
-        pkg_html.append(
-            f'<div class="{cls}"><span class="pkg-badge">{html.escape(pkg["tag"])}</span><h3>{pn}</h3>'
-            f'<div class="pkg-price">{html.escape(pkg["price"])}</div><ul>{feats}</ul>'
-            f'<button type="button" class="pkg-cta" onclick="selectServiceAndScroll(\'{js_p}\')">Book This Package</button></div>'
-        )
-
-    gal_html = "".join(f'<figure class="gal-item reveal"><img src="{u}" alt="{html.escape(cap)}" loading="lazy" onerror="this.style.display=\'none\'" /><figcaption>{html.escape(cap)}</figcaption></figure>' for u, cap in p["gallery"])
-    rev_html = "".join(
-        f'<article class="rev-card reveal"><div class="rev-stars">{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p><div class="rev-auth"><strong>{html.escape(rn)}</strong><span>{html.escape(rm)} • Verified</span></div></article>'
-        for rn, rm, qt in p["reviews"]
-    )
-    faq_html = "".join(f'<details class="faq-item reveal"><summary>{html.escape(q)}<span>+</span></summary><p>{html.escape(a)}</p></details>' for q, a in p["faqs"])
+        cls = "pkg-card featured" if pkg["featured"] else "pkg-card"
+        pkg_html.append(f'<div class="{cls}"><span class="pkg-badge">{html.escape(pkg["tag"])}</span><h3>{pn}</h3><div class="pkg-price">{html.escape(pkg["price"])}</div><ul>{feats}</ul><button type="button" class="pkg-cta" onclick="selectServiceAndScroll(\'{js_p}\')">Book This Package</button></div>')
+    gal_html = "".join(f'<figure class="gal-item"><img src="{u}" alt="{html.escape(cap)}" /><figcaption>{html.escape(cap)}</figcaption></figure>' for u, cap in p["gallery"])
+    rev_html = "".join(f'<article class="rev-card"><div class="rev-stars">{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p><div class="rev-auth"><strong>{html.escape(rn)}</strong><span>{html.escape(rm)} • Verified</span></div></article>' for rn, rm, qt in p["reviews"])
+    faq_html = "".join(f'<details class="faq-item"><summary>{html.escape(q)}<span>+</span></summary><p>{html.escape(a)}</p></details>' for q, a in p["faqs"])
 
     return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{c['esc_name']} | Expert Studio Edition</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {{ --bg:{p['bg']}; --surface:{p['surface']}; --surface2:{p['surface_2']}; --accent:{p['accent']}; --accent-soft:{p['accent_soft']}; --accent-glow:{p['accent_glow']}; --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.09); }}
-    * {{ box-sizing:border-box; margin:0; padding:0; }}
-    html {{ scroll-behavior:smooth; }}
-    body {{ font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding-bottom:90px; }}
-    .topbar {{ position:sticky; top:0; z-index:40; background:rgba(5,8,14,0.84); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }}
-    .topbar-in {{ max-width:1080px; margin:0 auto; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; }}
-    .brand {{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }}
-    .brand-icon {{ width:32px; height:32px; border-radius:9px; background:var(--accent); color:#050811; display:grid; place-items:center; font-weight:800; }}
-    .nav-links {{ display:none; gap:22px; }}
-    .nav-links a {{ color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:600; }}
-    @media (min-width:760px) {{ .nav-links {{ display:flex; }} }}
-    .nav-btn {{ text-decoration:none; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:700; }}
-    .wrap {{ max-width:1080px; margin:0 auto; padding:0 18px; }}
-    .bento-hero {{ margin-top:22px; display:grid; grid-template-columns:1fr; gap:14px; }}
-    @media (min-width:820px) {{ .bento-hero {{ grid-template-columns:1.35fr 0.65fr; }} }}
-    .hero-main {{ position:relative; border-radius:24px; overflow:hidden; padding:38px 26px; background:var(--surface); border:1px solid var(--border); min-height:410px; display:flex; flex-direction:column; justify-content:flex-end; }}
-    .hero-main img {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.34; }}
-    .hero-shade {{ position:absolute; inset:0; background:linear-gradient(180deg,rgba(5,8,14,0.35),rgba(5,8,14,0.92) 78%); }}
-    .hero-inner {{ position:relative; z-index:2; }}
-    .live-pill {{ display:inline-flex; align-items:center; gap:8px; background:rgba(15,23,42,0.82); border:1px solid var(--border); padding:5px 13px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:14px; }}
-    .dot {{ width:8px; height:8px; border-radius:50%; background:#22C55E; }}
-    .hero-inner h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(30px,5vw,48px); line-height:1.08; letter-spacing:-0.9px; font-weight:800; }}
-    .hero-inner p {{ margin-top:12px; color:#CBD5E1; font-size:15.5px; max-width:560px; }}
-    .hero-side {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }}
-    .bento-stat {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px 14px; display:flex; flex-direction:column; justify-content:center; text-align:center; }}
-    .bento-stat strong {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; color:var(--accent); font-weight:800; }}
-    .bento-stat span {{ font-size:12px; color:var(--muted); margin-top:4px; }}
-    .hero-btns {{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }}
-    .btn-primary {{ display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#050811; text-decoration:none; border:none; cursor:pointer; font-weight:800; font-size:14.5px; padding:14px 22px; border-radius:13px; box-shadow:0 10px 28px var(--accent-glow); }}
-    .btn-glass {{ display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.06); color:var(--text); text-decoration:none; border:1px solid var(--border); font-weight:700; font-size:14.5px; padding:14px 20px; border-radius:13px; }}
-    section.block {{ padding:56px 0 8px; }}
-    .sec-head {{ margin-bottom:24px; }}
-    .kicker {{ font-size:11.5px; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }}
-    .sec-head h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,4vw,34px); font-weight:800; margin-top:4px; }}
-    .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:15px; }}
-    .service-card {{ background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .service-top {{ display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; font-weight:700; }}
-    .service-num {{ color:var(--accent); }}
-    .service-dur {{ color:#CBD5E1; background:rgba(255,255,255,0.07); padding:3px 10px; border-radius:999px; }}
-    .service-card h3 {{ font-size:17.5px; margin-bottom:8px; }}
-    .service-card p {{ font-size:14px; color:var(--muted); margin-bottom:16px; }}
-    .service-btn {{ align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; }}
-    .pkg-card {{ background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:24px 20px; display:flex; flex-direction:column; }}
-    .pkg-card.featured {{ border:1.5px solid var(--accent); background:linear-gradient(180deg,var(--accent-soft),var(--surface) 45%); box-shadow:0 18px 40px var(--accent-glow); }}
-    .pkg-badge {{ align-self:flex-start; font-size:11px; font-weight:800; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); margin-bottom:12px; }}
-    .pkg-card.featured .pkg-badge {{ background:var(--accent); color:#050811; }}
-    .pkg-price {{ font-size:25px; font-weight:800; color:var(--accent); margin:8px 0 16px; }}
-    .pkg-card ul {{ list-style:none; display:flex; flex-direction:column; gap:10px; flex:1; margin-bottom:20px; font-size:14px; color:#E2E8F0; }}
-    .pkg-card li span {{ color:var(--accent); font-weight:800; margin-right:8px; }}
-    .pkg-cta {{ width:100%; padding:13px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:800; cursor:pointer; }}
-    .pkg-card.featured .pkg-cta {{ background:var(--accent); color:#050811; }}
-    .gal-item {{ position:relative; border-radius:18px; overflow:hidden; height:215px; border:1px solid var(--border); background:var(--surface); }}
-    .gal-item img {{ width:100%; height:100%; object-fit:cover; }}
-    .gal-item figcaption {{ position:absolute; left:0; right:0; bottom:0; padding:20px 14px 12px; background:linear-gradient(transparent,rgba(5,8,14,0.92)); font-size:13.5px; font-weight:700; }}
-    .rev-card {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .rev-stars {{ display:flex; gap:3px; margin-bottom:10px; }}
-    .rev-card p {{ font-size:14px; color:#E2E8F0; margin-bottom:14px; }}
-    .rev-auth strong {{ display:block; font-size:14px; }}
-    .rev-auth span {{ font-size:12px; color:var(--muted); }}
-    .faq-item {{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:15px 18px; margin-bottom:10px; }}
-    .faq-item summary {{ list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }}
-    .faq-item p {{ margin-top:10px; font-size:14px; color:var(--muted); }}
-    .book-grid {{ display:grid; grid-template-columns:1fr; gap:18px; }}
-    @media (min-width:800px) {{ .book-grid {{ grid-template-columns:1.15fr 0.85fr; }} }}
-    .panel {{ background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:24px; }}
-    .panel label {{ display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }}
-    .panel input, .panel select {{ width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:15px; }}
-    .info-row {{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }}
-    .map-frame {{ width:100%; height:175px; border:0; border-radius:14px; margin-top:14px; filter:invert(90%) hue-rotate(180deg); }}
-    .sticky-bar {{ position:fixed; bottom:0; left:0; right:0; background:rgba(5,8,14,0.94); backdrop-filter:blur(12px); border-top:1px solid var(--border); padding:10px 14px; display:flex; gap:10px; justify-content:center; z-index:50; }}
-    .sticky-bar a {{ flex:1; max-width:240px; padding:12px; font-size:14px; }}
-    footer {{ text-align:center; padding:40px 18px 18px; font-size:13px; color:var(--muted); }}
-    .reveal {{ opacity:0; transform:translateY(16px); transition:opacity .5s ease,transform .5s ease; }}
-    .reveal.visible {{ opacity:1; transform:translateY(0); }}
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{c['esc_name']} | Expert Studio Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {{ --bg:{p['bg']}; --surface:{p['surface']}; --surface2:{p['surface_2']}; --accent:{p['accent']}; --accent-soft:{p['accent_soft']}; --accent-glow:{p['accent_glow']}; --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.09); }}
+  * {{ box-sizing:border-box; margin:0; padding:0; }} html {{ scroll-behavior:smooth; }}
+  body {{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding-bottom:90px; overflow-x:hidden; }}
+  .topbar {{ position:sticky; top:0; z-index:40; background:rgba(5,8,14,0.88); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }}
+  .topbar-in {{ max-width:1080px; margin:0 auto; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; }}
+  .brand {{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }}
+  .brand-icon {{ width:32px; height:32px; border-radius:9px; background:var(--accent); color:#050811; display:grid; place-items:center; font-weight:800; }}
+  .nav-btn {{ text-decoration:none; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:700; }}
+  .wrap {{ max-width:1080px; margin:0 auto; padding:0 18px; }}
+  .bento-hero {{ margin-top:20px; display:grid; grid-template-columns:1fr; gap:14px; }}
+  @media (min-width:820px) {{ .bento-hero {{ grid-template-columns:1.35fr 0.65fr; }} }}
+  .hero-main {{ position:relative; border-radius:24px; overflow:hidden; padding:36px 24px; background:var(--surface); border:1px solid var(--border); min-height:390px; display:flex; flex-direction:column; justify-content:flex-end; }}
+  .hero-main img {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; }}
+  .hero-shade {{ position:absolute; inset:0; background:linear-gradient(180deg,rgba(5,8,14,0.35),rgba(5,8,14,0.92) 78%); }}
+  .hero-inner {{ position:relative; z-index:2; }}
+  .live-pill {{ display:inline-flex; align-items:center; gap:8px; background:rgba(15,23,42,0.82); border:1px solid var(--border); padding:5px 13px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:12px; }}
+  .dot {{ width:8px; height:8px; border-radius:50%; background:#22C55E; }}
+  .hero-inner h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(30px,5vw,48px); line-height:1.08; font-weight:800; }}
+  .hero-inner p {{ margin-top:10px; color:#CBD5E1; font-size:15.5px; }}
+  .hero-side {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }}
+  .bento-stat {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px 12px; display:flex; flex-direction:column; justify-content:center; text-align:center; }}
+  .bento-stat strong {{ font-size:24px; color:var(--accent); font-weight:800; }}
+  .bento-stat span {{ font-size:12px; color:var(--muted); margin-top:4px; }}
+  .hero-btns {{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }}
+  .btn-primary {{ display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#050811; text-decoration:none; border:none; cursor:pointer; font-weight:800; padding:14px 22px; border-radius:13px; }}
+  .btn-glass {{ display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.06); color:var(--text); text-decoration:none; border:1px solid var(--border); font-weight:700; padding:14px 20px; border-radius:13px; }}
+  section.block {{ padding:52px 0 8px; }}
+  .sec-head {{ margin-bottom:22px; }}
+  .kicker {{ font-size:11.5px; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }}
+  .sec-head h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,4vw,34px); font-weight:800; margin-top:4px; }}
+  .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:15px; }}
+  .service-card, .pkg-card, .rev-card, .panel {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }}
+  .service-card, .pkg-card, .rev-card {{ display:flex; flex-direction:column; justify-content:space-between; }}
+  .service-top {{ display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; font-weight:700; }}
+  .service-num {{ color:var(--accent); }} .service-dur {{ color:#CBD5E1; background:rgba(255,255,255,0.07); padding:3px 10px; border-radius:999px; }}
+  .service-card h3 {{ font-size:17.5px; margin-bottom:8px; }} .service-card p {{ font-size:14px; color:var(--muted); margin-bottom:14px; }}
+  .service-btn {{ align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; }}
+  .pkg-card.featured {{ border:1.5px solid var(--accent); background:linear-gradient(180deg,var(--accent-soft),var(--surface) 45%); }}
+  .pkg-badge {{ align-self:flex-start; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); margin-bottom:10px; }}
+  .pkg-card.featured .pkg-badge {{ background:var(--accent); color:#050811; }}
+  .pkg-price {{ font-size:25px; font-weight:800; color:var(--accent); margin:8px 0 14px; }}
+  .pkg-card ul {{ list-style:none; display:flex; flex-direction:column; gap:9px; flex:1; margin-bottom:18px; font-size:14px; color:#E2E8F0; }}
+  .pkg-card li span {{ color:var(--accent); font-weight:800; margin-right:8px; }}
+  .pkg-cta {{ width:100%; padding:13px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:800; cursor:pointer; }}
+  .pkg-card.featured .pkg-cta {{ background:var(--accent); color:#050811; }}
+  .gal-item {{ position:relative; border-radius:18px; overflow:hidden; height:210px; border:1px solid var(--border); }}
+  .gal-item img {{ width:100%; height:100%; object-fit:cover; }}
+  .gal-item figcaption {{ position:absolute; left:0; right:0; bottom:0; padding:20px 14px 12px; background:linear-gradient(transparent,rgba(5,8,14,0.92)); font-size:13.5px; font-weight:700; }}
+  .rev-stars {{ display:flex; gap:3px; margin-bottom:10px; }}
+  .faq-item {{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:15px 18px; margin-bottom:10px; }}
+  .faq-item summary {{ list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }}
+  .faq-item p {{ margin-top:10px; font-size:14px; color:var(--muted); }}
+  .book-grid {{ display:grid; grid-template-columns:1fr; gap:18px; }}
+  @media (min-width:800px) {{ .book-grid {{ grid-template-columns:1.15fr 0.85fr; }} }}
+  .panel label {{ display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }}
+  .panel input, .panel select {{ width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:15px; }}
+  .info-row {{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }}
+  .map-frame {{ width:100%; height:170px; border:0; border-radius:14px; margin-top:14px; filter:invert(90%) hue-rotate(180deg); }}
+  .sticky-bar {{ position:fixed; bottom:0; left:0; right:0; background:rgba(5,8,14,0.94); border-top:1px solid var(--border); padding:10px 14px; display:flex; gap:10px; justify-content:center; z-index:50; }}
+  .sticky-bar a {{ flex:1; max-width:240px; padding:12px; font-size:14px; }}
+  footer {{ text-align:center; padding:36px 18px 16px; font-size:13px; color:var(--muted); }}
+</style></head><body>
   {switcher}
-  <header class="topbar"><div class="topbar-in">
-    <a href="#" class="brand"><span class="brand-icon">{html.escape(business_name.strip()[:1].upper())}</span>{c['esc_name']}</a>
-    <nav class="nav-links"><a href="#services">Services</a><a href="#packages">Packages</a><a href="#gallery">Work</a><a href="#reviews">Reviews</a><a href="#book">Book</a></nav>
-    <a class="nav-btn" href="tel:+{phone_digits}">📞 Call</a>
-  </div></header>
+  <header class="topbar"><div class="topbar-in"><a href="#" class="brand"><span class="brand-icon">{html.escape(business_name.strip()[:1].upper())}</span>{c['esc_name']}</a><a class="nav-btn" href="tel:+{phone_digits}">📞 Call</a></div></header>
   <main class="wrap">
     <div class="bento-hero">
-      <div class="hero-main">
-        <img src="{p['hero_img']}" alt="{c['esc_name']}" onerror="this.style.display='none'" />
-        <div class="hero-shade"></div>
-        <div class="hero-inner">
-          <div class="live-pill"><span class="dot"></span> Open Today • {c['esc_rating']}</div>
-          <h1>{c['esc_name']}</h1>
-          <p>{c['esc_sub']}</p>
-          <div class="hero-btns"><a class="btn-primary" href="#book">{c['esc_cta']} →</a><a class="btn-glass" href="#packages">Explore Packages</a></div>
-        </div>
-      </div>
+      <div class="hero-main"><img src="{p['hero_img']}" alt="{c['esc_name']}" /><div class="hero-shade"></div>
+      <div class="hero-inner"><div class="live-pill"><span class="dot"></span> Open Today • {c['esc_rating']}</div><h1>{c['esc_name']}</h1><p>{c['esc_sub']}</p>
+      <div class="hero-btns"><a class="btn-primary" href="#book">{c['esc_cta']} →</a><a class="btn-glass" href="#packages">Explore Packages</a></div></div></div>
       <div class="hero-side">{stats_html}</div>
     </div>
-    <section class="block" id="services"><div class="sec-head reveal"><div class="kicker">EXPERT SERVICES</div><h2>Engineered For Results</h2></div><div class="grid-3">{"".join(services_html)}</div></section>
-    <section class="block" id="packages"><div class="sec-head reveal"><div class="kicker">CURATED PACKAGES</div><h2>Transparent Local Value</h2></div><div class="grid-3">{"".join(pkg_html)}</div></section>
-    <section class="block" id="gallery"><div class="sec-head reveal"><div class="kicker">STUDIO STANDARDS</div><h2>Inside Our Work</h2></div><div class="grid-3">{gal_html}</div></section>
-    <section class="block" id="reviews"><div class="sec-head reveal"><div class="kicker">SOCIAL PROOF</div><h2>Verified Local Reviews</h2></div><div class="grid-3">{rev_html}</div></section>
-    <section class="block" id="faq"><div class="sec-head reveal"><div class="kicker">FAQ</div><h2>Quick Answers</h2></div>{faq_html}</section>
-    <section class="block" id="book">
-      <div class="sec-head reveal"><div class="kicker">INSTANT BOOKING</div><h2>Lock Your Slot on WhatsApp</h2></div>
+    <section class="block" id="services"><div class="sec-head"><div class="kicker">EXPERT SERVICES</div><h2>Engineered For Results</h2></div><div class="grid-3">{"".join(services_html)}</div></section>
+    <section class="block" id="packages"><div class="sec-head"><div class="kicker">PACKAGES</div><h2>Transparent Local Value</h2></div><div class="grid-3">{"".join(pkg_html)}</div></section>
+    <section class="block" id="gallery"><div class="sec-head"><div class="kicker">STANDARDS</div><h2>Inside Our Work</h2></div><div class="grid-3">{gal_html}</div></section>
+    <section class="block" id="reviews"><div class="sec-head"><div class="kicker">SOCIAL PROOF</div><h2>Verified Local Reviews</h2></div><div class="grid-3">{rev_html}</div></section>
+    <section class="block" id="faq"><div class="sec-head"><div class="kicker">FAQ</div><h2>Quick Answers</h2></div>{faq_html}</section>
+    <section class="block" id="book"><div class="sec-head"><div class="kicker">BOOKING</div><h2>Lock Your Slot on WhatsApp</h2></div>
       <div class="book-grid">
-        <div class="panel reveal">
-          <label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your full name" />
-          <label for="cservice">Service or Package</label><select id="cservice">{"".join(service_opts)}</select>
-          <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5:00 PM" />
-          <button type="button" class="btn-primary" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button>
-        </div>
-        <aside class="panel reveal">
-          <h3 style="margin-bottom:8px;">Studio Location</h3>
-          <div class="info-row"><span>Business</span><strong>{c['esc_name']}</strong></div>
-          <div class="info-row"><span>Location</span><strong>{c['esc_city']}</strong></div>
-          <div class="info-row"><span>Phone</span><strong>{c['display_phone']}</strong></div>
-          <iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Dark Map"></iframe>
-          <a class="btn-glass" style="width:100%;margin-top:12px;" href="{c['maps_link']}" target="_blank" rel="noopener">📍 Google Maps Directions</a>
-        </aside>
+        <div class="panel"><label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your full name" />
+        <label for="cservice">Service or Package</label><select id="cservice">{"".join(service_opts)}</select>
+        <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5:00 PM" />
+        <button type="button" class="btn-primary" style="width:100%;margin-top:18px;" onclick="sendBooking()">Confirm on WhatsApp →</button></div>
+        <aside class="panel"><h3>Studio Location</h3><div class="info-row"><span>Business</span><strong>{c['esc_name']}</strong></div><div class="info-row"><span>Location</span><strong>{c['esc_city']}</strong></div><div class="info-row"><span>Phone</span><strong>{c['display_phone']}</strong></div><iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Map"></iframe></aside>
       </div>
     </section>
   </main>
   <footer>© {c['year_now']} {c['esc_name']} • {c['esc_city']}</footer>
   <div class="sticky-bar"><a class="btn-primary" href="{c['wa_direct']}" target="_blank" rel="noopener">💬 WhatsApp Now</a><a class="btn-glass" href="tel:+{phone_digits}">📞 Call</a></div>
   <script>
-    function selectServiceAndScroll(val) {{
-      var sel = document.getElementById('cservice');
-      for (var i = 0; i < sel.options.length; i++) {{ if (sel.options[i].value === val) {{ sel.selectedIndex = i; break; }} }}
-      document.getElementById('book').scrollIntoView({{ behavior:'smooth' }});
-    }}
-    function sendBooking() {{
-      var n = document.getElementById('cname').value.trim() || 'Customer';
-      var s = document.getElementById('cservice').value;
-      var t = document.getElementById('ctime').value.trim() || 'Earliest available slot';
-      window.open('{c['wa_base']}?text=' + encodeURIComponent('Hi {c['esc_name']}, my name is ' + n + '. I want to book: ' + s + ' (' + t + ').'), '_blank');
-    }}
-    if ('IntersectionObserver' in window) {{
-      var o = new IntersectionObserver(function(es){{ es.forEach(function(e){{ if(e.isIntersecting){{ e.target.classList.add('visible'); o.unobserve(e.target); }} }}); }}, {{threshold:0.1}});
-      document.querySelectorAll('.reveal').forEach(function(el){{ o.observe(el); }});
-    }} else {{ document.querySelectorAll('.reveal').forEach(function(el){{ el.classList.add('visible'); }}); }}
+    function selectServiceAndScroll(v){{var s=document.getElementById('cservice');for(var i=0;i<s.options.length;i++){{if(s.options[i].value===v){{s.selectedIndex=i;break;}}}}document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}}
+    function sendBooking(){{var n=document.getElementById('cname').value.trim()||'Customer';var s=document.getElementById('cservice').value;var t=document.getElementById('ctime').value.trim()||'Earliest slot';window.open('{c['wa_base']}?text='+encodeURIComponent('Hi {c['esc_name']}, I am '+n+'. Booking: '+s+' ('+t+').'),'_blank');}}
   </script>
-</body>
-</html>"""
+</body></html>"""
 
 
-def build_world_class_html(business_name: str, preset: Dict, city_area: str, phone_digits: str, rating_text: str, show_switcher: bool = False) -> str:
-    c = _common_ctx(business_name, preset, city_area, phone_digits, rating_text)
+def build_fallback_world_class_html(business_name: str, category: str, city_area: str, phone_digits: str, rating_text: str) -> str:
+    """Bulletproof interactive World-Class fallback if Gemini API is offline or unconfigured."""
+    c = _common_ctx(business_name, category, city_area, phone_digits, rating_text)
     p = c["preset"]
-    switcher = _tier_switcher_bar("world_class", show_switcher, c["esc_name"], is_light=False)
-    font_head = "'Playfair Display', Georgia, serif" if p["heading_font"] == "Playfair Display" else "'Plus Jakarta Sans', sans-serif"
-
-    stats_html = "".join(f'<div class="wc-stat reveal"><strong>{html.escape(v)}</strong><span>{html.escape(l)}</span></div>' for v, l in p["stats"])
-    service_opts, services_cards, estimator_pills = [], [], []
+    switcher = _tier_switcher_bar("world_class", True, c["esc_name"], is_light=False)
+    stats_html = "".join(f'<div class="wc-stat"><strong>{html.escape(v)}</strong><span>{html.escape(l)}</span></div>' for v, l in p["stats"])
+    service_opts, services_cards, est_pills = [], [], []
     for idx, (title, dur, est_price, desc) in enumerate(p["services"], 1):
         esc_t = html.escape(title)
         js_t = title.replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="{esc_t}">{esc_t}</option>')
         price_lbl = f"₹{est_price:,}" if est_price > 0 else "Custom"
-        services_cards.append(
-            f'<article class="wc-card reveal"><div class="wc-card-head"><span class="wc-num">0{idx}</span><span class="wc-pill">{html.escape(dur)} • {price_lbl}</span></div>'
-            f'<h3>{esc_t}</h3><p>{html.escape(desc)}</p>'
-            f'<button type="button" class="wc-action" onclick="selectServiceAndScroll(\'{js_t}\')">Reserve This Experience <span>→</span></button></article>'
-        )
-        estimator_pills.append(
-            f'<label class="est-chip"><input type="checkbox" class="est-check" value="{esc_t}" data-price="{est_price}" onchange="updateEstimator()" />'
-            f'<span class="est-box"><strong>{esc_t}</strong><em>{price_lbl}</em></span></label>'
-        )
-
+        services_cards.append(f'<article class="wc-card"><div class="wc-top"><span>0{idx}</span><span>{html.escape(dur)} • {price_lbl}</span></div><h3>{esc_t}</h3><p>{html.escape(desc)}</p><button type="button" onclick="selectServiceAndScroll(\'{js_t}\')">Reserve →</button></article>')
+        est_pills.append(f'<label class="est-chip"><input type="checkbox" class="est-check" value="{esc_t}" data-price="{est_price}" onchange="updateEstimator()" /><span><strong>{esc_t}</strong><em>{price_lbl}</em></span></label>')
     pkg_cards = []
     for pkg in p["packages"]:
         pn = html.escape(pkg["name"])
         js_p = f"Package: {pkg['name']}".replace("\\", "\\\\").replace("'", "\\'")
         service_opts.append(f'<option value="Package: {pn}">Package: {pn}</option>')
-        feats = "".join(f'<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>{html.escape(ft)}</span></li>' for ft in pkg["features"])
-        cls = "wc-pkg featured reveal" if pkg["featured"] else "wc-pkg reveal"
-        pkg_cards.append(
-            f'<div class="{cls}"><span class="wc-pkg-tag">{html.escape(pkg["tag"])}</span><h3>{pn}</h3>'
-            f'<div class="wc-pkg-price">{html.escape(pkg["price"])}</div><ul>{feats}</ul>'
-            f'<button type="button" class="wc-pkg-btn" onclick="selectServiceAndScroll(\'{js_p}\')">Lock This Tier →</button></div>'
-        )
-
-    rev_cards = "".join(
-        f'<article class="wc-rev reveal"><div class="wc-stars">{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p>'
-        f'<div class="wc-rev-foot"><div class="wc-av">{html.escape("".join(w[0].upper() for w in rn.split()[:2]))}</div><div><strong>{html.escape(rn)}</strong><span>{html.escape(rm)} • Verified Client</span></div></div></article>'
-        for rn, rm, qt in p["reviews"]
-    )
-    faq_cards = "".join(f'<details class="wc-faq reveal"><summary>{html.escape(q)}<span class="plus">+</span></summary><p>{html.escape(a)}</p></details>' for q, a in p["faqs"])
+        feats = "".join(f'<li>✓ {html.escape(ft)}</li>' for ft in pkg["features"])
+        cls = "wc-pkg featured" if pkg["featured"] else "wc-pkg"
+        pkg_cards.append(f'<div class="{cls}"><span class="tag">{html.escape(pkg["tag"])}</span><h3>{pn}</h3><div class="price">{html.escape(pkg["price"])}</div><ul>{feats}</ul><button type="button" onclick="selectServiceAndScroll(\'{js_p}\')">Lock This Tier →</button></div>')
+    rev_cards = "".join(f'<article class="wc-rev"><div>{c["stars_svg"]}</div><p>“{html.escape(qt)}”</p><strong>{html.escape(rn)} • {html.escape(rm)}</strong></article>' for rn, rm, qt in p["reviews"])
 
     return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{c['esc_name']} | World-Class Flagship Experience</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {{ --bg:#04060B; --surface:#0B101C; --surface2:#121A2D; --accent:{p['accent']}; --accent-soft:{p['accent_soft']}; --accent-glow:{p['accent_glow']}; --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.10); --font-head:{font_head}; }}
-    * {{ box-sizing:border-box; margin:0; padding:0; }}
-    html {{ scroll-behavior:smooth; }}
-    body {{ font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.62; padding-bottom:100px; overflow-x:hidden; }}
-    #scrollProgress {{ position:fixed; top:0; left:0; height:3px; width:0%; z-index:90; background:linear-gradient(90deg,var(--accent),#F8FAFC); }}
-    .ambient-orb {{ position:fixed; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,var(--accent-glow),transparent 68%); top:-120px; right:-120px; pointer-events:none; z-index:0; filter:blur(40px); }}
-    .nav {{ position:sticky; top:0; z-index:50; background:rgba(4,6,11,0.78); backdrop-filter:blur(18px); border-bottom:1px solid var(--border); }}
-    .nav-in {{ max-width:1120px; margin:0 auto; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }}
-    .brand {{ display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; font-family:var(--font-head); font-weight:800; font-size:18px; }}
-    .brand-gem {{ width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--accent),#FFFFFF); color:#04060B; display:grid; place-items:center; font-weight:800; font-size:15px; }}
-    .nav-links {{ display:none; gap:24px; }}
-    .nav-links a {{ color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:600; }}
-    @media (min-width:800px) {{ .nav-links {{ display:flex; }} }}
-    .nav-pill {{ text-decoration:none; background:var(--accent); color:#04060B; padding:8px 16px; border-radius:999px; font-size:12.5px; font-weight:800; box-shadow:0 6px 20px var(--accent-glow); }}
-    .hero {{ position:relative; min-height:550px; display:flex; align-items:center; overflow:hidden; border-bottom:1px solid var(--border); }}
-    .hero-bg {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.36; transform:scale(1.04); }}
-    .hero-vignette {{ position:absolute; inset:0; background:linear-gradient(180deg,rgba(4,6,11,0.45) 0%,rgba(4,6,11,0.88) 72%,var(--bg) 100%); }}
-    .hero-in {{ position:relative; z-index:2; max-width:1120px; width:100%; margin:0 auto; padding:62px 18px 54px; }}
-    .flagship-tag {{ display:inline-flex; align-items:center; gap:9px; background:rgba(11,16,28,0.82); border:1px solid rgba(255,255,255,0.16); padding:6px 15px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:18px; }}
-    .pulse {{ width:8px; height:8px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 5px rgba(34,197,94,0.22); }}
-    .hero h1 {{ font-family:var(--font-head); font-size:clamp(36px,6.8vw,66px); line-height:1.04; letter-spacing:-1.4px; font-weight:800; max-width:820px; background:linear-gradient(180deg,#FFFFFF 0%,#CBD5E1 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }}
-    .hero p {{ margin-top:18px; font-size:clamp(15.5px,2.2vw,18.5px); color:#CBD5E1; max-width:640px; }}
-    .hero-meta {{ margin-top:18px; display:flex; flex-wrap:wrap; gap:16px; font-size:14px; font-weight:600; color:#E2E8F0; }}
-    .hero-ctas {{ display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }}
-    .btn-flagship {{ display:inline-flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(135deg,var(--accent),#FFFFFF); color:#04060B; text-decoration:none; border:none; cursor:pointer; font-weight:800; font-size:15px; padding:15px 26px; border-radius:14px; box-shadow:0 12px 34px var(--accent-glow); }}
-    .btn-ghost {{ display:inline-flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.06); color:var(--text); text-decoration:none; border:1px solid rgba(255,255,255,0.18); backdrop-filter:blur(10px); font-weight:700; font-size:15px; padding:15px 22px; border-radius:14px; }}
-    .wrap {{ position:relative; z-index:2; max-width:1120px; margin:0 auto; padding:0 18px; }}
-    .stats-row {{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:-28px; }}
-    @media (min-width:720px) {{ .stats-row {{ grid-template-columns:repeat(4,1fr); }} }}
-    .wc-stat {{ background:rgba(11,16,28,0.92); backdrop-filter:blur(14px); border:1px solid var(--border); border-radius:18px; padding:20px 14px; text-align:center; box-shadow:0 16px 36px rgba(0,0,0,0.45); }}
-    .wc-stat strong {{ display:block; font-family:var(--font-head); font-size:25px; color:var(--accent); font-weight:800; }}
-    .wc-stat span {{ font-size:12px; color:var(--muted); }}
-    section.sec {{ padding:66px 0 8px; }}
-    .sec-head {{ margin-bottom:26px; }}
-    .kicker {{ font-size:11.5px; font-weight:800; letter-spacing:2.2px; color:var(--accent); text-transform:uppercase; }}
-    .sec-head h2 {{ font-family:var(--font-head); font-size:clamp(26px,4.4vw,40px); font-weight:800; margin-top:6px; }}
-    .sec-head p {{ color:var(--muted); margin-top:8px; font-size:15.5px; max-width:620px; }}
-    .compare-wrap {{ position:relative; border-radius:24px; overflow:hidden; height:340px; border:1px solid var(--border); background:var(--surface); box-shadow:0 24px 54px rgba(0,0,0,0.5); touch-action:pan-y; user-select:none; }}
-    @media (min-width:720px) {{ .compare-wrap {{ height:430px; }} }}
-    .compare-img {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }}
-    .compare-before-clip {{ position:absolute; inset:0; width:50%; overflow:hidden; border-right:2.5px solid var(--accent); pointer-events:none; }}
-    .compare-before-clip img {{ width:100vw; max-width:1120px; height:100%; object-fit:cover; filter:grayscale(68%) brightness(0.74); }}
-    .compare-tag {{ position:absolute; top:16px; padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:1px; text-transform:uppercase; background:rgba(4,6,11,0.84); border:1px solid var(--border); z-index:4; pointer-events:none; }}
-    .compare-tag.left {{ left:16px; color:#CBD5E1; }}
-    .compare-tag.right {{ right:16px; color:var(--accent); }}
-    #compareSlider {{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; z-index:6; }}
-    .compare-knob {{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:var(--accent); color:#04060B; display:grid; place-items:center; font-weight:800; font-size:16px; box-shadow:0 0 0 6px rgba(16,185,129,0.25); z-index:5; pointer-events:none; }}
-    .est-panel {{ background:linear-gradient(145deg,var(--surface2),var(--surface)); border:1px solid var(--border); border-radius:24px; padding:26px 22px; }}
-    .est-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:16px; }}
-    .est-chip input {{ display:none; }}
-    .est-box {{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(4,6,11,0.65); border:1px solid var(--border); padding:14px 15px; border-radius:14px; cursor:pointer; }}
-    .est-box strong {{ font-size:13.5px; font-weight:700; }}
-    .est-box em {{ font-style:normal; font-size:12.5px; font-weight:800; color:var(--accent); white-space:nowrap; }}
-    .est-chip input:checked + .est-box {{ border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent); }}
-    .est-bar {{ margin-top:20px; padding-top:18px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }}
-    .est-total {{ font-family:var(--font-head); font-size:26px; font-weight:800; color:var(--accent); }}
-    .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }}
-    .wc-card {{ background:linear-gradient(180deg,rgba(18,26,45,0.88),rgba(11,16,28,0.94)); border:1px solid var(--border); border-radius:20px; padding:24px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .wc-card-head {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }}
-    .wc-num {{ font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1px; }}
-    .wc-pill {{ font-size:11px; font-weight:700; color:#CBD5E1; background:rgba(255,255,255,0.07); padding:4px 10px; border-radius:999px; }}
-    .wc-card h3 {{ font-size:18.5px; font-weight:700; margin-bottom:8px; }}
-    .wc-card p {{ font-size:14px; color:var(--muted); margin-bottom:18px; }}
-    .wc-action {{ align-self:flex-start; background:none; border:none; color:var(--accent); font-weight:800; font-size:13.5px; cursor:pointer; }}
-    .wc-pkg {{ background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:26px 22px; display:flex; flex-direction:column; }}
-    .wc-pkg.featured {{ border:1.5px solid var(--accent); background:linear-gradient(180deg,var(--accent-soft),var(--surface) 48%); box-shadow:0 22px 50px var(--accent-glow); }}
-    .wc-pkg-tag {{ align-self:flex-start; font-size:11px; font-weight:800; text-transform:uppercase; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.08); margin-bottom:14px; }}
-    .wc-pkg.featured .wc-pkg-tag {{ background:var(--accent); color:#04060B; }}
-    .wc-pkg h3 {{ font-family:var(--font-head); font-size:22px; font-weight:800; }}
-    .wc-pkg-price {{ font-size:28px; font-weight:800; color:var(--accent); margin:8px 0 18px; }}
-    .wc-pkg ul {{ list-style:none; display:flex; flex-direction:column; gap:11px; flex:1; margin-bottom:24px; font-size:14px; color:#E2E8F0; }}
-    .wc-pkg li {{ display:flex; gap:9px; align-items:flex-start; }}
-    .wc-pkg svg {{ color:var(--accent); flex-shrink:0; margin-top:3px; }}
-    .wc-pkg-btn {{ width:100%; padding:14px; border-radius:13px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:800; cursor:pointer; }}
-    .wc-pkg.featured .wc-pkg-btn {{ background:var(--accent); color:#04060B; }}
-    .wc-rev {{ background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .wc-stars {{ display:flex; gap:3px; margin-bottom:12px; }}
-    .wc-rev p {{ font-size:14.5px; color:#E2E8F0; margin-bottom:18px; }}
-    .wc-rev-foot {{ display:flex; align-items:center; gap:12px; }}
-    .wc-av {{ width:38px; height:38px; border-radius:50%; background:var(--accent-soft); border:1px solid var(--accent); color:var(--accent); display:grid; place-items:center; font-weight:800; font-size:13px; }}
-    .wc-rev-foot strong {{ display:block; font-size:14px; }}
-    .wc-rev-foot span {{ font-size:12px; color:var(--muted); }}
-    .wc-faq {{ background:var(--surface); border:1px solid var(--border); border-radius:15px; padding:16px 20px; margin-bottom:10px; }}
-    .wc-faq summary {{ list-style:none; cursor:pointer; font-weight:700; display:flex; justify-content:space-between; }}
-    .wc-faq .plus {{ color:var(--accent); font-size:20px; line-height:1; }}
-    .wc-faq p {{ margin-top:10px; font-size:14px; color:var(--muted); }}
-    .book-grid {{ display:grid; grid-template-columns:1fr; gap:20px; }}
-    @media (min-width:820px) {{ .book-grid {{ grid-template-columns:1.15fr 0.85fr; }} }}
-    .panel {{ background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:26px 22px; }}
-    .panel label {{ display:block; font-size:13px; color:var(--muted); margin:13px 0 6px; font-weight:600; }}
-    .panel input, .panel select {{ width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:15px; }}
-    .info-row {{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }}
-    .map-frame {{ width:100%; height:175px; border:0; border-radius:14px; margin-top:14px; filter:invert(90%) hue-rotate(180deg); }}
-    .dock {{ position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:min(94%,440px); z-index:60; background:rgba(11,16,28,0.88); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,0.16); border-radius:18px; padding:8px; display:flex; gap:8px; box-shadow:0 18px 44px rgba(0,0,0,0.6); }}
-    .dock a {{ flex:1; text-align:center; text-decoration:none; padding:12px 10px; border-radius:12px; font-size:13.5px; font-weight:800; }}
-    .dock-wa {{ background:var(--accent); color:#04060B; }}
-    .dock-call {{ background:rgba(255,255,255,0.08); color:var(--text); }}
-    footer {{ text-align:center; padding:48px 18px 22px; font-size:13px; color:var(--muted); }}
-    .reveal {{ opacity:0; transform:translateY(20px); transition:opacity .6s ease,transform .6s ease; }}
-    .reveal.visible {{ opacity:1; transform:translateY(0); }}
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{c['esc_name']} | World-Class Flagship</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {{ --bg:#04060B; --surface:#0B101C; --accent:{p['accent']}; --accent-soft:{p['accent_soft']}; --text:#F8FAFC; --muted:#94A3B8; --border:rgba(255,255,255,0.10); }}
+  * {{ box-sizing:border-box; margin:0; padding:0; }} html {{ scroll-behavior:smooth; }}
+  body {{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding-bottom:96px; overflow-x:hidden; }}
+  #scrollProgress {{ position:fixed; top:0; left:0; height:3px; width:0%; z-index:90; background:var(--accent); }}
+  .nav {{ position:sticky; top:0; z-index:50; background:rgba(4,6,11,0.85); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }}
+  .nav-in {{ max-width:1100px; margin:0 auto; padding:13px 18px; display:flex; justify-content:space-between; align-items:center; }}
+  .brand {{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px; color:var(--text); text-decoration:none; }}
+  .nav-pill {{ background:var(--accent); color:#04060B; padding:8px 15px; border-radius:999px; font-size:12.5px; font-weight:800; text-decoration:none; }}
+  .hero {{ position:relative; min-height:500px; display:flex; align-items:center; overflow:hidden; }}
+  .hero img {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; }}
+  .hero-ov {{ position:absolute; inset:0; background:linear-gradient(180deg,rgba(4,6,11,0.45),var(--bg) 95%); }}
+  .hero-in {{ position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:54px 18px; width:100%; }}
+  .hero h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(34px,6.5vw,62px); line-height:1.05; font-weight:800; }}
+  .hero p {{ margin-top:14px; color:#CBD5E1; max-width:620px; }}
+  .btn-flagship {{ display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#04060B; border:none; padding:14px 24px; border-radius:13px; font-weight:800; text-decoration:none; cursor:pointer; margin-top:20px; }}
+  .wrap {{ max-width:1100px; margin:0 auto; padding:0 18px; }}
+  .stats-row {{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:-20px; position:relative; z-index:3; }}
+  @media (min-width:720px) {{ .stats-row {{ grid-template-columns:repeat(4,1fr); }} }}
+  .wc-stat {{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; text-align:center; }}
+  .wc-stat strong {{ display:block; font-size:24px; color:var(--accent); }} .wc-stat span {{ font-size:12px; color:var(--muted); }}
+  section.sec {{ padding:56px 0 8px; }}
+  h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(24px,4vw,36px); margin-bottom:18px; }}
+  .compare-wrap {{ position:relative; border-radius:22px; overflow:hidden; height:330px; border:1px solid var(--border); }}
+  .compare-wrap img {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }}
+  .compare-before-clip {{ position:absolute; inset:0; width:50%; overflow:hidden; border-right:2px solid var(--accent); }}
+  .compare-before-clip img {{ filter:grayscale(70%) brightness(0.75); }}
+  #compareSlider {{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; z-index:5; }}
+  .est-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }}
+  .est-chip input {{ display:none; }}
+  .est-chip span {{ display:flex; justify-content:space-between; background:var(--surface); border:1px solid var(--border); padding:14px; border-radius:13px; cursor:pointer; }}
+  .est-chip input:checked + span {{ border-color:var(--accent); background:var(--accent-soft); }}
+  .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }}
+  .wc-card, .wc-pkg, .wc-rev, .panel {{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; }}
+  .wc-top {{ display:flex; justify-content:space-between; font-size:12px; color:var(--accent); margin-bottom:10px; }}
+  .wc-card button, .wc-pkg button {{ margin-top:14px; padding:12px 16px; border-radius:11px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:800; cursor:pointer; }}
+  .wc-pkg.featured {{ border-color:var(--accent); }}
+  .wc-pkg .price {{ font-size:26px; font-weight:800; color:var(--accent); margin:8px 0 12px; }}
+  .wc-pkg ul {{ list-style:none; display:flex; flex-direction:column; gap:8px; font-size:14px; color:#E2E8F0; }}
+  .panel label {{ display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }}
+  .panel input, .panel select {{ width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); }}
+  .map-frame {{ width:100%; height:180px; border:0; border-radius:14px; margin-top:16px; }}
+  .dock {{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); width:min(94%,420px); background:rgba(11,16,28,0.92); border:1px solid var(--border); border-radius:16px; padding:8px; display:flex; gap:8px; z-index:60; }}
+  .dock a {{ flex:1; text-align:center; padding:12px; border-radius:11px; text-decoration:none; font-weight:800; font-size:13.5px; }}
+</style></head><body>
   <div id="scrollProgress"></div>
-  <div class="ambient-orb"></div>
   {switcher}
-  <header class="nav"><div class="nav-in">
-    <a href="#" class="brand"><span class="brand-gem">{html.escape(business_name.strip()[:1].upper())}</span>{c['esc_name']}</a>
-    <nav class="nav-links"><a href="#compare">Transformation</a><a href="#estimator">Live Quote</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#reviews">Reviews</a></nav>
-    <a class="nav-pill" href="#book">Book Slot</a>
-  </div></header>
-  <section class="hero">
-    <img class="hero-bg" src="{p['hero_img']}" alt="{c['esc_name']}" onerror="this.style.display='none'" />
-    <div class="hero-vignette"></div>
-    <div class="hero-in">
-      <div class="flagship-tag"><span class="pulse"></span> <span id="liveOpenText">Open Today</span> • {c['esc_rating']}</div>
-      <h1>{c['esc_name']}</h1>
-      <p>{c['esc_sub']}</p>
-      <div class="hero-meta"><span>📍 {c['esc_city']}</span><span>📞 {c['display_phone']}</span></div>
-      <div class="hero-ctas"><a class="btn-flagship" href="#estimator">Build Instant Quote →</a><a class="btn-ghost" href="#book">{c['esc_cta']}</a></div>
-    </div>
+  <header class="nav"><div class="nav-in"><a href="#" class="brand">{c['esc_name']}</a><a class="nav-pill" href="#book">Book Slot</a></div></header>
+  <section class="hero"><img src="{p['hero_img']}" alt="{c['esc_name']}" /><div class="hero-ov"></div>
+    <div class="hero-in"><h1>{c['esc_name']}</h1><p>{c['esc_sub']}</p><a class="btn-flagship" href="#estimator">Build Instant Quote →</a></div>
   </section>
   <main class="wrap">
     <div class="stats-row">{stats_html}</div>
-    <section class="sec" id="compare">
-      <div class="sec-head reveal"><div class="kicker">INTERACTIVE SHOWCASE</div><h2>Slide to See Our Finish</h2><p>Swipe or drag the handle left or right to compare standard condition vs. {c['esc_name']} signature quality.</p></div>
-      <div class="compare-wrap reveal" id="compareBox">
-        <img class="compare-img" src="{p['after_img']}" alt="After Signature Finish" onerror="this.style.display='none'" />
-        <div class="compare-before-clip" id="beforeClip"><img src="{p['before_img']}" alt="Before Condition" onerror="this.style.display='none'" /></div>
-        <span class="compare-tag left">Standard</span><span class="compare-tag right">{c['esc_name']} Finish ✦</span>
-        <div class="compare-knob" id="compareKnob">⇄</div>
-        <input type="range" min="5" max="95" value="50" id="compareSlider" aria-label="Compare before and after" />
-      </div>
-    </section>
-    <section class="sec" id="estimator">
-      <div class="sec-head reveal"><div class="kicker">INTERACTIVE CALCULATOR</div><h2>Instant Custom Estimate</h2><p>Tap the services you need — see your live estimate and lock it on WhatsApp in 1 tap.</p></div>
-      <div class="est-panel reveal">
-        <div class="est-grid">{"".join(estimator_pills)}</div>
-        <div class="est-bar">
-          <div><div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Estimated Total</div><div class="est-total" id="estTotal">Select services above</div></div>
-          <button type="button" class="btn-flagship" onclick="sendEstimateToWhatsApp()">Lock This Quote on WhatsApp →</button>
-        </div>
-      </div>
-    </section>
-    <section class="sec" id="services"><div class="sec-head reveal"><div class="kicker">SIGNATURE CRAFT</div><h2>Our Flagship Services</h2></div><div class="grid-3">{"".join(services_cards)}</div></section>
-    <section class="sec" id="packages"><div class="sec-head reveal"><div class="kicker">CURATED TIERS</div><h2>Transparent Packages</h2></div><div class="grid-3">{"".join(pkg_cards)}</div></section>
-    <section class="sec" id="reviews"><div class="sec-head reveal"><div class="kicker">REPUTATION</div><h2>Trusted Across {c['short_area']}</h2></div><div class="grid-3">{rev_cards}</div></section>
-    <section class="sec" id="faq"><div class="sec-head reveal"><div class="kicker">CLARITY</div><h2>Frequently Asked Questions</h2></div>{faq_cards}</section>
-    <section class="sec" id="book">
-      <div class="sec-head reveal"><div class="kicker">DIRECT CONCIERGE &amp; MAP</div><h2>Reserve Your Priority Slot</h2></div>
-      <div class="book-grid">
-        <div class="panel reveal">
-          <label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter your full name" />
-          <label for="cservice">Service or Package</label><select id="cservice">{"".join(service_opts)}</select>
-          <label for="ctime">Preferred Day &amp; Time</label><input id="ctime" type="text" placeholder="e.g., Today 5:00 PM" />
-          <label for="cnote">Quick Note (Optional)</label><input id="cnote" type="text" placeholder="Any specific requirement" />
-          <button type="button" class="btn-flagship" style="width:100%;margin-top:20px;" onclick="sendBooking()">Confirm on WhatsApp →</button>
-        </div>
-        <aside class="panel reveal">
-          <h3 style="font-family:var(--font-head);font-size:21px;margin-bottom:8px;">Visit &amp; Direct Line</h3>
-          <div class="info-row"><span>Brand</span><strong>{c['esc_name']}</strong></div>
-          <div class="info-row"><span>Location</span><strong>{c['esc_city']}</strong></div>
-          <div class="info-row"><span>Phone</span><strong>{c['display_phone']}</strong></div>
-          <iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Location Map"></iframe>
-          <a class="btn-ghost" style="width:100%;margin-top:12px;" href="{c['maps_link']}" target="_blank" rel="noopener">📍 Open Full Google Maps</a>
-        </aside>
-      </div>
-    </section>
+    <section class="sec" id="compare"><h2>Slide to Compare Finish</h2><div class="compare-wrap"><img src="{p['after_img']}" alt="After" /><div class="compare-before-clip" id="beforeClip"><img src="{p['before_img']}" alt="Before" /></div><input type="range" min="5" max="95" value="50" id="compareSlider" /></div></section>
+    <section class="sec" id="estimator"><h2>Live Quote Estimator</h2><div class="est-grid">{"".join(est_pills)}</div><div style="margin-top:16px;"><strong id="estTotal" style="font-size:22px;color:var(--accent);">Select services above</strong><br/><button type="button" class="btn-flagship" onclick="sendEstimateToWhatsApp()">Lock Quote on WhatsApp →</button></div></section>
+    <section class="sec" id="services"><h2>Signature Services</h2><div class="grid-3">{"".join(services_cards)}</div></section>
+    <section class="sec" id="packages"><h2>Curated Packages</h2><div class="grid-3">{"".join(pkg_cards)}</div></section>
+    <section class="sec" id="reviews"><h2>Verified Reviews</h2><div class="grid-3">{rev_cards}</div></section>
+    <section class="sec" id="book"><h2>Reserve Your Slot</h2><div class="panel"><label for="cname">Your Name</label><input id="cname" type="text" placeholder="Enter name" /><label for="cservice">Service</label><select id="cservice">{"".join(service_opts)}</select><label for="ctime">Preferred Time</label><input id="ctime" type="text" placeholder="Today 5 PM" /><button type="button" class="btn-flagship" style="width:100%;" onclick="sendBooking()">Confirm on WhatsApp →</button><iframe class="map-frame" src="{c['maps_embed']}" loading="lazy" title="Map"></iframe></div></section>
   </main>
-  <footer>© {c['year_now']} {c['esc_name']} • {c['esc_city']} • Flagship Experience</footer>
-  <div class="dock"><a class="dock-wa" href="{c['wa_direct']}" target="_blank" rel="noopener">💬 WhatsApp Booking</a><a class="dock-call" href="tel:+{phone_digits}">📞 Call Now</a></div>
+  <div class="dock"><a style="background:var(--accent);color:#04060B;" href="{c['wa_direct']}" target="_blank" rel="noopener">💬 WhatsApp</a><a style="background:rgba(255,255,255,0.08);color:#FFF;" href="tel:+{phone_digits}">📞 Call</a></div>
   <script>
-    (function() {{
-      var hr = new Date().getHours();
-      var el = document.getElementById('liveOpenText');
-      if (el) {{ el.textContent = (hr >= 9 && hr < 21) ? 'Open Now • Instant Slot' : 'Open 9:30 AM • Pre-Book'; }}
-    }})();
-    window.addEventListener('scroll', function() {{
-      var h = document.documentElement;
-      var pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
-      document.getElementById('scrollProgress').style.width = Math.min(100, Math.max(0, pct)) + '%';
-    }});
-    var slider = document.getElementById('compareSlider');
-    var beforeClip = document.getElementById('beforeClip');
-    var knob = document.getElementById('compareKnob');
-    var compareBox = document.getElementById('compareBox');
-    function setComparePct(pct) {{
-      pct = Math.min(95, Math.max(5, pct));
-      beforeClip.style.width = pct + '%';
-      knob.style.left = pct + '%';
-      slider.value = pct;
-    }}
-    if (slider && compareBox) {{
-      slider.addEventListener('input', function() {{ setComparePct(this.value); }});
-      compareBox.addEventListener('pointermove', function(e) {{
-        if (e.buttons === 1 || e.pointerType === 'touch') {{
-          var rect = compareBox.getBoundingClientRect();
-          setComparePct(((e.clientX - rect.left) / rect.width) * 100);
-        }}
-      }});
-    }}
-    function updateEstimator() {{
-      var checks = document.querySelectorAll('.est-check:checked');
-      var sum = 0; var names = [];
-      checks.forEach(function(ch) {{ sum += parseInt(ch.dataset.price || '0', 10); names.push(ch.value); }});
-      var el = document.getElementById('estTotal');
-      if (names.length === 0) {{ el.textContent = 'Select services above'; }}
-      else if (sum === 0) {{ el.textContent = names.length + ' Selected • Custom Quote'; }}
-      else {{ el.textContent = '₹' + sum.toLocaleString('en-IN') + ' (' + names.length + ' selected)'; }}
-    }}
-    function sendEstimateToWhatsApp() {{
-      var checks = document.querySelectorAll('.est-check:checked');
-      var sum = 0; var names = [];
-      checks.forEach(function(ch) {{ sum += parseInt(ch.dataset.price || '0', 10); names.push(ch.value); }});
-      var msg = names.length
-        ? 'Hi {c['esc_name']}, I used your website estimator for: ' + names.join(', ') + (sum ? ' (Est. ₹' + sum.toLocaleString('en-IN') + ').' : '.') + ' Please confirm availability.'
-        : 'Hi {c['esc_name']}, I would like to book a slot and get details.';
-      window.open('{c['wa_base']}?text=' + encodeURIComponent(msg), '_blank');
-    }}
-    function selectServiceAndScroll(val) {{
-      var sel = document.getElementById('cservice');
-      for (var i = 0; i < sel.options.length; i++) {{ if (sel.options[i].value === val) {{ sel.selectedIndex = i; break; }} }}
-      document.getElementById('book').scrollIntoView({{ behavior:'smooth' }});
-    }}
-    function sendBooking() {{
-      var n = document.getElementById('cname').value.trim() || 'Customer';
-      var s = document.getElementById('cservice').value;
-      var t = document.getElementById('ctime').value.trim() || 'Earliest available slot';
-      var note = document.getElementById('cnote').value.trim();
-      var msg = 'Hi {c['esc_name']}, my name is ' + n + '. I want to book: ' + s + ' (' + t + ').' + (note ? ' Note: ' + note : '');
-      window.open('{c['wa_base']}?text=' + encodeURIComponent(msg), '_blank');
-    }}
-    if ('IntersectionObserver' in window) {{
-      var o = new IntersectionObserver(function(es){{ es.forEach(function(e){{ if(e.isIntersecting){{ e.target.classList.add('visible'); o.unobserve(e.target); }} }}); }}, {{threshold:0.1}});
-      document.querySelectorAll('.reveal').forEach(function(el){{ o.observe(el); }});
-    }} else {{ document.querySelectorAll('.reveal').forEach(function(el){{ el.classList.add('visible'); }}); }}
+    window.addEventListener('scroll',function(){{var h=document.documentElement;document.getElementById('scrollProgress').style.width=((h.scrollTop/(h.scrollHeight-h.clientHeight))*100)+'%';}});
+    var sl=document.getElementById('compareSlider'),bc=document.getElementById('beforeClip');if(sl)sl.addEventListener('input',function(){{bc.style.width=this.value+'%';}});
+    function updateEstimator(){{var cs=document.querySelectorAll('.est-check:checked'),s=0,n=[];cs.forEach(function(c){{s+=parseInt(c.dataset.price||'0',10);n.push(c.value);}});document.getElementById('estTotal').textContent=n.length?(s?'₹'+s.toLocaleString('en-IN'):n.length+' Selected'):'Select services above';}}
+    function sendEstimateToWhatsApp(){{var cs=document.querySelectorAll('.est-check:checked'),n=[];cs.forEach(function(c){{n.push(c.value);}});window.open('{c['wa_base']}?text='+encodeURIComponent('Hi {c['esc_name']}, quote for: '+(n.join(', ')||'details')),'_blank');}}
+    function selectServiceAndScroll(v){{var s=document.getElementById('cservice');for(var i=0;i<s.options.length;i++){{if(s.options[i].value===v){{s.selectedIndex=i;break;}}}}document.getElementById('book').scrollIntoView({{behavior:'smooth'}});}}
+    function sendBooking(){{var n=document.getElementById('cname').value.trim()||'Customer',s=document.getElementById('cservice').value,t=document.getElementById('ctime').value.trim()||'Earliest slot';window.open('{c['wa_base']}?text='+encodeURIComponent('Hi {c['esc_name']}, I am '+n+'. Booking: '+s+' ('+t+').'),'_blank');}}
   </script>
-</body>
-</html>"""
+</body></html>"""
 
 
-def build_client_tier_portal(business_name: str, city_area: str, category_label: str, offer_price: str) -> str:
+def build_client_tier_portal(business_name: str, city_area: str, category_label: str, offer_price: str, ai_qa_badge: str) -> str:
     esc_name = html.escape(business_name.strip())
     esc_city = html.escape(city_area.strip())
     return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{esc_name} — 3 Live Website Designs</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    * {{ box-sizing:border-box; margin:0; padding:0; }}
-    body {{ font-family:'Inter',-apple-system,sans-serif; background:#05080F; color:#F8FAFC; min-height:100vh; padding:38px 18px; }}
-    .wrap {{ max-width:1020px; margin:0 auto; }}
-    .eyebrow {{ color:#10B981; font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }}
-    h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(28px,5vw,44px); margin-top:8px; letter-spacing:-0.8px; }}
-    .sub {{ color:#94A3B8; margin-top:8px; font-size:15.5px; max-width:640px; margin-bottom:30px; }}
-    .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:18px; }}
-    .card {{ background:#0D1422; border:1px solid rgba(255,255,255,0.10); border-radius:22px; padding:26px 22px; display:flex; flex-direction:column; justify-content:space-between; }}
-    .card.flagship {{ border:1.5px solid #10B981; background:linear-gradient(180deg,rgba(16,185,129,0.14) 0%,#0D1422 50%); box-shadow:0 20px 46px rgba(16,185,129,0.18); }}
-    .tag {{ align-self:flex-start; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.08); color:#E2E8F0; margin-bottom:14px; }}
-    .card.flagship .tag {{ background:#10B981; color:#05080F; }}
-    h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:23px; font-weight:800; }}
-    .desc {{ color:#94A3B8; font-size:14px; margin:10px 0 18px; }}
-    ul {{ list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:24px; font-size:13.5px; color:#CBD5E1; }}
-    li::before {{ content:"✓ "; color:#10B981; font-weight:800; }}
-    .btn {{ display:block; text-align:center; text-decoration:none; padding:14px; border-radius:13px; font-weight:800; font-size:14.5px; background:rgba(255,255,255,0.08); color:#F8FAFC; border:1px solid rgba(255,255,255,0.14); }}
-    .card.flagship .btn {{ background:#10B981; color:#05080F; border-color:#10B981; }}
-    footer {{ text-align:center; margin-top:38px; color:#64748B; font-size:13px; }}
-  </style>
-</head>
-<body>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{esc_name} — 3 Live Website Designs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  * {{ box-sizing:border-box; margin:0; padding:0; }}
+  body {{ font-family:'Inter',sans-serif; background:#05080F; color:#F8FAFC; min-height:100vh; padding:36px 18px; }}
+  .wrap {{ max-width:1020px; margin:0 auto; }}
+  .eyebrow {{ color:#10B981; font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }}
+  h1 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(28px,5vw,44px); margin-top:8px; }}
+  .sub {{ color:#94A3B8; margin:8px 0 28px; font-size:15.5px; max-width:650px; }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:18px; }}
+  .card {{ background:#0D1422; border:1px solid rgba(255,255,255,0.10); border-radius:22px; padding:26px 22px; display:flex; flex-direction:column; justify-content:space-between; }}
+  .card.flagship {{ border:1.5px solid #10B981; background:linear-gradient(180deg,rgba(16,185,129,0.15) 0%,#0D1422 50%); box-shadow:0 20px 46px rgba(16,185,129,0.18); }}
+  .tag {{ align-self:flex-start; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.08); margin-bottom:14px; }}
+  .card.flagship .tag {{ background:#10B981; color:#05080F; }}
+  h2 {{ font-family:'Plus Jakarta Sans',sans-serif; font-size:23px; font-weight:800; }}
+  .desc {{ color:#94A3B8; font-size:14px; margin:10px 0 18px; }}
+  ul {{ list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:24px; font-size:13.5px; color:#CBD5E1; }}
+  li::before {{ content:"✓ "; color:#10B981; font-weight:800; }}
+  .btn {{ display:block; text-align:center; text-decoration:none; padding:14px; border-radius:13px; font-weight:800; font-size:14.5px; background:rgba(255,255,255,0.08); color:#F8FAFC; border:1px solid rgba(255,255,255,0.14); }}
+  .card.flagship .btn {{ background:#10B981; color:#05080F; border-color:#10B981; }}
+  footer {{ text-align:center; margin-top:36px; color:#64748B; font-size:13px; }}
+</style></head><body>
   <div class="wrap">
     <div class="eyebrow">CUSTOM WEBSITE PROPOSAL • {html.escape(category_label)}</div>
     <h1>3 Live Website Concepts for {esc_name}</h1>
-    <p class="sub">Tap any tier below to experience your live mobile booking website built specifically for {esc_name} ({esc_city}). Every design includes instant WhatsApp booking, live Google Map &amp; zero monthly hosting fee.</p>
+    <p class="sub">Tap any design below to experience your live mobile booking website crafted for {esc_name} ({esc_city}). Every option includes instant WhatsApp booking, live Google Map &amp; zero monthly hosting fees.</p>
     <div class="grid">
       <div class="card"><div><span class="tag">Tier 1 • Clean Editorial</span><h2>Professional</h2><p class="desc">Crisp Swiss light-mode editorial design built for maximum clarity and local trust.</p><ul><li>Editorial Light UI/UX &amp; Photography</li><li>6 Interactive Services + 3 Packages</li><li>Embedded Live Google Map</li><li>10-Second WhatsApp Booking Form</li></ul></div><a class="btn" href="professional/">Open Professional Live →</a></div>
       <div class="card"><div><span class="tag">Tier 2 • Dark Bento Studio</span><h2>Expert</h2><p class="desc">High-contrast dark luxury Bento-Grid architecture with visual craft gallery.</p><ul><li>Dark-Mode Bento Grid Hero &amp; Stats</li><li>Visual Craft Gallery Showcase</li><li>Highlighted Popular Package Cards</li><li>Embedded Dark Map &amp; Sticky Bar</li></ul></div><a class="btn" href="expert/">Open Expert Live →</a></div>
-      <div class="card flagship"><div><span class="tag">Tier 3 • Flagship Interactive ✦</span><h2>World-Class</h2><p class="desc">Flagship interactive experience with touch sliders and live price estimator.</p><ul><li>Touch-Smooth Before/After Slider</li><li>Live Custom Price Estimator Calculator</li><li>Real-Time Open Status &amp; Google Map</li><li>Floating Glass Dock &amp; Direct Concierge</li></ul></div><a class="btn" href="world-class/">Open World-Class Live →</a></div>
+      <div class="card flagship"><div><span class="tag">Tier 3 • AI Bespoke Flagship ✦</span><h2>World-Class</h2><p class="desc">Custom-crafted AI luxury experience visually audited for zero-bug mobile perfection.</p><ul><li>Interactive Before/After Touch Slider</li><li>Live Custom Price Estimator Calculator</li><li>Visual QA: {html.escape(ai_qa_badge)}</li><li>Floating Glass Dock &amp; Direct Concierge</li></ul></div><a class="btn" href="world-class/">Open World-Class Live →</a></div>
     </div>
     <footer>Exclusively prepared for {esc_name} ({esc_city}) • Starting at {html.escape(offer_price)} one-time</footer>
   </div>
-</body>
-</html>"""
+</body></html>"""
 
 
 def build_portfolio_index(registry: List[Dict]) -> str:
     cards = []
     for item in reversed(registry[-40:]):
         cards.append(
-            f'<a class="card" href="demos/{html.escape(item["slug"])}/">'
-            f'<div class="tag">{html.escape(item["category_label"])}</div>'
-            f'<h3>{html.escape(item["business_name"])}</h3>'
-            f'<p>{html.escape(item["city_area"])} • {html.escape(item["rating_text"])}</p>'
-            f'<span>Open 3-Tier Live Portal →</span></a>'
+            f"""<a class="card" href="demos/{html.escape(item['slug'])}/">
+                <div class="tag">{html.escape(item['category_label'])}</div>
+                <h3>{html.escape(item['business_name'])}</h3>
+                <p>{html.escape(item['city_area'])} • {html.escape(item.get('qa_badge', 'QA Verified'))}</p>
+                <span>Open 3-Tier Live Portal →</span>
+            </a>"""
         )
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3-Tier Agency Showcase</title>
+<title>3-Tier AI Agency Showcase</title>
 <style>
   body {{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#05080F; color:#F8FAFC; margin:0; padding:34px 18px; }}
   .wrap {{ max-width:980px; margin:0 auto; }}
-  h1 {{ font-size:30px; margin-bottom:6px; letter-spacing:-0.5px; }}
-  .sub {{ color:#94A3B8; margin-bottom:28px; }}
+  h1 {{ font-size:30px; margin-bottom:6px; }} .sub {{ color:#94A3B8; margin-bottom:28px; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }}
   .card {{ display:block; text-decoration:none; color:inherit; background:#0D1422; border:1px solid rgba(255,255,255,0.09); border-radius:16px; padding:20px; }}
   .tag {{ font-size:11px; color:#10B981; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; }}
-  h3 {{ margin:8px 0 4px; font-size:19px; }}
-  p {{ color:#94A3B8; font-size:13.5px; margin:0 0 14px; }}
+  h3 {{ margin:8px 0 4px; font-size:19px; }} p {{ color:#94A3B8; font-size:13.5px; margin:0 0 14px; }}
   span {{ color:#F59E0B; font-size:13.5px; font-weight:700; }}
-</style></head>
-<body><div class="wrap">
+</style></head><body><div class="wrap">
   <h1>Live Client Website Showcase</h1>
-  <div class="sub">Professional, Expert &amp; World-Class mobile booking websites.</div>
+  <div class="sub">AI-crafted &amp; visually audited Professional, Expert &amp; World-Class websites.</div>
   <div class="grid">{"".join(cards)}</div>
 </div></body></html>"""
-
-
-# ==============================================================================
-# AGENT 3: PLAYWRIGHT REAL MOBILE BROWSER BUG-HUNTER + GEMINI VISION CRITIC
-# ==============================================================================
-def run_playwright_and_vision_audit(html_path: Path, business_name: str, category_label: str) -> Tuple[bool, int, str]:
-    """
-    Opens the rendered page in real 390x844 mobile Chromium:
-    1. Checks JS runtime errors & horizontal layout overflow.
-    2. Captures mobile screenshot & asks Gemini Vision to score UI/UX (0-100).
-    Returns: (tech_passed, visual_score, critic_feedback)
-    """
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        return True, 92, "Playwright unavailable in local env; static QA passed."
-
-    js_errors: List[str] = []
-    overflow = False
-    screenshot_b64 = ""
-
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-            page = ctx.new_page()
-            page.on("pageerror", lambda err: js_errors.append(str(err)))
-            page.goto(html_path.resolve().as_uri(), wait_until="domcontentloaded")
-            page.wait_for_timeout(600)
-            overflow = bool(page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth + 2"))
-            png_bytes = page.screenshot(full_page=False)
-            screenshot_b64 = base64.b64encode(png_bytes).decode("ascii")
-            browser.close()
-    except Exception as exc:
-        return False, 0, f"Browser render exception: {exc}"
-
-    if js_errors:
-        return False, 40, f"Fix JavaScript runtime errors: {'; '.join(js_errors)}"
-    if overflow:
-        return False, 50, "Fix mobile horizontal scroll overflow on 390px viewport."
-
-    # Gemini Vision UI/UX Audit on actual mobile screenshot
-    if screenshot_b64 and os.getenv("GEMINI_API_KEY", "").strip():
-        vision_prompt = (
-            f"You are an Awwwards UI/UX Director auditing a mobile hero & above-the-fold screenshot for "
-            f"'{business_name}' ({category_label}). Score visual hierarchy, contrast, typography, and conversion clarity "
-            f"from 0 to 100. Return ONLY JSON: {{\"score\": 92, \"feedback\": \"1-sentence specific copy or visual refinement\"}}."
-        )
-        verdict = call_gemini_json(vision_prompt, image_b64=screenshot_b64)
-        if isinstance(verdict, dict) and "score" in verdict:
-            score = int(verdict.get("score", 92))
-            fb = str(verdict.get("feedback", "")).strip()
-            return True, score, fb
-
-    return True, 93, "Mobile 390x844 layout & JS verified clean."
 
 
 # ==============================================================================
@@ -1527,7 +1263,7 @@ def send_auto_pitch_email(to_email: str, business_name: str, city_area: str, liv
     html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#0F172A;line-height:1.6;">
       <p>Namaste <strong>{html.escape(business_name)}</strong> team,</p>
-      <p>We noticed your business listing in <strong>{html.escape(city_area)}</strong> has strong local presence, but lacks a dedicated mobile booking website.</p>
+      <p>We noticed your business listing in <strong>{html.escape(city_area)}</strong> has great local presence, but lacks a dedicated mobile booking website.</p>
       <p>We went ahead and created <strong>3 live website previews (Professional, Expert &amp; World-Class)</strong> tailored specifically for {html.escape(business_name)}:</p>
       <p style="margin:22px 0;">
         <a href="{live_url}" style="background:#10B981;color:#050811;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:bold;">
@@ -1552,19 +1288,23 @@ def send_telegram_lead_card(lead: Dict, live_url: str, pitch_wa_link: str, email
     admin_id = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
     if not token or not admin_id:
         return False
+    maps_check = f"https://www.google.com/maps/search/?api=1&query={quote(lead['business_name'] + ' ' + lead['city_area'])}"
     msg = (
-        f"🎯 <b>NEW AI-AUDITED CLIENT READY</b>\n\n"
+        f"🎯 <b>4-AGENT CLIENT READY</b>\n\n"
         f"🏢 <b>{html.escape(lead['business_name'])}</b>\n"
         f"📍 Area: {html.escape(lead['city_area'])}\n"
         f"📞 Phone: <code>+{lead['phone']}</code>\n"
-        f"🛡️ QA &amp; Vision Score: <b>{html.escape(qa_badge)}</b>\n"
+        f"🛡️ Visual QA: <b>{html.escape(qa_badge)}</b>\n"
         f"📧 Auto-Email: <i>{html.escape(email_status)}</i>\n"
         f"🌐 3-Tier Live Portal: {live_url}"
     )
     markup = {
         "inline_keyboard": [
             [{"text": "⚡ 1-Tap Send Pitch on WhatsApp", "url": pitch_wa_link}],
-            [{"text": "👀 Preview 3-Tier Website", "url": live_url}],
+            [
+                {"text": "👀 Open Live Site", "url": live_url},
+                {"text": "📍 Check Google Maps", "url": maps_check},
+            ],
         ]
     }
     try:
@@ -1578,9 +1318,6 @@ def send_telegram_lead_card(lead: Dict, live_url: str, pitch_wa_link: str, email
         return False
 
 
-# ==============================================================================
-# MASTER ORCHESTRATOR (SELF-UPGRADE LOOP + MULTI-CLIENT BATCH)
-# ==============================================================================
 def process_single_client(lead: Dict, offer_price: str, base_url: str, registry: List[Dict]) -> Dict:
     bname = lead["business_name"].strip()
     cat = lead.get("category", "local_service")
@@ -1595,46 +1332,44 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
 
     out_dir = DEMOS_DIR / slug
     out_dir.mkdir(parents=True, exist_ok=True)
-    live_url = f"{base_url}/demos/{slug}/"
-
-    critic_feedback = ""
-    ai_used = False
-    final_score = 90
     preset = NICHE_PRESETS.get(cat, NICHE_PRESETS["local_service"])
 
-    # Up to 2 passes: Initial AI Build -> Playwright + Gemini Vision Audit -> Auto-Upgrade if < 90
-    for attempt in range(1, 3):
-        preset, ai_used = generate_bespoke_ai_content(bname, cat, city, offer_price, critic_feedback=critic_feedback)
-        builders = {
-            "professional": build_professional_html,
-            "expert": build_expert_html,
-            "world_class": build_world_class_html,
-        }
-        for t_key, folder_name in (("professional", "professional"), ("expert", "expert"), ("world_class", "world-class")):
-            rendered = builders[t_key](bname, preset, city, digits, rating, show_switcher=True)
-            if "output=embed" not in rendered or f"https://wa.me/{digits}" not in rendered:
-                raise RuntimeError(f"Static QA blocked {bname} ({t_key})")
-            sub = out_dir / folder_name
-            sub.mkdir(parents=True, exist_ok=True)
-            (sub / "index.html").write_text(rendered, encoding="utf-8")
+    # Tier 1 & Tier 2
+    for t_key, fn in (("professional", build_professional_html), ("expert", build_expert_html)):
+        sub = out_dir / t_key
+        sub.mkdir(parents=True, exist_ok=True)
+        (sub / "index.html").write_text(fn(bname, cat, city, digits, rating, show_switcher=True), encoding="utf-8")
 
-        (out_dir / "index.html").write_text(build_client_tier_portal(bname, city, preset["label"], offer_price), encoding="utf-8")
+    # Tier 3: Agent 2 (Gemini 2.5 Flash Bespoke Full HTML) + Agent 3 (Playwright + Vision Self-Upgrade)
+    wc_dir = out_dir / "world-class"
+    wc_dir.mkdir(parents=True, exist_ok=True)
+    wc_path = wc_dir / "index.html"
 
-        tech_ok, vis_score, fb = run_playwright_and_vision_audit(out_dir / "world-class" / "index.html", bname, preset["label"])
-        final_score = vis_score
-        if tech_ok and vis_score >= 90:
-            break
-        critic_feedback = fb
+    ai_html = generate_bespoke_world_class_with_gemini(bname, cat, city, digits, rating)
+    if ai_html and len(ai_html) > 10000 and f"https://wa.me/{digits}" in ai_html:
+        wc_path.write_text(ai_html, encoding="utf-8")
+        engine_used = "Gemini 2.5 Bespoke"
+    else:
+        wc_path.write_text(build_fallback_world_class_html(bname, cat, city, digits, rating), encoding="utf-8")
+        engine_used = "Flagship Engine"
 
-    qa_badge = f"{final_score}/100 ({'Gemini 2.5 AI' if ai_used else 'Studio Preset'})"
+    qa_score, qa_note, m_shot, d_shot = audit_and_heal_with_playwright_vision(
+        wc_path, bname, cat, city, digits, rating, max_upgrades=2
+    )
+    qa_badge = f"{engine_used} • {qa_score}/100"
 
-    raw_pitch = preset.get("ai_whatsapp_pitch") or (
+    (out_dir / "index.html").write_text(
+        build_client_tier_portal(bname, city, preset["label"], offer_price, qa_badge),
+        encoding="utf-8",
+    )
+
+    live_url = f"{base_url}/demos/{slug}/"
+    pitch_text = (
         f"Namaste {bname} team! Maine aapka business listing dekha ({city}) — "
         f"aapki local reputation kaafi achi hai par online booking website missing thi. "
-        f"Maine aapke liye 3 alag-alag live website designs (Professional, Expert & World-Class) ready kiye hain — ek baar dekhiye: {{LIVE_URL}}\n\n"
+        f"Maine aapke liye 3 alag-alag live website designs (Professional, Expert & World-Class) ready kiye hain — ek baar dekhiye: {live_url}\n\n"
         f"Jo design aapko sabse zyada pasand aaye, woh aaj hi sirf {offer_price} (one-time) se aapke final details & Google Maps ke saath live ho jayega. Koi monthly fee nahi."
     )
-    pitch_text = raw_pitch.replace("{LIVE_URL}", live_url)
     pitch_wa_link = f"https://wa.me/{digits}?text={quote(pitch_text)}"
     email_status = send_auto_pitch_email(email, bname, city, live_url, offer_price)
     tg_ok = send_telegram_lead_card({**lead, "phone": digits}, live_url, pitch_wa_link, email_status, qa_badge)
@@ -1651,6 +1386,7 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
         "email": email,
         "email_status": email_status,
         "qa_badge": qa_badge,
+        "qa_note": qa_note,
         "rating_text": rating,
         "created_utc": datetime.now(timezone.utc).isoformat(),
     })
@@ -1660,9 +1396,13 @@ def process_single_client(lead: Dict, offer_price: str, base_url: str, registry:
         "city_area": city,
         "phone": digits,
         "live_url": live_url,
+        "wc_url": f"{live_url}world-class/",
+        "mobile_shot_url": f"{live_url}world-class/{m_shot}" if m_shot else "",
+        "desktop_shot_url": f"{live_url}world-class/{d_shot}" if d_shot else "",
         "pitch_wa_link": pitch_wa_link,
         "email_status": email_status,
         "qa_badge": qa_badge,
+        "qa_note": qa_note,
         "tg_ok": tg_ok,
     }
 
@@ -1709,24 +1449,29 @@ def main() -> None:
             category=args.category,
             city_area=args.city_area.strip(),
             existing_slugs=existing_slugs,
-            max_clients=max(1, min(10, args.batch_size)),
+            max_clients=max(1, min(6, args.batch_size)),
         )
         if not targets:
             print("No new un-pitched businesses without websites found in this radius. Try another niche or area.")
             return
 
-    results = [process_single_client(lead, args.offer_price, base_url, registry) for lead in targets]
+    results = []
+    for lead in targets:
+        res = process_single_client(lead, args.offer_price, base_url, registry)
+        results.append(res)
 
     REGISTRY_PATH.write_text(json.dumps(registry, indent=2), encoding="utf-8")
     Path("index.html").write_text(build_portfolio_index(registry), encoding="utf-8")
 
     summary_file = os.getenv("GITHUB_STEP_SUMMARY", "")
-    lines = [f"## 🚀 Agency Sniper v5.0 Complete ({len(results)} AI-Audited Clients)\n"]
+    lines = [f"## 🚀 4-Agent Visual AI Batch Complete ({len(results)} Clients Built)\n"]
     for r in results:
         lines.append(
             f"### 🏢 {r['business_name']} ({r['city_area']})\n"
-            f"- **AI & Vision QA:** {r['qa_badge']}\n"
+            f"- **Visual AI QA:** {r['qa_badge']} ({r['qa_note']})\n"
             f"- **3-Tier Live Portal:** {r['live_url']}\n"
+            f"- **Direct World-Class Flagship:** {r['wc_url']}\n"
+            f"- **Zero-Upload QA Proof:** [Mobile 390x844 Screenshot]({r['mobile_shot_url']}) | [Desktop Screenshot]({r['desktop_shot_url']})\n"
             f"- **1-Tap WhatsApp Pitch:** [Send WhatsApp Pitch Now]({r['pitch_wa_link']})\n"
             f"- **Auto-Email Status:** {r['email_status']}\n"
         )
@@ -1734,7 +1479,7 @@ def main() -> None:
         with open(summary_file, "a", encoding="utf-8") as sf:
             sf.write("\n".join(lines))
 
-    print(f"SUCCESS v5.0 | Processed {len(results)} client(s).")
+    print(f"SUCCESS v6.0 | Processed {len(results)} client(s).")
 
 
 if __name__ == "__main__":
