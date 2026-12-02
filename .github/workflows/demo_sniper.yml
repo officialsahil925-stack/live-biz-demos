@@ -42,9 +42,18 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  build-live-demo:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -63,9 +72,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
         run: |
-          python sniper_demo_factory.py             --business-name "${{ github.event.inputs.business_name }}"             --category "${{ github.event.inputs.category }}"             --city-area "${{ github.event.inputs.city_area }}"             --phone "${{ github.event.inputs.phone }}"             --rating "${{ github.event.inputs.rating }}"             --offer-price "${{ github.event.inputs.offer_price }}"
+          python sniper_demo_factory.py \
+            --business-name "${{ github.event.inputs.business_name }}" \
+            --category "${{ github.event.inputs.category }}" \
+            --city-area "${{ github.event.inputs.city_area }}" \
+            --phone "${{ github.event.inputs.phone }}" \
+            --rating "${{ github.event.inputs.rating }}" \
+            --offer-price "${{ github.event.inputs.offer_price }}"
 
-      - name: Publish Live to GitHub Pages
+      - name: Save Demo Files to Repo
         run: |
           git config user.name "demo-sniper-bot"
           git config user.email "bot@demosniper.local"
@@ -75,3 +90,15 @@ jobs:
             git pull --rebase origin main || true
             git push
           fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Site Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy Live to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
