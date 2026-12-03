@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Drive & Shine — Visual Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090c14;--surf:#111726;--line:rgba(255,255,255,.1);--txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--acc2:#818cf8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.58;padding-bottom:88px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(9,12,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+.lsq{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#050811;display:grid;place-items:center;font-weight:800;font-size:13px}
+.hbtn{background:var(--acc);color:#050811;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700}
+.stage{display:grid;grid-template-columns:1fr;gap:22px;align-items:center;padding:30px 0 22px}
+@media(min-width:820px){.stage{grid-template-columns:1fr 1.05fr;gap:34px;padding:44px 0 28px}}
+.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.2vw,50px);line-height:1.05;letter-spacing:-1px;margin-bottom:12px}
+.sub{color:var(--mut);font-size:15px;max-width:490px;margin-bottom:20px}
+.crow{display:flex;flex-wrap:wrap;gap:10px}
+.ba{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#050811;border:0;padding:12px 20px;border-radius:11px;font-weight:700;font-size:13.5px;cursor:pointer}
+.bb{background:var(--surf);border:1px solid var(--line);color:var(--txt);padding:12px 17px;border-radius:11px;font-weight:600;font-size:13.5px}
+.ba-box{position:relative;border-radius:20px;overflow:hidden;height:300px;border:1px solid var(--line);background:var(--surf);user-select:none;touch-action:pan-y}
+@media(min-width:820px){.ba-box{height:370px}}
+.ba-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba-clip{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--acc);pointer-events:none}
+.ba-clip img{filter:grayscale(72%) brightness(.76)}
+.bl{position:absolute;top:12px;z-index:4;font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;background:rgba(9,12,20,.84);padding:5px 10px;border-radius:99px;border:1px solid var(--line)}
+.bl-l{left:12px;color:#cbd5e1}.bl-r{right:12px;color:var(--acc)}
+.knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--acc);color:#050811;display:grid;place-items:center;font-weight:800;font-size:14px;z-index:5;pointer-events:none;box-shadow:0 0 0 5px rgba(56,189,248,.22)}
+#baRng{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:6}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 36px}
+.kp{background:var(--surf);border:1px solid var(--line);border-radius:15px;padding:14px 8px;text-align:center}
+.kp strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,3.6vw,27px);color:var(--acc)}
+.kp span{font-size:11px;color:var(--mut)}
+.sec{margin-top:40px}
+.shd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,4vw,32px);letter-spacing:-.5px}
+.tgl{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.tgl button{background:transparent;border:0;color:var(--mut);padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}
+.tgl button.on{background:var(--acc);color:#050811}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.card.hi{border-color:var(--acc);background:linear-gradient(180deg,rgba(56,189,248,.11),var(--surf) 60%)}
+.ctop{display:flex;justify-content:space-between;font-size:11px;color:var(--acc);font-weight:700}
+.card h3{font-family:'Space Grotesk',sans-serif;font-size:17.5px;margin:4px 0}
+.card p{font-size:13px;color:var(--mut)}
+.cpr{font-family:'Space Grotesk',sans-serif;font-size:23px;font-weight:700}
+.cpr small{font-size:11.5px;font-weight:500;color:var(--mut);margin-left:6px}
+.cbtn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:13px;cursor:pointer;margin-top:10px}
+.card.hi .cbtn{background:var(--acc);color:#050811}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px}
+.st{background:var(--surf);border:1px solid var(--line);border-radius:15px;padding:16px}
+.st b{display:block;font-family:'Space Grotesk',sans-serif;font-size:11.5px;color:var(--acc);margin-bottom:5px}
+.st h4{font-size:15px;margin-bottom:4px}
+.st p{font-size:13px;color:var(--mut)}
+.faq{display:flex;flex-direction:column;gap:8px}
+.faq details{background:var(--surf);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.faq summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:'+';color:var(--acc);font-weight:800}
+.faq details[open] summary::after{content:'−'}
+.faq p{margin-top:8px;font-size:13px;color:var(--mut)}
+.bkg{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:780px){.bkg{grid-template-columns:1.05fr .95fr}}
+.pnl{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pnl label{display:block;font-size:12px;color:var(--mut);margin:9px 0 4px;font-weight:600}
+.pnl input,.pnl select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.map{width:100%;height:190px;border:0;border-radius:12px;margin-top:10px;filter:invert(92%) hue-rotate(180deg)}
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,430px);z-index:60;background:rgba(17,23,38,.94);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:15px;padding:7px;display:flex;gap:8px}
+.dock a{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700}
+.dwa{background:var(--acc);color:#050811}.dcl{background:rgba(255,255,255,.08);color:var(--txt)}
+</style>
+</head>
+<body>
+<script id="site-config" type="application/json">
+{
+  "name": "Drive & Shine",
+  "tag": "Howrah & Kolkata • Visual Case Showcase",
+  "headline": "See the Finish Before You Book.",
+  "sub": "Drag the live slider to inspect our swirl-free machine polishing and deep cabin restoration quality.",
+  "city": "Howrah, Kolkata",
+  "phone": "916292070697",
+  "accent": "#38bdf8",
+  "heroImg": "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80",
+  "beforeImg": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
+  "kpis": [["1,200+", "Verified Finishes"], ["Same Day", "Bay Turnaround"]],
+  "services": [
+    {"id": 1, "cat": "Exterior", "title": "3-Step Machine Polishing", "dur": "3 hrs", "price": 1499, "desc": "Erases swirl marks, dull oxidation & light scratches for mirror depth."},
+    {"id": 2, "cat": "Exterior", "title": "Heavy Rubbing & Wax Seal", "dur": "2 hrs", "price": 999, "desc": "Calibrated compounding finished with protective carnauba shield."},
+    {"id": 3, "cat": "Interior", "title": "Deep Cabin Vacuum & Spa", "dur": "90 mins", "price": 799, "desc": "Seat extraction, roof-liner clean, AC vent sanitization & dressing."},
+    {"id": 4, "cat": "Bikes", "title": "Bike Full Detailing", "dur": "60 mins", "price": 499, "desc": "Precision tank rubbing, chrome & alloy polish, UV matte dressing."},
+    {"id": 5, "cat": "Exterior", "title": "Headlight Restoration", "dur": "45 mins", "price": 599, "desc": "Clears yellow fogging for sharp night beam clarity."},
+    {"id": 6, "cat": "Protection", "title": "9H Ceramic Shield", "dur": "5 hrs", "price": 4999, "desc": "Hydrophobic UV & hard-water barrier built for Indian weather."}
+  ]
+}
+</script>
+
+<header class="hdr"><div class="hdr-in">
+  <a href="#" class="logo"><span class="lsq" id="lSq">D</span><span id="lName"></span></a>
+  <a href="#book" class="hbtn">Book Slot</a>
+</div></header>
+
+<main class="wrap">
+  <section class="stage">
+    <div>
+      <div class="tag" id="sTag"></div>
+      <h1 id="sHead"></h1>
+      <p class="sub" id="sSub"></p>
+      <div class="crow">
+        <a href="#pricing" class="ba">Compare Pricing ↓</a>
+        <a id="waTop" target="_blank" rel="noopener" class="bb">WhatsApp Direct</a>
+      </div>
+    </div>
+    <div class="ba-box" id="baBox">
+      <img id="imgAfter" alt="After Finish">
+      <div class="ba-clip" id="baClip"><img id="imgBefore" alt="Before Condition"></div>
+      <span class="bl bl-l">Before</span><span class="bl bl-r">After ✦</span>
+      <div class="knob" id="baKnob">⇄</div>
+      <input type="range" min="5" max="95" value="50" id="baRng" aria-label="Before and after slider">
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kp"><strong id="k1v"></strong><span id="k1l"></span></div>
+    <div class="kp"><strong id="k2v"></strong><span id="k2l"></span></div>
+    <div class="kp"><strong>100%</strong><span>Transparent Quote</span></div>
+  </section>
+
+  <section class="sec" id="pricing">
+    <div class="shd">
+      <div><h2>Transparent Service Pricing</h2><p style="font-size:13px;color:var(--mut)">Switch between Standard Care and Priority + Sealant.</p></div>
+      <div class="tgl">
+        <button type="button" id="tStd" class="on" onclick="setTier('std')">Standard</button>
+        <button type="button" id="tPro" onclick="setTier('pro')">Priority + Seal</button>
+      </div>
+    </div>
+    <div class="pgrid" id="pGrid"></div>
+  </section>
+
+  <section class="sec">
+    <h2 style="margin-bottom:14px">How It Works</h2>
+    <div class="steps">
+      <div class="st"><b>STEP 01</b><h4>Pick Service &amp; Time</h4><p>Choose Standard or Priority Express and send your slot on WhatsApp.</p></div>
+      <div class="st"><b>STEP 02</b><h4>Inspection &amp; Lock</h4><p>Upfront confirmation before work starts — zero surprise add-ons.</p></div>
+      <div class="st"><b>STEP 03</b><h4>Same-Day Handover</h4><p>Inspect the finish under direct light before you pay.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 style="margin-bottom:14px">Common Questions</h2>
+    <div class="faq">
+      <details><summary>Do I need to pay any advance to book?</summary><p>No advance required. Lock your time on WhatsApp and pay only after inspecting the final result.</p></details>
+      <details><summary>What is included in Priority + Seal?</summary><p>Zero-queue priority bay allocation plus an extra protective sealant layer for longer-lasting results.</p></details>
+      <details><summary>How long does a typical appointment take?</summary><p>Most services finish same-day within 60 minutes to 3 hours depending on your package.</p></details>
+    </div>
+  </section>
+
+  <section class="sec" id="book">
+    <h2 style="margin-bottom:14px">Confirm Your Slot</h2>
+    <div class="bkg">
+      <div class="pnl">
+        <label for="uName">Your Name</label><input id="uName" type="text" placeholder="Enter your name">
+        <label for="uSrv">Service Selected</label><select id="uSrv"></select>
+        <label for="uTime">Preferred Day &amp; Time</label><input id="uTime" type="text" placeholder="e.g., Today 5:00 PM">
+        <button type="button" class="ba" style="width:100%;margin-top:14px" id="bkSend">Confirm on WhatsApp →</button>
+      </div>
+      <div class="pnl">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;margin-bottom:6px" id="vName"></h3>
+        <p style="font-size:13px;color:var(--mut)" id="vMeta"></p>
+        <iframe class="map" id="mapFrame" loading="lazy" title="Map"></iframe>
+        <a id="vMap" target="_blank" rel="noopener" class="bb" style="display:block;text-align:center;margin-top:10px">Open Google Maps ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <a id="dWa" target="_blank" rel="noopener" class="dwa">💬 WhatsApp Now</a>
+  <a id="dCall" class="dcl">📞 Call Direct</a>
+</div>
+
+<script>
+const D = JSON.parse(document.getElementById('site-config').textContent);
+if(D.accent){document.documentElement.style.setProperty('--acc',D.accent)}
+document.title = D.name + ' — Showcase';
+const $ = id => document.getElementById(id);
+$('lName').textContent = D.name;
+$('lSq').textContent = (D.name||'S')[0].toUpperCase();
+$('sTag').textContent = D.tag; $('sHead').textContent = D.headline; $('sSub').textContent = D.sub;
+$('imgAfter').src = D.heroImg; $('imgBefore').src = D.beforeImg || D.heroImg;
+$('k1v').textContent = D.kpis[0][0]; $('k1l').textContent = D.kpis[0][1];
+$('k2v').textContent = D.kpis[1][0]; $('k2l').textContent = D.kpis[1][1];
+const ph = '+91 ' + D.phone.slice(-10,-5) + ' ' + D.phone.slice(-5);
+$('vName').textContent = D.name;
+$('vMeta').textContent = '📍 ' + D.city + ' • 📞 ' + ph + ' • Open 9:30 AM – 8:30 PM';
+const waBase = 'https://wa.me/' + D.phone;
+$('waTop').href = $('dWa').href = waBase + '?text=' + encodeURIComponent('Hi ' + D.name + ', I saw your showcase and want to book a slot.');
+$('dCall').href = 'tel:+' + D.phone;
+const qm = encodeURIComponent(D.name + ' ' + D.city);
+$('vMap').href = 'https://www.google.com/maps/search/?api=1&query=' + qm;
+$('mapFrame').src = 'https://maps.google.com/maps?q=' + qm + '&t=&z=14&ie=UTF8&iwloc=&output=embed';
+
+function setBa(v){
+  v = Math.min(95, Math.max(5, v));
+  $('baClip').style.width = v + '%'; $('baKnob').style.left = v + '%'; $('baRng').value = v;
+}
+$('baRng').addEventListener('input', e => setBa(e.target.value));
+$('baBox').addEventListener('pointermove', e => {
+  if(e.buttons === 1 || e.pointerType === 'touch'){
+    const r = $('baBox').getBoundingClientRect();
+    setBa(((e.clientX - r.left) / r.width) * 100);
+  }
+});
+
+let tierMode = 'std';
+function calcPr(p){ return tierMode === 'pro' ? Math.round(p * 1.25 / 50) * 50 : p; }
+function renderPricing(){
+  const lbl = tierMode === 'pro' ? 'Priority + Seal' : 'Standard';
+  $('pGrid').innerHTML = D.services.map((s, idx) => {
+    const pr = calcPr(s.price);
+    const val = `${s.title.replace(/'/g,"\\'")} (${lbl} - ₹${pr})`;
+    return `<article class="card ${idx===0?'hi':''}"><div><div class="ctop"><span>${s.cat}</span><span>${s.dur}</span></div><h3>${s.title}</h3><p>${s.desc}</p></div><div><div class="cpr">₹${pr.toLocaleString('en-IN')}<small>${lbl}</small></div><button type="button" class="cbtn" onclick="pickForBook('${val}')">Select &amp; Book →</button></div></article>`;
+  }).join('');
+  $('uSrv').innerHTML = D.services.map(s => {
+    const pr = calcPr(s.price), val = `${s.title} (${lbl} -
