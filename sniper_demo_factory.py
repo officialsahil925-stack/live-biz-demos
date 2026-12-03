@@ -186,16 +186,16 @@ NICHES = {
 }
 
 
-def slugify(s: str) -> str:
+def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")[:48] or "demo"
 
 
-def clean_phone(p: str) -> str:
+def clean_phone(p):
     d = re.sub(r"\D+", "", p or "")
     return "91" + d[-10:] if len(d) >= 10 else ""
 
 
-def ai_headline(bname: str, label: str, city: str) -> str:
+def ai_headline(bname, label, city):
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if key:
         try:
@@ -219,7 +219,7 @@ def ai_headline(bname: str, label: str, city: str) -> str:
     return f"Precision Craft & Luxury Care at {bname}"
 
 
-def render_site(tier: str, bname: str, cat: str, city: str, digits: str, rating: str) -> str:
+def render_site(tier, bname, cat, city, digits, rating):
     label, acc, acc2, dark_bg, dark_surf, imgs, srvs, pkgs = NICHES.get(cat, NICHES["local_service"])
     light = tier == "professional"
     bg, surf, fg, muted, line = (
@@ -315,7 +315,6 @@ def render_site(tier: str, bname: str, cat: str, city: str, digits: str, rating:
     cta_href = "#cfg" if tier == "world_class" else "#book"
     cta_lbl = "Build Instant Quote →" if tier == "world_class" else "Book Priority Slot →"
     canvas_tag = '<canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' if tier == "world_class" else ""
-    wa_direct_href = f"{wa}?text={quote(f'Hi {bname}, I want to book a slot.')}"
 
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>{eb} | {ec}</title>
@@ -349,7 +348,7 @@ def render_site(tier: str, bname: str, cat: str, city: str, digits: str, rating:
   </div>
 </section>
 <div style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,410px);z-index:70;background:rgba(9,13,22,0.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.16);border-radius:15px;padding:8px;display:flex;gap:8px;">
-  <a href="{wa_direct_href}" target="_blank" style="flex:1;text-align:center;padding:11px;border-radius:10px;background:{acc};color:#030508;font-weight:800;font-size:13.5px;text-decoration:none;">💬 WhatsApp</a>
+  <a href="{wa}?text={quote(f"Hi {bname}, I want to book a slot.")}" target="_blank" style="flex:1;text-align:center;padding:11px;border-radius:10px;background:{acc};color:#030508;font-weight:800;font-size:13.5px;text-decoration:none;">💬 WhatsApp</a>
   <a href="tel:+{digits}" style="flex:1;text-align:center;padding:11px;border-radius:10px;background:rgba(255,255,255,0.1);color:#FFF;font-weight:800;font-size:13.5px;text-decoration:none;">📞 Call</a>
 </div>
 <script>
