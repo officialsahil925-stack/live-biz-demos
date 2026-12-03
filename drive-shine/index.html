@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drive &amp; Shine — Automotive Polishing &amp; Detailing Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#" class="brand">DRIVE <span>&amp;</span> SHINE</a>
+      <nav class="nav-links">
+        <a href="#craft">Craft</a>
+        <a href="#pricing">Tariff</a>
+        <a href="#studio">Studio</a>
+      </nav>
+      <a href="tel:+916292070697" class="nav-cta">Call +91 62920 70697</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img class="hero-bg" src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1600&q=85" alt="Drive & Shine Polishing Studio">
+    <div class="hero-shade"></div>
+    <div class="wrap hero-in">
+      <div class="eyebrow gs-hero">HOWRAH &amp; KOLKATA • CARS &amp; BIKES</div>
+      <h1 class="gs-hero">Mirror-Grade <em>Paint Correction</em> &amp; Cabin Restoration.</h1>
+      <p class="hero-sub gs-hero">Dedicated exclusively to machine polishing, heavy rubbing, deep interior vacuuming, headlight restoration, ceramic, graphene &amp; PPF.</p>
+      <div class="hero-act gs-hero">
+        <a href="#pricing" class="btn-gold">Check Your Vehicle Rate ↓</a>
+        <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20want%20to%20book%20a%20polishing%20slot." target="_blank" rel="noopener" class="btn-ghost">WhatsApp Concierge</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span>✦ MACHINE POLISHING</span><span>✦ HEAVY RUBBING</span><span>✦ INTERIOR VACUUM SPA</span><span>✦ HEADLIGHT RESTORATION</span><span>✦ TEFLON &amp; 9H CERAMIC</span><span>✦ GRAPHENE &amp; PPF</span>
+      <span>✦ MACHINE POLISHING</span><span>✦ HEAVY RUBBING</span><span>✦ INTERIOR VACUUM SPA</span><span>✦ HEADLIGHT RESTORATION</span><span>✦ TEFLON &amp; 9H CERAMIC</span><span>✦ GRAPHENE &amp; PPF</span>
+    </div>
+  </div>
+
+  <section id="craft" class="sec wrap">
+    <div class="sec-hd gs-up">
+      <div class="eyebrow">THE PROCESS</div>
+      <h2>Three Disciplines. <em>Zero Shortcuts.</em></h2>
+    </div>
+    <div class="craft-grid">
+      <article class="craft-card gs-up">
+        <span class="c-num">01</span>
+        <h3>Surface Audit &amp; Rubbing</h3>
+        <p>Calibrated foam pads and clear-coat safe compounds strip away oxidation, swirl marks, and sun haze without thinning factory paint.</p>
+      </article>
+      <article class="craft-card gs-up">
+        <span class="c-num">02</span>
+        <h3>Deep Interior &amp; Vacuum Spa</h3>
+        <p>High-suction cabin extraction, seat &amp; roof-liner detailing, dashboard UV-matte dressing, and optical headlight restoration.</p>
+      </article>
+      <article class="craft-card gs-up">
+        <span class="c-num">03</span>
+        <h3>Teflon, Ceramic &amp; PPF Armor</h3>
+        <p>Long-term hydrophobic bonding with Teflon, 9H Ceramic, Graphene coating, or Paint Protection Film built for Indian heat and monsoon.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="pricing" class="sec wrap">
+    <div class="sec-hd gs-up">
+      <div class="eyebrow">TRANSPARENT TARIFF</div>
+      <h2>Select Your <em>Vehicle</em></h2>
+      <p class="sec-sub">Tap your vehicle type to see exact rates. Select services to build your WhatsApp booking.</p>
+    </div>
+    <div class="veh-tabs gs-up" id="vehTabs">
+      <button type="button" class="v-tab on" data-v="bike">Bike</button>
+      <button type="button" class="v-tab" data-v="hatch">Hatchback</button>
+      <button type="button" class="v-tab" data-v="sedan">Sedan</button>
+      <button type="button" class="v-tab" data-v="suv">SUV</button>
+    </div>
+    <div class="tariff-list" id="tariffList"></div>
+  </section>
+
+  <section id="studio" class="sec wrap">
+    <div class="studio-grid">
+      <div class="studio-info gs-up">
+        <div class="eyebrow">VISIT THE BAY</div>
+        <h2>Drive &amp; Shine <em>Studio</em></h2>
+        <p class="sec-sub">Howrah, Kolkata • Open Daily 9:30 AM – 8:30 PM<br>Direct Line: +91 62920 70697</p>
+        <div class="hero-act" style="margin-top:20px">
+          <a href="https://www.google.com/maps/search/?api=1&query=Drive+and+Shine+Howrah+Kolkata" target="_blank" rel="noopener" class="btn-ghost">Open Google Maps ↗</a>
+          <a href="tel:+916292070697" class="btn-ghost">Call Direct</a>
+        </div>
+      </div>
+      <div class="studio-map gs-up">
+        <iframe src="https://maps.google.com/maps?q=Howrah%20Kolkata&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Drive & Shine Location"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <div class="dock">
+    <div>
+      <small id="dockMeta">Bike • 0 selected</small>
+      <strong id="dockTotal">Tap services to estimate</strong>
+    </div>
+    <button type="button" class="btn-gold" id="dockBtn">Lock Slot →</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
