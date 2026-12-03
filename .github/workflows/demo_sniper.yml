@@ -80,12 +80,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies & Chromium Visual QA
+      - name: Install Dependencies
         run: |
-          pip install requests playwright
-          playwright install chromium --with-deps
+          pip install requests
 
-      - name: Run 4-Agent Factory & Update Native App OS
+      - name: Run Factory & Update Hub
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -103,13 +102,13 @@ jobs:
             --phone "${{ github.event.inputs.phone }}" \
             --email "${{ github.event.inputs.email }}"
 
-      - name: Save Demos, App OS & Agent Logs
+      - name: Save Generated Files
         run: |
           git config user.name "agency-visual-ai-bot"
           git config user.email "bot@agencysniper.local"
           git add demos/ data/ index.html
           if ! git diff --cached --quiet; then
-            git commit -m "feat(app-os): update native app dashboard & 4-agent client demos"
+            git commit -m "feat: update live demos and hub"
             git pull --rebase origin main || true
             git push
           fi
@@ -121,12 +120,13 @@ jobs:
           cp index.html _site/
           [ -d demos ] && cp -r demos _site/ || true
           [ -d data ] && cp -r data _site/ || true
+          [ -d drive-shine ] && cp -r drive-shine _site/ || true
           tar --dereference -cf "${{ runner.temp }}/pages_pkg/artifact.tar" -C _site .
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload GitHub Pages Artifact (v4 Native)
+      - name: Upload GitHub Pages Artifact
         uses: actions/upload-artifact@v4
         with:
           name: github-pages
