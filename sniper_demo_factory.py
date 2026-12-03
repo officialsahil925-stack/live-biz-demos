@@ -119,7 +119,11 @@ def hunt_leads(cat, city, existing, limit):
     return leads
 
 def inject_tpl(tpl_path, cfg, active, bname):
-    raw = tpl_path.read_text(encoding="utf-8")
+    stem = tpl_path.stem.lower()
+    found = next((p for p in Path(".").rglob("*") if p.is_file() and "demos" not in p.parts and ".git" not in p.parts and stem in p.name.lower()), None)
+    if not found:
+        raise FileNotFoundError(f"Missing {tpl_path}. Repo files: {[str(p) for p in Path('.').rglob('*') if p.is_file() and '.git' not in p.parts and 'demos' not in p.parts]}")
+    raw = found.read_text(encoding="utf-8")
     j = json.dumps(cfg, indent=2, ensure_ascii=False).replace("</script>", "<\\/script>")
     out = re.sub(r'(<script id="site-config" type="application/json">)[\s\S]*?(</script>)', lambda m: m.group(1) + "\n" + j + "\n" + m.group(2), raw, count=1)
     pills = "".join(f'<span style="background:#10b981;color:#05080d;font-weight:800;padding:4px 10px;border-radius:99px;font-size:11px;">{l}</span>' if f == active else f'<a href="../{f}/" style="color:#e2e8f0;text-decoration:none;padding:4px 10px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.2);">{l}</a>' for f, _, l in LAYOUTS)
