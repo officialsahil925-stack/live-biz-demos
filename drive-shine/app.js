@@ -138,7 +138,7 @@ drawRates();
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from(".split-hero .hero-left > *", {
+  gsap.from(".hero-copy > *", {
     y: 18,
     opacity: 0,
     duration: 0.7,
@@ -146,7 +146,7 @@ if (window.gsap && window.ScrollTrigger) {
     ease: "power3.out",
     clearProps: "transform"
   });
-  gsap.utils.toArray(".sec-top").forEach((hd) => {
+  gsap.utils.toArray(".sec-head").forEach((hd) => {
     gsap.from(hd, {
       y: 20,
       opacity: 0,
