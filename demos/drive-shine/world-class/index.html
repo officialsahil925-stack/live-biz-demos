@@ -1,66 +1,284 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Drive &amp; Shine | Bespoke Auto Detailing &amp; Paint Correction Atelier</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
-<style>*{box-sizing:border-box;margin:0;padding:0;}html{scroll-behavior:smooth;overflow-x:hidden;}body{font-family:'Plus Jakarta Sans',sans-serif;background:#030508;color:#F8FAFC;line-height:1.6;padding-bottom:92px;overflow-x:hidden;}@keyframes mq{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}.cc:checked+.cb{border-color:#10B981!important;background:rgba(16,185,129,0.12)!important;}</style></head><body>
-<div style="background:#030508;padding:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;border-bottom:1px solid rgba(255,255,255,0.1);"><span style="color:#94A3B8;font-size:11px;font-weight:700;">Drive &amp; Shine:</span><a href="../professional/" style="color:#E2E8F0;text-decoration:none;padding:4px 9px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,0.2);">1. Pro</a><a href="../expert/" style="color:#E2E8F0;text-decoration:none;padding:4px 9px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,0.2);">2. Bento</a><span style="background:#10B981;color:#030508;font-weight:800;padding:4px 10px;border-radius:99px;font-size:11px;">3. ₹10L Flagship ✦</span></div>
-<header style="position:sticky;top:0;z-index:50;background:rgba(3,5,8,0.86);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.1);"><div style="max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;"><a href="#" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#F8FAFC;font-family:'Syne',sans-serif;font-weight:800;font-size:17px;"><svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#10B981" fill-opacity="0.18" stroke="#10B981" stroke-width="1.5"/><path d="M18 7L27 12.5V23.5L18 29L9 23.5V12.5L18 7Z" stroke="#10B981" stroke-width="2"/><circle cx="18" cy="18" r="4" fill="#34D399"/></svg><span>Drive &amp; Shine</span></a><a href="#book" style="background:#10B981;color:#030508;padding:8px 15px;border-radius:99px;text-decoration:none;font-size:12px;font-weight:800;">Reserve Slot</a></div></header>
-<section style="position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,0.1);">
-  <canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-  <div style="position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:44px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:24px;align-items:center;">
-    <div><div style="display:inline-flex;align-items:center;gap:7px;background:#090D16;border:1px solid rgba(255,255,255,0.1);padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:12px;"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;"></span>Open Today • 4.9★ Local Verified</div>
-    <h1 style="font-family:'Syne',sans-serif;font-size:clamp(30px,5.4vw,52px);line-height:1.06;font-weight:800;">Precision Craft &amp; Luxury Care at Drive &amp; Shine</h1>
-    <p style="margin-top:12px;color:#94A3B8;font-size:15.5px;">Bespoke Auto Detailing &amp; Paint Correction Atelier in Howrah, Kolkata. Instant WhatsApp slot confirmation &amp; transparent pricing.</p>
-    <div style="margin-top:12px;font-size:13.5px;font-weight:600;">📍 Howrah, Kolkata • 📞 +91 62920 70697</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;"><a href="#cfg" style="background:linear-gradient(135deg,#10B981,#34D399);color:#030508;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:12px;">Build Instant Quote →</a><a href="#packages" style="background:#090D16;color:#F8FAFC;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);">Packages</a></div></div>
-    <div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:14px;"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=80" alt="Drive &amp; Shine" style="width:100%;height:240px;object-fit:cover;border-radius:14px;"/></div>
-  </div>
-</section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Drive & Shine — Visual Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090c14;--surf:#111726;--line:rgba(255,255,255,.1);--txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--acc2:#818cf8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.58;padding-bottom:88px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(9,12,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+.lsq{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#050811;display:grid;place-items:center;font-weight:800;font-size:13px}
+.hbtn{background:var(--acc);color:#050811;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700}
+.stage{display:grid;grid-template-columns:1fr;gap:22px;align-items:center;padding:30px 0 22px}
+@media(min-width:820px){.stage{grid-template-columns:1fr 1.05fr;gap:34px;padding:44px 0 28px}}
+.tag{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.2vw,50px);line-height:1.05;letter-spacing:-1px;margin-bottom:12px}
+.sub{color:var(--mut);font-size:15px;max-width:490px;margin-bottom:20px}
+.crow{display:flex;flex-wrap:wrap;gap:10px}
+.ba{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#050811;border:0;padding:12px 20px;border-radius:11px;font-weight:700;font-size:13.5px;cursor:pointer}
+.bb{background:var(--surf);border:1px solid var(--line);color:var(--txt);padding:12px 17px;border-radius:11px;font-weight:600;font-size:13.5px}
+.ba-box{position:relative;border-radius:20px;overflow:hidden;height:300px;border:1px solid var(--line);background:var(--surf);user-select:none;touch-action:pan-y}
+@media(min-width:820px){.ba-box{height:370px}}
+.ba-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba-clip{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--acc);pointer-events:none}
+.ba-clip img{filter:grayscale(72%) brightness(.76)}
+.bl{position:absolute;top:12px;z-index:4;font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;background:rgba(9,12,20,.84);padding:5px 10px;border-radius:99px;border:1px solid var(--line)}
+.bl-l{left:12px;color:#cbd5e1}.bl-r{right:12px;color:var(--acc)}
+.knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--acc);color:#050811;display:grid;place-items:center;font-weight:800;font-size:14px;z-index:5;pointer-events:none;box-shadow:0 0 0 5px rgba(56,189,248,.22)}
+#baRng{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:6}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 36px}
+.kp{background:var(--surf);border:1px solid var(--line);border-radius:15px;padding:14px 8px;text-align:center}
+.kp strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,3.6vw,27px);color:var(--acc)}
+.kp span{font-size:11px;color:var(--mut)}
+.sec{margin-top:40px}
+.shd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,4vw,32px);letter-spacing:-.5px}
+.tgl{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.tgl button{background:transparent;border:0;color:var(--mut);padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}
+.tgl button.on{background:var(--acc);color:#050811}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.card.hi{border-color:var(--acc);background:linear-gradient(180deg,rgba(56,189,248,.11),var(--surf) 60%)}
+.ctop{display:flex;justify-content:space-between;font-size:11px;color:var(--acc);font-weight:700}
+.card h3{font-family:'Space Grotesk',sans-serif;font-size:17.5px;margin:4px 0}
+.card p{font-size:13px;color:var(--mut)}
+.cpr{font-family:'Space Grotesk',sans-serif;font-size:23px;font-weight:700}
+.cpr small{font-size:11.5px;font-weight:500;color:var(--mut);margin-left:6px}
+.cbtn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:13px;cursor:pointer;margin-top:10px}
+.card.hi .cbtn{background:var(--acc);color:#050811}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px}
+.st{background:var(--surf);border:1px solid var(--line);border-radius:15px;padding:16px}
+.st b{display:block;font-family:'Space Grotesk',sans-serif;font-size:11.5px;color:var(--acc);margin-bottom:5px}
+.st h4{font-size:15px;margin-bottom:4px}
+.st p{font-size:13px;color:var(--mut)}
+.faq{display:flex;flex-direction:column;gap:8px}
+.faq details{background:var(--surf);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.faq summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:'+';color:var(--acc);font-weight:800}
+.faq details[open] summary::after{content:'−'}
+.faq p{margin-top:8px;font-size:13px;color:var(--mut)}
+.bkg{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:780px){.bkg{grid-template-columns:1.05fr .95fr}}
+.pnl{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pnl label{display:block;font-size:12px;color:var(--mut);margin:9px 0 4px;font-weight:600}
+.pnl input,.pnl select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.map{width:100%;height:190px;border:0;border-radius:12px;margin-top:10px;filter:invert(92%) hue-rotate(180deg)}
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,430px);z-index:60;background:rgba(17,23,38,.94);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:15px;padding:7px;display:flex;gap:8px}
+.dock a{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700}
+.dwa{background:var(--acc);color:#050811}.dcl{background:rgba(255,255,255,.08);color:var(--txt)}
+</style>
+</head>
+<body>
+<div style="background:#05080d;padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,sans-serif;"><span style="color:#94a3b8;font-size:11px;font-weight:700;">Drive &amp; Shine:</span><a href="../professional/" style="color:#e2e8f0;text-decoration:none;padding:4px 10px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.2);">1. Editorial</a><a href="../expert/" style="color:#e2e8f0;text-decoration:none;padding:4px 10px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.2);">2. Bento</a><span style="background:#10b981;color:#05080d;font-weight:800;padding:4px 10px;border-radius:99px;font-size:11px;">3. Showcase</span></div>
+<script id="site-config" type="application/json">
+{
+  "name": "Drive & Shine",
+  "tag": "Howrah • Auto Detailing Studio",
+  "headline": "Precision Craft & Trusted Care at Drive & Shine.",
+  "sub": "Auto Detailing Studio in Howrah, Kolkata — transparent pricing and instant WhatsApp slot confirmation.",
+  "city": "Howrah, Kolkata",
+  "phone": "916292070697",
+  "accent": "#38bdf8",
+  "heroImg": "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80",
+  "storyImg": "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80",
+  "beforeImg": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
+  "kpis": [
+    [
+      "1,200+",
+      "Vehicles Polished"
+    ],
+    [
+      "Same Day",
+      "Bay Turnaround"
+    ]
+  ],
+  "services": [
+    {
+      "id": 1,
+      "cat": "Exterior",
+      "title": "3-Step Machine Polishing",
+      "dur": "3 hrs",
+      "price": 1499,
+      "desc": "Erases swirl marks, dull oxidation & light scratches for mirror depth."
+    },
+    {
+      "id": 2,
+      "cat": "Exterior",
+      "title": "Heavy Rubbing & Wax Seal",
+      "dur": "2 hrs",
+      "price": 999,
+      "desc": "Calibrated compounding finished with protective carnauba gloss."
+    },
+    {
+      "id": 3,
+      "cat": "Interior",
+      "title": "Deep Cabin Vacuum & Spa",
+      "dur": "90 mins",
+      "price": 799,
+      "desc": "Seat extraction, roof-liner clean, AC sanitization & matte dressing."
+    },
+    {
+      "id": 4,
+      "cat": "Bikes",
+      "title": "Bike Full Detailing",
+      "dur": "60 mins",
+      "price": 499,
+      "desc": "Tank rubbing, chrome & alloy polish, and UV matte protection."
+    },
+    {
+      "id": 5,
+      "cat": "Exterior",
+      "title": "Headlight Restoration",
+      "dur": "45 mins",
+      "price": 599,
+      "desc": "Clears yellow fogging for sharp night beam clarity."
+    },
+    {
+      "id": 6,
+      "cat": "Protection",
+      "title": "9H Ceramic & Graphene Coat",
+      "dur": "5 hrs",
+      "price": 4999,
+      "desc": "Hydrophobic UV & hard-water shield built for Indian weather."
+    }
+  ]
+}
+</script>
 
-    <div style="overflow:hidden;border-top:1px solid rgba(255,255,255,0.1);border-bottom:1px solid rgba(255,255,255,0.1);padding:10px 0;white-space:nowrap;font-family:monospace;font-size:11.5px;color:#94A3B8;">
-      <div style="display:inline-block;animation:mq 24s linear infinite;">✦ PRECISION CRAFT &nbsp;•&nbsp; ✦ VERIFIED QUALITY &nbsp;•&nbsp; ✦ INSTANT WHATSAPP BOOKING &nbsp;•&nbsp; ✦ ZERO HIDDEN FEES &nbsp;•&nbsp; ✦ PRECISION CRAFT &nbsp;•&nbsp; ✦ VERIFIED QUALITY &nbsp;•&nbsp; ✦ INSTANT WHATSAPP BOOKING &nbsp;•&nbsp; ✦ ZERO HIDDEN FEES</div>
-    </div>
-    <section style="max-width:1080px;margin:0 auto;padding:48px 18px 8px;">
-      <div style="font-family:monospace;font-size:11px;color:#10B981;letter-spacing:2px;">BEFORE &amp; AFTER</div>
-      <h2 style="font-size:clamp(24px,4vw,36px);margin:4px 0 16px;">Slide to Inspect Finish</h2>
-      <div style="position:relative;border-radius:20px;overflow:hidden;height:310px;border:1px solid rgba(255,255,255,0.1);">
-        <img src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80" alt="After" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
-        <div id="cl" style="position:absolute;inset:0;width:50%;overflow:hidden;border-right:2.5px solid #10B981;"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80" alt="Before" style="width:100vw;max-width:1080px;height:100%;object-fit:cover;filter:grayscale(75%) brightness(0.75);" /></div>
-        <input type="range" min="5" max="95" value="50" oninput="document.getElementById('cl').style.width=this.value+'%'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;" />
+<header class="hdr"><div class="hdr-in">
+  <a href="#" class="logo"><span class="lsq" id="lSq">D</span><span id="lName"></span></a>
+  <a href="#book" class="hbtn">Book Slot</a>
+</div></header>
+
+<main class="wrap">
+  <section class="stage">
+    <div>
+      <div class="tag" id="sTag"></div>
+      <h1 id="sHead"></h1>
+      <p class="sub" id="sSub"></p>
+      <div class="crow">
+        <a href="#pricing" class="ba">Compare Pricing ↓</a>
+        <a id="waTop" target="_blank" rel="noopener" class="bb">WhatsApp Direct</a>
       </div>
-    </section>
-    <section id="cfg" style="max-width:1080px;margin:0 auto;padding:48px 18px 8px;">
-      <div style="font-family:monospace;font-size:11px;color:#10B981;letter-spacing:2px;">LIVE STUDIO CONFIGURATOR</div>
-      <h2 style="font-size:clamp(24px,4vw,36px);margin:4px 0 16px;">Custom Package &amp; Quote Builder</h2>
-      <div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:20px;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;"><label style="cursor:pointer;"><input type="checkbox" class="cc" value="3-Step Mirror Paint Correction" data-p="2499" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">01 • 3.5 hrs</small><strong style="display:block;font-size:13.5px;">3-Step Mirror Paint Correction</strong></div><b style="color:#10B981;font-family:monospace;">₹2,499</b></div></label><label style="cursor:pointer;"><input type="checkbox" class="cc" value="Heavy Rubbing &amp; Carnauba Seal" data-p="1299" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">02 • 2 hrs</small><strong style="display:block;font-size:13.5px;">Heavy Rubbing &amp; Carnauba Seal</strong></div><b style="color:#10B981;font-family:monospace;">₹1,299</b></div></label><label style="cursor:pointer;"><input type="checkbox" class="cc" value="Deep Cabin Steam &amp; Leather Spa" data-p="999" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">03 • 90 mins</small><strong style="display:block;font-size:13.5px;">Deep Cabin Steam &amp; Leather Spa</strong></div><b style="color:#10B981;font-family:monospace;">₹999</b></div></label><label style="cursor:pointer;"><input type="checkbox" class="cc" value="Superbike &amp; Commuter Concierge" data-p="699" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">04 • 75 mins</small><strong style="display:block;font-size:13.5px;">Superbike &amp; Commuter Concierge</strong></div><b style="color:#10B981;font-family:monospace;">₹699</b></div></label><label style="cursor:pointer;"><input type="checkbox" class="cc" value="Optical Headlight Restoration" data-p="799" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">05 • 45 mins</small><strong style="display:block;font-size:13.5px;">Optical Headlight Restoration</strong></div><b style="color:#10B981;font-family:monospace;">₹799</b></div></label><label style="cursor:pointer;"><input type="checkbox" class="cc" value="9H Ceramic &amp; Graphene Armor" data-p="6999" onchange="rc()" style="display:none;"/><div class="cb" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);"><div><small style="color:#10B981;font-family:monospace;">06 • 6 hrs</small><strong style="display:block;font-size:13.5px;">9H Ceramic &amp; Graphene Armor</strong></div><b style="color:#10B981;font-family:monospace;">₹6,999</b></div></label></div>
-        <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-          <div><small style="color:#94A3B8;display:block;">ESTIMATED TOTAL</small><strong id="to" style="font-size:22px;color:#10B981;font-family:monospace;">Select services above</strong></div>
-          <button type="button" onclick="sc()" style="background:linear-gradient(135deg,#10B981,#34D399);color:#030508;border:none;padding:13px 20px;border-radius:11px;font-weight:800;cursor:pointer;">Lock Quote on WhatsApp →</button>
-        </div>
-      </div>
-    </section>
-<section id="services" style="max-width:1080px;margin:0 auto;padding:48px 18px 8px;"><h2 style="font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,34px);margin-bottom:16px;">Signature Services</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px;"><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>01</span><span>3.5 hrs • ₹2,499</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">3-Step Mirror Paint Correction</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Multi-stage compounding erasing swirl marks &amp; oxidation for liquid-glass depth.</p></div><button type="button" onclick="pk('3-Step Mirror Paint Correction')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>02</span><span>2 hrs • ₹1,299</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">Heavy Rubbing &amp; Carnauba Seal</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Restores sun-dulled clear coat with calibrated foam pads &amp; wax seal.</p></div><button type="button" onclick="pk('Heavy Rubbing & Carnauba Seal')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>03</span><span>90 mins • ₹999</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">Deep Cabin Steam &amp; Leather Spa</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Hot-vapor AC sterilization, seat extraction &amp; UV-matte cockpit conditioning.</p></div><button type="button" onclick="pk('Deep Cabin Steam & Leather Spa')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>04</span><span>75 mins • ₹699</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">Superbike &amp; Commuter Concierge</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Precision tank restoration, chrome polish &amp; satin engine dressing.</p></div><button type="button" onclick="pk('Superbike & Commuter Concierge')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>05</span><span>45 mins • ₹799</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">Optical Headlight Restoration</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Multi-grit wet sanding &amp; UV clear coat for crystal night visibility.</p></div><button type="button" onclick="pk('Optical Headlight Restoration')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div><div onmousemove="tl(event,this)" onmouseleave="this.style.transform='none'" style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;"><div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#10B981;font-family:monospace;margin-bottom:8px;"><span>06</span><span>6 hrs • ₹6,999</span></div><h3 style="font-size:17.5px;margin-bottom:6px;">9H Ceramic &amp; Graphene Armor</h3><p style="font-size:13.5px;color:#94A3B8;margin-bottom:14px;">Permanent molecular shield against acid rain, UV fade &amp; water spots.</p></div><button type="button" onclick="pk('9H Ceramic & Graphene Armor')" style="align-self:flex-start;background:none;border:none;color:#10B981;font-weight:800;cursor:pointer;">Reserve Slot ↗</button></div></div></section>
-<section id="packages" style="max-width:1080px;margin:0 auto;padding:48px 18px 8px;"><h2 style="font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,34px);margin-bottom:16px;">Curated Packages</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:15px;"><div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:22px;display:flex;flex-direction:column;"><span style="align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10B981;margin-bottom:10px;">Quick Refresh</span><h3 style="font-size:20px;">Concierge Express</h3><div style="font-size:25px;font-weight:800;color:#10B981;font-family:monospace;margin:6px 0 14px;">₹699</div><ul style="list-style:none;flex:1;margin-bottom:18px;"><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Machine Gloss Polish</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Full Cabin HEPA Vacuum</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Tyre &amp; Trim Dressing</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Hydrophobic Glass Coat</li></ul><button type="button" onclick="pk('Package: Concierge Express')" style="width:100%;padding:12px;border-radius:11px;border:1px solid #10B981;background:transparent;color:#10B981;font-weight:800;cursor:pointer;">Select Tier →</button></div><div style="background:#090D16;border:2px solid #10B981;border-radius:20px;padding:22px;display:flex;flex-direction:column;"><span style="align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10B981;margin-bottom:10px;">Most Selected</span><h3 style="font-size:20px;">Signature Mirror Atelier</h3><div style="font-size:25px;font-weight:800;color:#10B981;font-family:monospace;margin:6px 0 14px;">₹2,499</div><ul style="list-style:none;flex:1;margin-bottom:18px;"><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> 3-Stage Swirl Removal</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Deep Steam Sanitization</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Engine Bay Detailing</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> 6-Month Polymer Shield</li></ul><button type="button" onclick="pk('Package: Signature Mirror Atelier')" style="width:100%;padding:12px;border-radius:11px;border:1px solid #10B981;background:#10B981;color:#030508;font-weight:800;cursor:pointer;">Select Tier →</button></div><div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:22px;display:flex;flex-direction:column;"><span style="align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10B981;margin-bottom:10px;">Max Protection</span><h3 style="font-size:20px;">Ceramic Flagship</h3><div style="font-size:25px;font-weight:800;color:#10B981;font-family:monospace;margin:6px 0 14px;">Custom Quote</div><ul style="list-style:none;flex:1;margin-bottom:18px;"><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Paint Depth Audit</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> 9H Ceramic Layering</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> Headlight Restoration</li><li style="margin-bottom:7px;font-size:13.5px;"><b style="color:#10B981;">✓</b> 1-Year Checkup</li></ul><button type="button" onclick="pk('Package: Ceramic Flagship')" style="width:100%;padding:12px;border-radius:11px;border:1px solid #10B981;background:transparent;color:#10B981;font-weight:800;cursor:pointer;">Select Tier →</button></div></div></section>
-<section id="book" style="max-width:1080px;margin:0 auto;padding:48px 18px 14px;"><h2 style="font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,34px);margin-bottom:16px;">Reserve Your Slot</h2>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:16px;">
-    <div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;">
-      <input id="cn" type="text" placeholder="Your Full Name" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#030508;color:#F8FAFC;margin-bottom:10px;"/>
-      <select id="cs" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#030508;color:#F8FAFC;margin-bottom:10px;"><option value="3-Step Mirror Paint Correction">3-Step Mirror Paint Correction (₹2,499)</option><option value="Heavy Rubbing &amp; Carnauba Seal">Heavy Rubbing &amp; Carnauba Seal (₹1,299)</option><option value="Deep Cabin Steam &amp; Leather Spa">Deep Cabin Steam &amp; Leather Spa (₹999)</option><option value="Superbike &amp; Commuter Concierge">Superbike &amp; Commuter Concierge (₹699)</option><option value="Optical Headlight Restoration">Optical Headlight Restoration (₹799)</option><option value="9H Ceramic &amp; Graphene Armor">9H Ceramic &amp; Graphene Armor (₹6,999)</option><option value="Package: Concierge Express">Package: Concierge Express</option><option value="Package: Signature Mirror Atelier">Package: Signature Mirror Atelier</option><option value="Package: Ceramic Flagship">Package: Ceramic Flagship</option></select>
-      <input id="ct" type="text" placeholder="Preferred Day & Time (e.g. Today 5 PM)" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#030508;color:#F8FAFC;margin-bottom:14px;"/>
-      <button type="button" onclick="sb()" style="width:100%;padding:13px;border-radius:11px;border:none;background:linear-gradient(135deg,#10B981,#34D399);color:#030508;font-weight:800;cursor:pointer;">Confirm on WhatsApp →</button>
     </div>
-    <div style="background:#090D16;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;"><iframe src="https://maps.google.com/maps?q=Drive%20%26%20Shine%20Howrah%2C%20Kolkata&t=&z=14&ie=UTF8&iwloc=&output=embed" style="width:100%;height:185px;border:0;border-radius:12px;" loading="lazy"></iframe><a href="https://www.google.com/maps/search/?api=1&query=Drive%20%26%20Shine%20Howrah%2C%20Kolkata" target="_blank" style="display:block;text-align:center;margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);color:#F8FAFC;text-decoration:none;font-weight:700;font-size:13px;">📍 Open Google Maps</a></div>
-  </div>
-</section>
-<div style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,410px);z-index:70;background:rgba(9,13,22,0.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.16);border-radius:15px;padding:8px;display:flex;gap:8px;">
-  <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20want%20to%20book%20a%20slot." target="_blank" style="flex:1;text-align:center;padding:11px;border-radius:10px;background:#10B981;color:#030508;font-weight:800;font-size:13.5px;text-decoration:none;">💬 WhatsApp</a>
-  <a href="tel:+916292070697" style="flex:1;text-align:center;padding:11px;border-radius:10px;background:rgba(255,255,255,0.1);color:#FFF;font-weight:800;font-size:13.5px;text-decoration:none;">📞 Call</a>
+    <div class="ba-box" id="baBox">
+      <img id="imgAfter" alt="After Finish">
+      <div class="ba-clip" id="baClip"><img id="imgBefore" alt="Before Condition"></div>
+      <span class="bl bl-l">Before</span><span class="bl bl-r">After ✦</span>
+      <div class="knob" id="baKnob">⇄</div>
+      <input type="range" min="5" max="95" value="50" id="baRng" aria-label="Before and after slider">
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kp"><strong id="k1v"></strong><span id="k1l"></span></div>
+    <div class="kp"><strong id="k2v"></strong><span id="k2l"></span></div>
+    <div class="kp"><strong>100%</strong><span>Transparent Quote</span></div>
+  </section>
+
+  <section class="sec" id="pricing">
+    <div class="shd">
+      <div><h2>Transparent Service Pricing</h2><p style="font-size:13px;color:var(--mut)">Switch between Standard Care and Priority + Sealant.</p></div>
+      <div class="tgl">
+        <button type="button" id="tStd" class="on" onclick="setTier('std')">Standard</button>
+        <button type="button" id="tPro" onclick="setTier('pro')">Priority + Seal</button>
+      </div>
+    </div>
+    <div class="pgrid" id="pGrid"></div>
+  </section>
+
+  <section class="sec">
+    <h2 style="margin-bottom:14px">How It Works</h2>
+    <div class="steps">
+      <div class="st"><b>STEP 01</b><h4>Pick Service &amp; Time</h4><p>Choose Standard or Priority Express and send your slot on WhatsApp.</p></div>
+      <div class="st"><b>STEP 02</b><h4>Inspection &amp; Lock</h4><p>Upfront confirmation before work starts — zero surprise add-ons.</p></div>
+      <div class="st"><b>STEP 03</b><h4>Same-Day Handover</h4><p>Inspect the finish under direct light before you pay.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 style="margin-bottom:14px">Common Questions</h2>
+    <div class="faq">
+      <details><summary>Do I need to pay any advance to book?</summary><p>No advance required. Lock your time on WhatsApp and pay only after inspecting the final result.</p></details>
+      <details><summary>What is included in Priority + Seal?</summary><p>Zero-queue priority bay allocation plus an extra protective sealant layer for longer-lasting results.</p></details>
+      <details><summary>How long does a typical appointment take?</summary><p>Most services finish same-day within 60 minutes to 3 hours depending on your package.</p></details>
+    </div>
+  </section>
+
+  <section class="sec" id="book">
+    <h2 style="margin-bottom:14px">Confirm Your Slot</h2>
+    <div class="bkg">
+      <div class="pnl">
+        <label for="uName">Your Name</label><input id="uName" type="text" placeholder="Enter your name">
+        <label for="uSrv">Service Selected</label><select id="uSrv"></select>
+        <label for="uTime">Preferred Day &amp; Time</label><input id="uTime" type="text" placeholder="e.g., Today 5:00 PM">
+        <button type="button" class="ba" style="width:100%;margin-top:14px" id="bkSend">Confirm on WhatsApp →</button>
+      </div>
+      <div class="pnl">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;margin-bottom:6px" id="vName"></h3>
+        <p style="font-size:13px;color:var(--mut)" id="vMeta"></p>
+        <iframe class="map" id="mapFrame" loading="lazy" title="Map"></iframe>
+        <a id="vMap" target="_blank" rel="noopener" class="bb" style="display:block;text-align:center;margin-top:10px">Open Google Maps ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <a id="dWa" target="_blank" rel="noopener" class="dwa">💬 WhatsApp Now</a>
+  <a id="dCall" class="dcl">📞 Call Direct</a>
 </div>
+
 <script>
-(function(){var c=document.getElementById('cv');if(!c)return;var x=c.getContext('2d'),w,h,p=[];function r(){w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;}window.addEventListener('resize',r);r();for(var i=0;i<24;i++)p.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4});function d(){x.clearRect(0,0,w,h);p.forEach(function(o){o.x+=o.vx;o.y+=o.vy;if(o.x<0||o.x>w)o.vx*=-1;if(o.y<0||o.y>h)o.vy*=-1;x.beginPath();x.arc(o.x,o.y,1.8,0,6.28);x.fillStyle='#10B981';x.globalAlpha=.4;x.fill();});requestAnimationFrame(d);}d();})();
-function tl(e,el){var b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;el.style.transform='perspective(700px) rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg)';}
-function rc(){var cs=document.querySelectorAll('.cc:checked'),s=0,n=[];cs.forEach(function(c){s+=+c.dataset.p;n.push(c.value);});document.getElementById('to').textContent=n.length?(s?'₹'+s.toLocaleString('en-IN'):n.length+' Selected'):'Select services above';}
-function sc(){var cs=document.querySelectorAll('.cc:checked'),n=[];cs.forEach(function(c){n.push(c.value);});window.open('https://wa.me/916292070697?text='+encodeURIComponent('Hi Drive &amp; Shine, quote for: '+(n.join(', ')||'details')),'_blank');}
-function pk(v){var s=document.getElementById('cs');for(var i=0;i<s.options.length;i++)if(s.options[i].value.indexOf(v)!==-1){s.selectedIndex=i;break;}document.getElementById('book').scrollIntoView({behavior:'smooth'});}
-function sb(){var n=document.getElementById('cn').value.trim()||'Client',s=document.getElementById('cs').value,t=document.getElementById('ct').value.trim()||'Earliest slot';window.open('https://wa.me/916292070697?text='+encodeURIComponent('Hi Drive &amp; Shine, I am '+n+'. Booking: '+s+' ('+t+').'),'_blank');}
-</script></body></html>
+const D = JSON.parse(document.getElementById('site-config').textContent);
+if(D.accent){document.documentElement.style.setProperty('--acc',D.accent)}
+document.title = D.name + ' — Showcase';
+const $ = id => document.getElementById(id);
+$('lName').textContent = D.name;
+$('lSq').textContent = (D.name||'S')[0].toUpperCase();
+$('sTag').textContent = D.tag; $('sHead').textContent = D.headline; $('sSub').textContent = D.sub;
+$('imgAfter').src = D.heroImg; $('imgBefore').src = D.beforeImg || D.heroImg;
+$('k1v').textContent = D.kpis[0][0]; $('k1l').textContent = D.kpis[0][1];
+$('k2v').textContent = D.kpis[1][0]; $('k2l').textContent = D.kpis[1][1];
+const ph = '+91 ' + D.phone.slice(-10,-5) + ' ' + D.phone.slice(-5);
+$('vName').textContent = D.name;
+$('vMeta').textContent = '📍 ' + D.city + ' • 📞 ' + ph + ' • Open 9:30 AM – 8:30 PM';
+const waBase = 'https://wa.me/' + D.phone;
+$('waTop').href = $('dWa').href = waBase + '?text=' + encodeURIComponent('Hi ' + D.name + ', I saw your showcase and want to book a slot.');
+$('dCall').href = 'tel:+' + D.phone;
+const qm = encodeURIComponent(D.name + ' ' + D.city);
+$('vMap').href = 'https://www.google.com/maps/search/?api=1&query=' + qm;
+$('mapFrame').src = 'https://maps.google.com/maps?q=' + qm + '&t=&z=14&ie=UTF8&iwloc=&output=embed';
+
+function setBa(v){
+  v = Math.min(95, Math.max(5, v));
+  $('baClip').style.width = v + '%'; $('baKnob').style.left = v + '%'; $('baRng').value = v;
+}
+$('baRng').addEventListener('input', e => setBa(e.target.value));
+$('baBox').addEventListener('pointermove', e => {
+  if(e.buttons === 1 || e.pointerType === 'touch'){
+    const r = $('baBox').getBoundingClientRect();
+    setBa(((e.clientX - r.left) / r.width) * 100);
+  }
+});
+
+let tierMode = 'std';
+function calcPr(p){ return tierMode === 'pro' ? Math.round(p * 1.25 / 50) * 50 : p; }
+function renderPricing(){
+  const lbl = tierMode === 'pro' ? 'Priority + Seal' : 'Standard';
+  $('pGrid').innerHTML = D.services.map((s, idx) => {
+    const pr = calcPr(s.price);
+    const val = `${s.title.replace(/'/g,"\\'")} (${lbl} - ₹${pr})`;
+    return `<article class="card ${idx===0?'hi':''}"><div><div class="ctop"><span>${s.cat}</span><span>${s.dur}</span></div><h3>${s.title}</h3><p>${s.desc}</p></div><div><div class="cpr">₹${pr.toLocaleString('en-IN')}<small>${lbl}</small></div><button type="button" class="cbtn" onclick="pickForBook('${val}')">Select &amp; Book →</button></div></article>`;
+  }).join('');
+  $('uSrv').innerHTML = D.services.map(s => {
+    const pr = calcPr(s.price), val = `${s.title} (${lbl} -
