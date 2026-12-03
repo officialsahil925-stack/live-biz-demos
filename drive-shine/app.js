@@ -56,16 +56,16 @@ function renderTariff() {
     .map((item) => {
       const active = selectedIds.has(item.id);
       return `
-        <div class="t-row ${active ? "picked" : ""}" onclick="toggleService('${item.id}')">
+        <article class="t-card ${active ? "picked" : ""}" onclick="toggleService('${item.id}')">
           <div>
             <h4>${item.name}</h4>
             <p>${item.desc}</p>
           </div>
-          <div class="t-right">
+          <div class="t-foot">
             <span class="t-price">${formatINR(item.price)}</span>
             <span class="t-pill">${active ? "Selected ✓" : "Add"}</span>
           </div>
-        </div>
+        </article>
       `;
     })
     .join("");
@@ -77,7 +77,7 @@ function updateDock() {
   const chosen = items.filter((i) => selectedIds.has(i.id));
   const total = chosen.reduce((sum, i) => sum + i.price, 0);
   dockMetaEl.textContent = `${VEH_LABELS[currentVeh]} • ${chosen.length} selected`;
-  dockTotalEl.textContent = chosen.length ? `Est. ${formatINR(total)}` : "Tap services to estimate";
+  dockTotalEl.textContent = chosen.length ? `Est. ${formatINR(total)}` : "Select services above";
 }
 
 window.toggleService = function (id) {
@@ -105,21 +105,45 @@ dockBtnEl.addEventListener("click", () => {
   window.open("https://wa.me/916292070697?text=" + encodeURIComponent(text), "_blank");
 });
 
+const lensBox = document.getElementById("lensBox");
+const lensClip = document.getElementById("lensClip");
+const lensKnob = document.getElementById("lensKnob");
+const lensRange = document.getElementById("lensRange");
+
+function setLens(val) {
+  const pct = Math.min(94, Math.max(6, Number(val)));
+  if (lensClip) lensClip.style.width = pct + "%";
+  if (lensKnob) lensKnob.style.left = pct + "%";
+  if (lensRange) lensRange.value = pct;
+}
+
+if (lensRange) {
+  lensRange.addEventListener("input", (e) => setLens(e.target.value));
+}
+if (lensBox) {
+  lensBox.addEventListener("pointermove", (e) => {
+    if (e.buttons === 1 || e.pointerType === "touch") {
+      const rect = lensBox.getBoundingClientRect();
+      setLens(((e.clientX - rect.left) / rect.width) * 100);
+    }
+  });
+}
+
 renderTariff();
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
   gsap.from(".gs-hero", {
-    y: 22,
+    y: 24,
     opacity: 0,
-    duration: 0.75,
+    duration: 0.8,
     stagger: 0.1,
     ease: "power3.out",
     clearProps: "transform"
   });
   gsap.utils.toArray(".gs-up").forEach((el) => {
     gsap.from(el, {
-      y: 24,
+      y: 26,
       opacity: 0,
       duration: 0.65,
       ease: "power2.out",
