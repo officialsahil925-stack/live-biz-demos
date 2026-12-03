@@ -1,179 +1,809 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DRIVE &amp; SHINE — Bespoke Paint Correction &amp; Detailing Atelier | Howrah &amp; Kolkata</title>
-  <meta name="description" content="Specialist car and bike machine polishing, heavy rubbing, interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene & PPF studio in Howrah, Kolkata.">
+  <title>Drive &amp; Shine — Paint Correction, Polishing &amp; Coating Studio | Balitikuri, Howrah</title>
+  <meta name="description" content="Specialist car and bike machine polishing, heavy rubbing, deep interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene & PPF studio at Balitikuri (Sekhpara), near HP Petrol Pump, Howrah.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
+          colors: {
+            obsidian: '#07080a',
+            surface: '#0e1015',
+            surfaceHi: '#151821',
+            champagne: '#cfa866',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      background-color: #07080a;
+      color: #f4f4f5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hairline { border-color: rgba(255, 255, 255, 0.09); }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AutoRepair",
-    "name": "Drive & Shine Detailing Atelier",
+    "name": "Drive & Shine Detailing Studio",
+    "description": "Specialist car and bike machine polishing, heavy rubbing, interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene coating and PPF studio.",
     "telephone": "+916292070697",
-    "address": { "@type": "PostalAddress", "addressLocality": "Howrah", "addressRegion": "West Bengal", "addressCountry": "IN" },
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Balitikuri (Sekhpara), Near HP Petrol Pump",
+      "addressLocality": "Howrah",
+      "addressRegion": "West Bengal",
+      "addressCountry": "IN"
+    },
     "openingHours": "Mo-Su 09:30-20:30"
   }
   </script>
 </head>
-<body>
+<body class="font-sans pb-28 selection:bg-white selection:text-black">
 
-  <header class="nav">
-    <div class="wrap nav-in">
-      <a href="#" class="brand">DRIVE <span>&amp;</span> SHINE</a>
-      <nav class="nav-links">
-        <a href="#lens">01 / Inspection</a>
-        <a href="#programs">02 / Programs</a>
-        <a href="#process">03 / Standards</a>
-        <a href="#atelier">04 / Howrah Bay</a>
+  <!-- Sticky Header (360px Safe) -->
+  <header class="sticky top-0 z-50 bg-obsidian/85 backdrop-blur-xl border-b hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="text-sm sm:text-base font-semibold tracking-[0.18em] uppercase text-white whitespace-nowrap">
+        DRIVE <span class="text-champagne">&amp;</span> SHINE
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-wide text-zinc-400">
+        <a href="#standards" class="hover:text-white transition">Standards</a>
+        <a href="#protection" class="hover:text-white transition">Protection Guide</a>
+        <a href="#configurator" class="hover:text-white transition">Estimator</a>
+        <a href="#location" class="hover:text-white transition">Balitikuri Studio</a>
       </nav>
-      <a href="tel:+916292070697" class="nav-pill">+91 62920 70697</a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="tel:+916292070697" class="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-medium text-zinc-300 border hairline rounded-md hover:border-white/30 hover:text-white transition">
+          +91 62920 70697
+        </a>
+        <a href="#configurator" class="inline-flex items-center px-3.5 py-2 text-xs font-semibold bg-white text-black rounded-md hover:bg-zinc-200 transition whitespace-nowrap">
+          Get Estimate
+        </a>
+      </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-media">
-      <img class="hero-img" src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1800&q=85" alt="Drive & Shine Polishing Studio">
-      <div class="hero-grad"></div>
-    </div>
-    <div class="wrap hero-in">
-      <div class="mono-kicker gs-in"><span class="dot"></span>HOWRAH &amp; KOLKATA • PRIVATE PAINT &amp; CABIN BAY</div>
-      <h1 class="gs-in">Precision Paint Correction.<br><em>Engineered Gloss.</em></h1>
-      <p class="hero-desc gs-in">
-        A specialist studio dedicated exclusively to machine polishing, heavy rubbing, deep interior vacuuming, headlight restoration, Teflon, 9H Ceramic, Graphene &amp; PPF.
-      </p>
-      <div class="hero-actions gs-in">
-        <a href="#programs" class="btn-primary">Configure Vehicle Program ↓</a>
-        <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20want%20to%20send%20photos%20of%20my%20vehicle%20for%20a%20paint%20audit." target="_blank" rel="noopener" class="btn-ghost">WhatsApp Photo Audit ↗</a>
-      </div>
-      <div class="spec-bar gs-in">
-        <div><span class="mono-lbl">SPECIALIZATION</span><strong>Paint, Cabin &amp; Armor Only</strong></div>
-        <div><span class="mono-lbl">VEHICLE CLASSES</span><strong>Bike • Hatch • Sedan • SUV</strong></div>
-        <div><span class="mono-lbl">CLEAR-COAT PROTOCOL</span><strong>Calibrated Multi-Pass Pads</strong></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="lens" class="sec wrap">
-    <div class="sec-grid-head gs-up">
-      <div>
-        <div class="mono-kicker">01 / OPTICAL CLARITY BENCHMARK</div>
-        <h2>Same Panel. <em>Zero Swirl Distortion.</em></h2>
-      </div>
-      <p class="sec-note">Drag across the bodywork to inspect oxidized dull clear-coat against multi-stage machine-corrected reflection.</p>
-    </div>
-
-    <div class="lens-frame gs-up" id="baStage">
-      <img class="lens-img" src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1600&q=85" alt="Corrected Mirror Gloss Finish">
-      <div class="lens-before-layer" id="baBeforeLayer">
-        <img class="lens-img lens-oxidized" src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1600&q=85" alt="Before Polishing Oxidized Finish">
-        <div class="swirl-grain"></div>
-      </div>
-
-      <div class="hud-tag hud-l"><span>BEFORE</span><strong>61 GU • SWIRL HAZE</strong></div>
-      <div class="hud-tag hud-r"><span>AFTER</span><strong>96 GU • MIRROR DEPTH</strong></div>
-
-      <div class="lens-line" id="baLine">
-        <div class="lens-knob">◀ ▶</div>
-      </div>
-      <input type="range" id="baSlider" min="5" max="95" value="50" aria-label="Before and after paint clarity slider">
-    </div>
-
-    <div class="lens-controls gs-up">
-      <button type="button" class="ctrl-btn" onclick="jumpSlider(18)">80% Corrected Gloss</button>
-      <button type="button" class="ctrl-btn" onclick="jumpSlider(50)">50 / 50 Inspection</button>
-      <button type="button" class="ctrl-btn" onclick="jumpSlider(82)">80% Oxidized State</button>
-    </div>
-  </section>
-
-  <section id="programs" class="sec wrap">
-    <div class="sec-grid-head gs-up">
-      <div>
-        <div class="mono-kicker">02 / STUDIO PROGRAMS &amp; TARIFF</div>
-        <h2>Select Class. <em>Reserve Your Bay.</em></h2>
-      </div>
-      <p class="sec-note">Switch vehicle class to view transparent studio programs, or open individual a-la-carte treatments below.</p>
-    </div>
-
-    <div class="veh-seg gs-up" id="vehTabs">
-      <button type="button" class="seg-btn active" data-veh="bike">Bike</button>
-      <button type="button" class="seg-btn" data-veh="hatch">Hatchback</button>
-      <button type="button" class="seg-btn" data-veh="sedan">Sedan</button>
-      <button type="button" class="seg-btn" data-veh="suv">SUV</button>
-    </div>
-
-    <div class="prog-grid" id="programGrid"></div>
-
-    <div class="alacarte-wrap gs-up">
-      <button type="button" class="drawer-toggle" id="drawerToggle">
-        <span>+ View Individual Services (Polishing, Rubbing, Vacuum, Headlights, Teflon, Ceramic, PPF)</span>
-        <strong id="drawerArrow">OPEN ↓</strong>
-      </button>
-      <div class="alacarte-list" id="alacarteList" hidden></div>
-    </div>
-  </section>
-
-  <section id="process" class="sec wrap">
-    <div class="sec-grid-head gs-up">
-      <div>
-        <div class="mono-kicker">03 / MEASURABLE STANDARDS</div>
-        <h2>How Every Vehicle <em>Leaves Our Bay</em></h2>
-      </div>
-      <p class="sec-note">No rushed roadside washing. Every bay slot follows a disciplined 3-stage correction and preservation workflow.</p>
-    </div>
-
-    <div class="spec-matrix gs-up">
-      <article class="m-cell">
-        <span class="mono-kicker">STAGE 01 • 45 MIN</span>
-        <h3>Inspection &amp; Masking</h3>
-        <p>Trim taping, paint haze assessment, and pad-compound matching before a machine ever touches clear coat.</p>
-      </article>
-      <article class="m-cell">
-        <span class="mono-kicker">STAGE 02 • 2–4 HRS</span>
-        <h3>Machine Cut &amp; Cabin Extraction</h3>
-        <p>Multi-pass polishing or heavy rubbing for depth, paired with deep interior vacuum cleaning and headlight clarity.</p>
-      </article>
-      <article class="m-cell">
-        <span class="mono-kicker">STAGE 03 • PROTECTION</span>
-        <h3>Teflon, 9H Ceramic, Graphene &amp; PPF</h3>
-        <p>Long-term hydrophobic bonding or self-healing film engineered specifically for Kolkata heat, dust, and monsoon.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="atelier" class="sec wrap">
-    <div class="atelier-panel gs-up">
-      <div class="atelier-copy">
-        <div class="mono-kicker">04 / BOOKING &amp; LOCATION</div>
-        <h2>Drive &amp; Shine <em>Howrah Bay</em></h2>
-        <p class="sec-note">Not sure which stage your paint needs? Send 2 daylight photos of your car or bike on WhatsApp for a straight, honest estimate.</p>
-        <div class="studio-meta">
-          <div><span class="mono-lbl">HOURS</span><strong>Daily, 9:30 AM – 8:30 PM</strong></div>
-          <div><span class="mono-lbl">DIRECT CONCIERGE</span><strong>+91 62920 70697</strong></div>
+  <!-- Mobile-First Editorial Hero -->
+  <section class="relative border-b hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-16 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 min-w-0">
+          <div class="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] uppercase text-zinc-400 mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+            Balitikuri, Howrah • Specialist Paint &amp; Cabin Bay
+          </div>
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-[66px] font-medium leading-[1.02] tracking-tight text-white">
+            Precision Polishing.<br>
+            <span class="italic text-zinc-300">Protected for the Road.</span>
+          </h1>
+          <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+            Dedicated exclusively to car &amp; bike machine polishing, heavy rubbing, deep interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene &amp; PPF. <span class="text-zinc-200">We do not run a routine roadside water wash.</span>
+          </p>
+          <div class="mt-7 flex flex-col sm:flex-row gap-3">
+            <a href="#configurator" class="inline-flex justify-center items-center px-6 py-3.5 text-sm font-semibold bg-white text-black rounded-md hover:bg-zinc-200 transition">
+              Build Vehicle Estimate
+            </a>
+            <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20would%20like%20to%20share%20photos%20of%20my%20vehicle%20for%20a%20paint%20inspection%20and%20quote." target="_blank" rel="noopener" class="inline-flex justify-center items-center px-6 py-3.5 text-sm font-medium text-white bg-surface border hairline rounded-md hover:border-white/30 transition">
+              Send Paint Photo on WhatsApp
+            </a>
+          </div>
+          <div class="mt-8 pt-6 border-t hairline grid grid-cols-3 gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-zinc-500">Focus</p>
+              <p class="mt-1 text-xs sm:text-sm font-medium text-zinc-200">Paint &amp; Cabin Only</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-zinc-500">Vehicles</p>
+              <p class="mt-1 text-xs sm:text-sm font-medium text-zinc-200">Bikes to Full SUVs</p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-zinc-500">Landmark</p>
+              <p class="mt-1 text-xs sm:text-sm font-medium text-zinc-200">Near HP Pump</p>
+            </div>
+          </div>
         </div>
-        <div class="hero-actions" style="margin-top:22px">
-          <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20I%20am%20sending%20my%20vehicle%20photos%20for%20a%20quote." target="_blank" rel="noopener" class="btn-primary">Send Vehicle Photo ↗</a>
-          <a href="https://www.google.com/maps/search/?api=1&query=Drive+and+Shine+Howrah+Kolkata" target="_blank" rel="noopener" class="btn-ghost">Google Maps</a>
+
+        <div class="lg:col-span-5 min-w-0">
+          <div class="relative rounded-xl overflow-hidden border hairline bg-surface">
+            <img
+              src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=85"
+              alt="Machine polishing clear coat under studio inspection light"
+              class="w-full h-64 sm:h-80 lg:h-[420px] object-cover brightness-90 contrast-105"
+            >
+            <div class="p-4 sm:p-5 bg-surface border-t hairline flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-zinc-500">Balitikuri (Sekhpara)</p>
+                <p class="text-sm font-medium text-white">Open Daily • 9:30 AM – 8:30 PM</p>
+              </div>
+              <a href="tel:+916292070697" class="text-xs font-medium text-champagne hover:underline shrink-0">Call Bay →</a>
+            </div>
+          </div>
         </div>
       </div>
-      <iframe class="atelier-map" src="https://maps.google.com/maps?q=Howrah%20Kolkata&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Drive & Shine Howrah Map"></iframe>
     </div>
   </section>
 
-  <div class="dock">
-    <div>
-      <small id="qMeta">Bike • 0 selected</small>
-      <strong id="qTotal">Select a program above</strong>
+  <!-- Honest Process & Bay Standards (Replaces Fake Before/After Gimmick) -->
+  <section id="standards" class="py-16 sm:py-24 border-b hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl reveal">
+        <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Studio Protocol</p>
+        <h2 class="font-serif text-3xl sm:text-5xl font-medium text-white leading-tight">
+          Why we inspect paint <span class="italic text-zinc-300">before</span> we quote.
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-zinc-400">
+          Every car and bike enters our Balitikuri bay with different swirl depth, oxidation, and clear-coat health. We follow a transparent 4-step protocol instead of one-size-fits-all shortcuts.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+        <article class="p-6 rounded-xl bg-surface border hairline flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-zinc-500">01</span>
+            <h3 class="mt-3 text-base font-semibold text-white">5-Minute Paint Audit</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              We inspect swirls, sun-fade, hard-water marks, and panel repaints under direct light before recommending rubbing or polishing stages.
+            </p>
+          </div>
+        </article>
+
+        <article class="p-6 rounded-xl bg-surface border hairline flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-zinc-500">02</span>
+            <h3 class="mt-3 text-base font-semibold text-white">Trim Masking &amp; Dry Prep</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              Rubber trims, emblems, and unpainted plastics are masked cleanly so machine pads never leave chalky white polish residue.
+            </p>
+          </div>
+        </article>
+
+        <article class="p-6 rounded-xl bg-surface border hairline flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-zinc-500">03</span>
+            <h3 class="mt-3 text-base font-semibold text-white">Machine Cut &amp; Vacuum Spa</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              Calibrated foam pads and compounds refine exterior gloss, paired with high-suction cabin vacuuming and headlight optical clarity.
+            </p>
+          </div>
+        </article>
+
+        <article class="p-6 rounded-xl bg-surface border hairline flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-zinc-500">04</span>
+            <h3 class="mt-3 text-base font-semibold text-white">Verified Handover</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              Final panel-by-panel walkthrough with you in daylight plus simple wash-care guidance so your gloss lasts months, not days.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="mt-6 p-4 sm:p-5 rounded-xl bg-surfaceHi/60 border hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4 reveal">
+        <p class="text-xs sm:text-sm text-zinc-300">
+          <strong class="text-white font-semibold">Zero fake stock "Before/After" edits:</strong> Want to see raw unedited clips of vehicles finished at our Howrah bay? Message us on WhatsApp and we will send recent phone footage.
+        </p>
+        <a href="https://wa.me/916292070697?text=Hi%20Drive%20%26%20Shine%2C%20please%20share%20recent%20unedited%20work%20photos%20or%20videos%20from%20your%20Balitikuri%20studio." target="_blank" rel="noopener" class="inline-flex justify-center items-center px-4 py-2.5 text-xs font-semibold text-white border hairline rounded-md hover:border-white/30 transition shrink-0">
+          Request Raw Work Clips ↗
+        </a>
+      </div>
     </div>
-    <button type="button" class="btn-primary" id="qBook">Lock Slot on WhatsApp →</button>
+  </section>
+
+  <!-- Clear Protection Comparison Matrix (Eliminates Ceramic vs Graphene vs PPF Confusion) -->
+  <section id="protection" class="py-16 sm:py-24 border-b hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl reveal">
+        <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Protection Clarity</p>
+        <h2 class="font-serif text-3xl sm:text-5xl font-medium text-white leading-tight">
+          Teflon, Ceramic, Graphene or PPF — <span class="italic text-zinc-300">which one fits?</span>
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-zinc-400">
+          Most workshops bundle these names together. Here is the honest difference so you only pay for the protection your daily drive actually needs.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+        <div class="p-6 rounded-xl bg-surface border hairline">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Entry Sealant</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Teflon Coating</h3>
+          <p class="mt-2 text-xs text-champagne font-medium">Typical Life: 4–6 Months</p>
+          <p class="mt-3 text-sm text-zinc-400">Smooth polymer layer after polishing. Adds slickness and helps dust slide off easier.</p>
+          <p class="mt-4 pt-4 border-t hairline text-xs text-zinc-300"><strong>Best for:</strong> Budget gloss refresh before monsoon or festivals.</p>
+        </div>
+
+        <div class="p-6 rounded-xl bg-surface border hairline">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Liquid Glass Shield</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">9H Ceramic</h3>
+          <p class="mt-2 text-xs text-champagne font-medium">Typical Life: 2–3 Years</p>
+          <p class="mt-3 text-sm text-zinc-400">Chemically bonds to clear coat for deep wet gloss, UV resistance, and strong water beading.</p>
+          <p class="mt-4 pt-4 border-t hairline text-xs text-zinc-300"><strong>Best for:</strong> Daily-driven cars &amp; bikes parked outdoors.</p>
+        </div>
+
+        <div class="p-6 rounded-xl bg-surface border hairline">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Heat &amp; Water-Spot Defense</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Graphene Coat</h3>
+          <p class="mt-2 text-xs text-champagne font-medium">Typical Life: 3–5 Years</p>
+          <p class="mt-3 text-sm text-zinc-400">Enhanced slickness and better resistance against Kolkata heat and hard-water mineral spotting.</p>
+          <p class="mt-4 pt-4 border-t hairline text-xs text-zinc-300"><strong>Best for:</strong> Dark/black vehicles prone to water spots.</p>
+        </div>
+
+        <div class="p-6 rounded-xl bg-surface border hairline">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Physical Impact Film</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Self-Healing PPF</h3>
+          <p class="mt-2 text-xs text-champagne font-medium">Physical TPU Barrier</p>
+          <p class="mt-3 text-sm text-zinc-400">Transparent urethane film that absorbs stone chips, minor scrapes, and key scratches.</p>
+          <p class="mt-4 pt-4 border-t hairline text-xs text-zinc-300"><strong>Best for:</strong> New cars, highway cruisers &amp; premium bike tanks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Vehicle Configurator & Honest Appointment Request -->
+  <section id="configurator" class="py-16 sm:py-24 border-b hairline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
+        <div class="max-w-2xl">
+          <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Interactive Estimator</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-medium text-white leading-tight">
+            Configure your <span class="italic text-zinc-300">vehicle &amp; treatment.</span>
+          </h2>
+          <p class="mt-3 text-sm text-zinc-400">
+            All rates shown are transparent starting estimates. Final pricing is confirmed after a quick physical or WhatsApp photo inspection of your paint condition.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 1: Vehicle Selector (2x2 on 360px Mobile = Zero Crop) -->
+      <div class="mt-8 reveal">
+        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Step 1 — Select Vehicle Class</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl" id="vehTabs">
+          <button type="button" data-veh="bike" class="veh-btn px-4 py-3 text-xs sm:text-sm font-semibold rounded-lg border transition">Bike</button>
+          <button type="button" data-veh="hatch" class="veh-btn px-4 py-3 text-xs sm:text-sm font-semibold rounded-lg border transition">Hatchback</button>
+          <button type="button" data-veh="sedan" class="veh-btn px-4 py-3 text-xs sm:text-sm font-semibold rounded-lg border transition">Sedan</button>
+          <button type="button" data-veh="suv" class="veh-btn px-4 py-3 text-xs sm:text-sm font-semibold rounded-lg border transition">SUV</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Core Packages -->
+      <div class="mt-8 reveal">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Step 2 — Choose a Core Package (Optional)</p>
+          <span id="vehResetNote" class="text-[11px] text-zinc-500"></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="pkgGrid"></div>
+      </div>
+
+      <!-- Step 3: Individual Services / Add-Ons -->
+      <div class="mt-8 reveal">
+        <button type="button" id="addonToggle" class="w-full p-4 sm:p-5 rounded-xl bg-surface border hairline flex items-center justify-between gap-3 text-left hover:border-white/25 transition">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Step 3 — Individual Services &amp; Add-Ons</p>
+            <p class="mt-0.5 text-sm text-zinc-200">Pick single services: Polishing, Heavy Rubbing, Interior Vacuum, Headlights, Teflon, Ceramic, Graphene or PPF</p>
+          </div>
+          <span id="addonToggleText" class="text-xs font-semibold text-white px-3 py-1.5 rounded bg-white/10 shrink-0">Show ↓</span>
+        </button>
+        <div id="addonGrid" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Step 4: Honest Appointment Request Form -->
+      <div id="request-box" class="mt-10 p-6 sm:p-8 rounded-2xl bg-surface border hairline reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-7">
+            <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Step 4 — Appointment Request</p>
+            <h3 class="font-serif text-2xl sm:text-3xl font-medium text-white">Tell us about your vehicle</h3>
+            <p class="mt-1 text-sm text-zinc-400">Fill in these quick details and tap below to send your structured appointment request directly to our Balitikuri desk on WhatsApp.</p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="modelInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Vehicle Make &amp; Model</label>
+                <input id="modelInput" type="text" placeholder="e.g. Black Creta / RE Classic 350" class="w-full px-3.5 py-2.5 text-sm bg-obsidian border hairline rounded-lg text-white placeholder-zinc-600 focus:outline-none focus:border-white/40">
+              </div>
+              <div>
+                <label for="nameInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Your Name</label>
+                <input id="nameInput" type="text" placeholder="Optional" class="w-full px-3.5 py-2.5 text-sm bg-obsidian border hairline rounded-lg text-white placeholder-zinc-600 focus:outline-none focus:border-white/40">
+              </div>
+              <div>
+                <label for="dateInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Preferred Date</label>
+                <input id="dateInput" type="date" class="w-full px-3.5 py-2.5 text-sm bg-obsidian border hairline rounded-lg text-white focus:outline-none focus:border-white/40">
+              </div>
+              <div>
+                <label for="slotInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Preferred Time Window</label>
+                <select id="slotInput" class="w-full px-3.5 py-2.5 text-sm bg-obsidian border hairline rounded-lg text-white focus:outline-none focus:border-white/40">
+                  <option value="Morning (9:30 AM – 12:30 PM)">Morning (9:30 AM – 12:30 PM)</option>
+                  <option value="Afternoon (12:30 PM – 4:30 PM)">Afternoon (12:30 PM – 4:30 PM)</option>
+                  <option value="Evening (4:30 PM – 8:30 PM)">Evening (4:30 PM – 8:30 PM)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between p-5 rounded-xl bg-obsidian border hairline">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Estimate Summary</p>
+              <p id="summaryVeh" class="mt-2 text-sm font-semibold text-white">Bike</p>
+              <ul id="summaryList" class="mt-3 space-y-2 text-xs text-zinc-400">
+                <li>No package selected — general paint inspection request.</li>
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t hairline">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs text-zinc-400">Starting Estimate</span>
+                <span id="summaryTotal" class="text-xl font-semibold text-white">Inspection Quote</span>
+              </div>
+              <p class="mt-1 text-[11px] text-zinc-500">No advance payment required online. Confirmed after bay inspection.</p>
+              <button type="button" id="sendRequestBtn" class="mt-4 w-full py-3.5 px-4 text-sm font-semibold bg-white text-black rounded-lg hover:bg-zinc-200 transition">
+                Request Appointment on WhatsApp →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clear FAQ (Trust & Commercial Clarity) -->
+  <section class="py-16 sm:py-20 border-b hairline">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
+      <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Clarity Before You Visit</p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-medium text-white mb-8">Common Questions</h2>
+      <div class="divide-y divide-white/10 border-y hairline">
+        <details class="py-4 group" open>
+          <summary class="flex items-center justify-between cursor-pointer text-sm sm:text-base font-medium text-white">
+            <span>Do you offer regular water/foam car washing?</span>
+            <span class="text-zinc-500 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+            No. Drive &amp; Shine is a dedicated polishing, rubbing, interior vacuum cleaning, headlight restoration, and protective coating studio. We focus 100% of our bay time on paint correction and cabin care rather than hurried roadside washing.
+          </p>
+        </details>
+        <details class="py-4 group">
+          <summary class="flex items-center justify-between cursor-pointer text-sm sm:text-base font-medium text-white">
+            <span>Why do prices say "Starting from"?</span>
+            <span class="text-zinc-500 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+            Two identical cars can have very different paint conditions. Heavy sun oxidation, deep scratches, or pet-hair interiors require extra machine passes and time. We always confirm the exact final price before starting work.
+          </p>
+        </details>
+        <details class="py-4 group">
+          <summary class="flex items-center justify-between cursor-pointer text-sm sm:text-base font-medium text-white">
+            <span>How much time should I plan for my visit?</span>
+            <span class="text-zinc-500 group-open:rotate-45 transition">+</span>
+          </summary>
+          <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+            Bike polishing takes 2–3 hours. Car machine polishing or interior vacuum detailing takes 3–6 hours (same-day delivery). 9H Ceramic, Graphene, and PPF installations require 1–2 days for proper prep and curing.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Balitikuri Location Panel -->
+  <section id="location" class="py-16 sm:py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class="rounded-2xl bg-surface border hairline overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-medium tracking-[0.16em] uppercase text-champagne mb-2">Visit the Studio</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium text-white">Drive &amp; Shine</h2>
+            <p class="mt-4 text-sm text-zinc-300 leading-relaxed">
+              <strong class="text-white block">Address:</strong>
+              Balitikuri (Sekhpara), Near HP Petrol Pump,<br>
+              Howrah, West Bengal
+            </p>
+            <div class="mt-5 grid grid-cols-2 gap-4 pt-5 border-t hairline text-xs">
+              <div>
+                <span class="text-zinc-500 block uppercase tracking-wider">Hours</span>
+                <span class="mt-1 block text-zinc-200 font-medium">Daily, 9:30 AM – 8:30 PM</span>
+              </div>
+              <div>
+                <span class="text-zinc-500 block uppercase tracking-wider">Phone / WhatsApp</span>
+                <a href="tel:+916292070697" class="mt-1 block text-white font-medium hover:text-champagne">+91 62920 70697</a>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="https://www.google.com/maps/search/?api=1&query=Balitikuri+Sekhpara+HP+Petrol+Pump+Howrah" target="_blank" rel="noopener" class="inline-flex items-center px-5 py-2.5 text-xs font-semibold bg-white text-black rounded-md hover:bg-zinc-200 transition">
+              Open in Google Maps ↗
+            </a>
+            <a href="tel:+916292070697" class="inline-flex items-center px-5 py-2.5 text-xs font-medium text-white border hairline rounded-md hover:border-white/30 transition">
+              Call Directly
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-7 min-h-[260px] border-t lg:border-t-0 lg:border-l hairline">
+          <iframe
+            class="w-full h-full min-h-[260px] grayscale contrast-90 invert opacity-90"
+            src="https://maps.google.com/maps?q=Balitikuri%20Sekhpara%20HP%20Petrol%20Pump%20Howrah%20West%20Bengal&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            title="Drive & Shine Studio Location — Balitikuri (Sekhpara), Howrah"
+          ></iframe>
+        </div>
+      </div>
+
+      <footer class="mt-12 pt-6 border-t hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <p>© 2026 Drive &amp; Shine — Balitikuri (Sekhpara), Howrah.</p>
+        <p>Polishing • Rubbing • Interior Vacuum • Headlights • Teflon • 9H Ceramic • Graphene • PPF</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Compact Bottom Summary Bar (360px Safe) -->
+  <div class="fixed inset-x-0 bottom-3 z-50 px-3 pointer-events-none">
+    <div class="max-w-xl mx-auto pointer-events-auto bg-surface/95 backdrop-blur-xl border hairline rounded-xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p id="dockMeta" class="text-[11px] text-zinc-400 truncate">Bike • 0 selected</p>
+        <p id="dockTotal" class="text-sm sm:text-base font-semibold text-white truncate">Select service above</p>
+      </div>
+      <a href="#request-box" class="inline-flex items-center px-4 py-2.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-zinc-200 transition shrink-0">
+        Review &amp; Request →
+      </a>
+    </div>
   </div>
 
-  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="app.js"></script>
+  <script>
+    const PACKAGES = {
+      bike: [
+        {
+          id: "pkg-gloss",
+          tag: "Essential Correction",
+          time: "2–3 hrs",
+          name: "Machine Polishing & Gloss",
+          price: 899,
+          note: "Ideal for dull paint, light swirl marks & tank clarity.",
+          inclusions: ["Safe trim masking & dry prep", "Dual-pass machine polishing & light rubbing", "Detail dust blow-out & microfiber finish"]
+        },
+        {
+          id: "pkg-complete",
+          tag: "Most Requested",
+          time: "3–4 hrs",
+          name: "Heavy Rubbing, Optics & Teflon",
+          price: 1599,
+          note: "Restores sun-oxidized paint, hazy headlamps & adds slick protection.",
+          inclusions: ["Heavy rubbing & oxidation removal", "Headlamp lens clarity restoration", "Detail vacuum clean + Teflon protective shield"]
+        },
+        {
+          id: "pkg-armor",
+          tag: "Long-Term Protection",
+          time: "1 Day",
+          name: "9H Ceramic & Graphene Package",
+          price: 2999,
+          note: "Multi-stage correction sealed with durable hydrophobic coating.",
+          inclusions: ["2-stage machine paint correction", "9H Ceramic or Graphene top coat", "Daylight inspection & aftercare guide"]
+        }
+      ],
+      hatch: [
+        {
+          id: "pkg-gloss",
+          tag: "Essential Correction",
+          time: "3–4 hrs",
+          name: "Exterior Machine Polishing",
+          price: 2299,
+          note: "Removes swirl marks, dullness & restores deep factory gloss.",
+          inclusions: ["5-min paint inspection & trim masking", "Multi-stage machine polishing & rubbing", "Clear-coat safe high-gloss refinement"]
+        },
+        {
+          id: "pkg-complete",
+          tag: "Most Requested",
+          time: "5–6 hrs",
+          name: "Exterior, Interior Vacuum & Teflon",
+          price: 3699,
+          note: "Complete inside-out refresh for city-driven hatchbacks.",
+          inclusions: ["Full exterior polishing & rubbing", "Deep seat, carpet & cabin vacuum cleaning", "Headlight pair polish + Teflon slick coat"]
+        },
+        {
+          id: "pkg-armor",
+          tag: "Long-Term Protection",
+          time: "1–2 Days",
+          name: "9H Ceramic & Graphene Armor",
+          price: 8499,
+          note: "High-gloss UV, rain & stain barrier after full paint correction.",
+          inclusions: ["Multi-pass swirl & haze correction", "9H Ceramic / Graphene protective layer", "Curing bay check + maintenance tips"]
+        }
+      ],
+      sedan: [
+        {
+          id: "pkg-gloss",
+          tag: "Essential Correction",
+          time: "4–5 hrs",
+          name: "Exterior Machine Polishing",
+          price: 2699,
+          note: "Tailored multi-stage polishing for long sedan panels.",
+          inclusions: ["Panel inspection & rubber trim masking", "Multi-stage machine polishing & rubbing", "Swirl-reduced mirror gloss finish"]
+        },
+        {
+          id: "pkg-complete",
+          tag: "Most Requested",
+          time: "6–7 hrs",
+          name: "Exterior, Interior Vacuum & Teflon",
+          price: 4299,
+          note: "Full exterior correction paired with deep cabin restoration.",
+          inclusions: ["Machine polishing + heavy rubbing zones", "Front-to-rear interior & vacuum cleaning", "Headlight pair restoration + Teflon coat"]
+        },
+        {
+          id: "pkg-armor",
+          tag: "Long-Term Protection",
+          time: "1–2 Days",
+          name: "9H Ceramic & Graphene Armor",
+          price: 9999,
+          note: "Deep wet-look clarity built for heat and monsoon protection.",
+          inclusions: ["Complete clear-coat paint correction", "9H Ceramic / Graphene multi-layer shield", "Daylight handover & care checklist"]
+        }
+      ],
+      suv: [
+        {
+          id: "pkg-gloss",
+          tag: "Essential Correction",
+          time: "5–6 hrs",
+          name: "Exterior Machine Polishing",
+          price: 3199,
+          note: "Full-size SUV machine polishing across high roof and wide panels.",
+          inclusions: ["Full paint audit & trim protection", "Multi-pass machine polishing & compounding", "Hard-water mark & swirl refinement"]
+        },
+        {
+          id: "pkg-complete",
+          tag: "Most Requested",
+          time: "7–8 hrs",
+          name: "Exterior, 3-Row Vacuum & Teflon",
+          price: 4999,
+          note: "Complete SUV exterior gloss, 3-row cabin vacuuming & optics.",
+          inclusions: ["Heavy rubbing + mirror machine polish", "Deep 3-row interior & floor vacuum spa", "Headlight pair clarity + Teflon seal"]
+        },
+        {
+          id: "pkg-armor",
+          tag: "Long-Term Protection",
+          time: "2 Days",
+          name: "9H Ceramic & Graphene Armor",
+          price: 11999,
+          note: "Heavy-duty hydrophobic & UV shield for highway and city SUVs.",
+          inclusions: ["Full multi-stage paint correction", "High-solids 9H Ceramic / Graphene shield", "Curing inspection & aftercare guide"]
+        }
+      ]
+    };
+
+    const ADDONS = {
+      bike: [
+        { id: "a-pol", name: "Tank & Fairing Polishing", price: 399 },
+        { id: "a-rub", name: "Heavy Rubbing Compounding", price: 599 },
+        { id: "a-vac", name: "Detail Vacuum & Air Clean", price: 249 },
+        { id: "a-hl", name: "Headlight Restoration", price: 349 },
+        { id: "a-tef", name: "Teflon Coating", price: 699 },
+        { id: "a-cer", name: "9H Ceramic / Graphene Coat", price: 2499 },
+        { id: "a-ppf", name: "Tank & Panel PPF", price: 5999 }
+      ],
+      hatch: [
+        { id: "a-pol", name: "Car Machine Polishing", price: 1499 },
+        { id: "a-rub", name: "Heavy Rubbing Compounding", price: 1999 },
+        { id: "a-vac", name: "Car Interior & Vacuum Cleaning", price: 1199 },
+        { id: "a-hl", name: "Headlight Restoration (Pair)", price: 799 },
+        { id: "a-tef", name: "Teflon Coating", price: 1799 },
+        { id: "a-cer", name: "9H Ceramic / Graphene Coat", price: 7999 },
+        { id: "a-ppf", name: "Paint Protection Film (PPF)", price: 34999 }
+      ],
+      sedan: [
+        { id: "a-pol", name: "Car Machine Polishing", price: 1799 },
+        { id: "a-rub", name: "Heavy Rubbing Compounding", price: 2399 },
+        { id: "a-vac", name: "Car Interior & Vacuum Cleaning", price: 1399 },
+        { id: "a-hl", name: "Headlight Restoration (Pair)", price: 899 },
+        { id: "a-tef", name: "Teflon Coating", price: 2099 },
+        { id: "a-cer", name: "9H Ceramic / Graphene Coat", price: 9499 },
+        { id: "a-ppf", name: "Paint Protection Film (PPF)", price: 39999 }
+      ],
+      suv: [
+        { id: "a-pol", name: "Car Machine Polishing", price: 2199 },
+        { id: "a-rub", name: "Heavy Rubbing Compounding", price: 2799 },
+        { id: "a-vac", name: "3-Row Interior & Vacuum Cleaning", price: 1699 },
+        { id: "a-hl", name: "Headlight Restoration (Pair)", price: 999 },
+        { id: "a-tef", name: "Teflon Coating", price: 2499 },
+        { id: "a-cer", name: "9H Ceramic / Graphene Coat", price: 11499 },
+        { id: "a-ppf", name: "Paint Protection Film (PPF)", price: 46999 }
+      ]
+    };
+
+    const VEH_LABEL = { bike: "Bike", hatch: "Hatchback", sedan: "Sedan", suv: "SUV" };
+    const state = { veh: "bike", pkgId: null, addons: new Set() };
+
+    const pkgGrid = document.getElementById("pkgGrid");
+    const addonGrid = document.getElementById("addonGrid");
+    const addonToggle = document.getElementById("addonToggle");
+    const addonToggleText = document.getElementById("addonToggleText");
+    const vehResetNote = document.getElementById("vehResetNote");
+    const summaryVeh = document.getElementById("summaryVeh");
+    const summaryList = document.getElementById("summaryList");
+    const summaryTotal = document.getElementById("summaryTotal");
+    const dockMeta = document.getElementById("dockMeta");
+    const dockTotal = document.getElementById("dockTotal");
+    const dateInput = document.getElementById("dateInput");
+
+    // Default date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    dateInput.value = tomorrow.toISOString().split("T")[0];
+
+    function formatINR(n) {
+      return "₹" + Number(n).toLocaleString("en-IN");
+    }
+
+    function renderVehicleTabs() {
+      document.querySelectorAll(".veh-btn").forEach((btn) => {
+        const active = btn.dataset.veh === state.veh;
+        btn.className = active
+          ? "veh-btn px-4 py-3 text-xs sm:text-sm font-semibold rounded-lg border border-white bg-white text-black transition"
+          : "veh-btn px-4 py-3 text-xs sm:text-sm font-medium rounded-lg border hairline bg-surface text-zinc-300 hover:border-white/30 transition";
+      });
+    }
+
+    function renderPackages() {
+      const list = PACKAGES[state.veh];
+      pkgGrid.innerHTML = list.map((p) => {
+        const picked = state.pkgId === p.id;
+        return `
+          <article onclick="selectPackage('${p.id}')" class="cursor-pointer p-6 rounded-xl border transition flex flex-col justify-between ${picked ? "bg-surfaceHi border-champagne ring-1 ring-champagne/40" : "bg-surface hairline hover:border-white/25"}">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="${picked ? "text-champagne font-semibold" : "text-zinc-400 font-medium"} uppercase tracking-wider">${p.tag}</span>
+                <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">${p.time}</span>
+              </div>
+              <h3 class="mt-3 text-lg font-semibold text-white">${p.name}</h3>
+              <p class="mt-1.5 text-xs text-zinc-400">${p.note}</p>
+              <ul class="mt-4 pt-4 border-t hairline space-y-2 text-xs text-zinc-300">
+                ${p.inclusions.map((inc) => `<li class="flex gap-2"><span class="text-champagne">•</span><span>${inc}</span></li>`).join("")}
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t hairline flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-[10px] uppercase tracking-wider text-zinc-500">Starts at</span>
+                <span class="text-lg font-semibold text-white">${formatINR(p.price)}</span>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-md text-xs font-semibold ${picked ? "bg-white text-black" : "border hairline text-zinc-300"}">
+                ${picked ? "Selected ✓" : "Select"}
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAddons() {
+      const list = ADDONS[state.veh];
+      addonGrid.innerHTML = list.map((a) => {
+        const picked = state.addons.has(a.id);
+        return `
+          <button type="button" onclick="toggleAddon('${a.id}')" class="p-4 rounded-xl border text-left transition flex items-center justify-between gap-3 ${picked ? "bg-surfaceHi border-champagne" : "bg-surface hairline hover:border-white/25"}">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-white truncate">${a.name}</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Starts at ${formatINR(a.price)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded text-[11px] font-semibold shrink-0 ${picked ? "bg-white text-black" : "bg-white/5 text-zinc-300"}">
+              ${picked ? "Added ✓" : "+ Add"}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const items = [];
+      const pkg = PACKAGES[state.veh].find((p) => p.id === state.pkgId);
+      if (pkg) items.push({ name: pkg.name, price: pkg.price });
+      ADDONS[state.veh].forEach((a) => {
+        if (state.addons.has(a.id)) items.push({ name: a.name, price: a.price });
+      });
+
+      const total = items.reduce((sum, i) => sum + i.price, 0);
+      const vehName = VEH_LABEL[state.veh];
+
+      summaryVeh.textContent = `${vehName} • ${items.length} item${items.length === 1 ? "" : "s"}`;
+      if (items.length) {
+        summaryList.innerHTML = items
+          .map((i) => `<li class="flex justify-between gap-2"><span class="text-zinc-300">${i.name}</span><span class="text-white font-medium shrink-0">${formatINR(i.price)}</span></li>`)
+          .join("");
+        summaryTotal.textContent = `${formatINR(total)}+`;
+        dockMeta.textContent = `${vehName} • ${items.length} selected`;
+        dockTotal.textContent = `Starts at ${formatINR(total)}`;
+      } else {
+        summaryList.innerHTML = `<li class="text-zinc-500">No package selected — request a general 5-min paint inspection.</li>`;
+        summaryTotal.textContent = "Inspection Quote";
+        dockMeta.textContent = `${vehName} • 0 selected`;
+        dockTotal.textContent = "Select a service above";
+      }
+    }
+
+    function renderAll() {
+      renderVehicleTabs();
+      renderPackages();
+      renderAddons();
+      renderSummary();
+    }
+
+    window.selectPackage = function (id) {
+      state.pkgId = state.pkgId === id ? null : id;
+      renderAll();
+    };
+
+    window.toggleAddon = function (id) {
+      if (state.addons.has(id)) state.addons.delete(id);
+      else state.addons.add(id);
+      renderAll();
+    };
+
+    document.querySelectorAll(".veh-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.veh === btn.dataset.veh) return;
+        const hadItems = state.pkgId !== null || state.addons.size > 0;
+        state.veh = btn.dataset.veh;
+        // Fix P2 audit bug: cleanly reset selections when changing vehicle class
+        state.pkgId = null;
+        state.addons.clear();
+        vehResetNote.textContent = hadItems ? "Selection reset for new vehicle class." : "";
+        renderAll();
+      });
+    });
+
+    addonToggle.addEventListener("click", () => {
+      const hidden = addonGrid.classList.toggle("hidden");
+      addonToggleText.textContent = hidden ? "Show ↓" : "Hide ↑";
+    });
+
+    document.getElementById("sendRequestBtn").addEventListener("click", () => {
+      const model = document.getElementById("modelInput").value.trim() || "Not specified";
+      const name = document.getElementById("nameInput").value.trim();
+      const date = dateInput.value || "Flexible";
+      const slot = document.getElementById("slotInput").value;
+
+      const items = [];
+      const pkg = PACKAGES[state.veh].find((p) => p.id === state.pkgId);
+      if (pkg) items.push(`${pkg.name} (${formatINR(pkg.price)}+)`);
+      ADDONS[state.veh].forEach((a) => {
+        if (state.addons.has(a.id)) items.push(`${a.name} (${formatINR(a.price)}+)`);
+      });
+
+      const total = (pkg ? pkg.price : 0) + ADDONS[state.veh].filter((a) => state.addons.has(a.id)).reduce((s, a) => s + a.price, 0);
+      const lines = [
+        "Hi Drive & Shine (Balitikuri, Howrah),",
+        name ? `Name: ${name}` : null,
+        `Vehicle Class: ${VEH_LABEL[state.veh]}`,
+        `Make & Model: ${model}`,
+        items.length ? `Requested Services: ${items.join(", ")}` : "Requested Service: 5-Min Paint Inspection & Consultation",
+        items.length ? `Starting Estimate: ${formatINR(total)}+ (subject to inspection)` : null,
+        `Preferred Date: ${date}`,
+        `Time Window: ${slot}`
+      ].filter(Boolean).join("\n");
+
+      window.open("https://wa.me/916292070697?text=" + encodeURIComponent(lines), "_blank");
+    });
+
+    // Lightweight Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    renderAll();
+  </script>
 </body>
 </html>
