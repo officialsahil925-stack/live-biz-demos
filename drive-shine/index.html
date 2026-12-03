@@ -3,119 +3,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DRIVE &amp; SHINE — Automotive Finish Atelier</title>
+  <title>DRIVE &amp; SHINE — Automotive Paint &amp; Cabin Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="wrap topbar-in">
-      <a href="#" class="wordmark">DRIVE <span>&amp;</span> SHINE</a>
-      <nav class="topnav">
-        <a href="#compare">Before / After</a>
-        <a href="#services">Rates</a>
-        <a href="#visit">Howrah Bay</a>
+  <header class="hdr">
+    <div class="wrap hdr-in">
+      <a href="#" class="logo">DRIVE <span>&amp;</span> SHINE</a>
+      <nav class="nav">
+        <a href="#compare">Finish Lens</a>
+        <a href="#tariff">Rates</a>
+        <a href="#studio">Howrah Bay</a>
       </nav>
-      <a href="tel:+916292070697" class="call-pill">+91 62920 70697</a>
+      <a href="tel:+916292070697" class="hdr-btn">Call 62920 70697</a>
     </div>
   </header>
 
-  <section class="split-hero">
-    <div class="hero-left wrap">
-      <div class="kicker">HOWRAH &amp; KOLKATA • CARS &amp; BIKES</div>
-      <h1>Painted for <em>Depth</em>. Sealed for the Road.</h1>
-      <p class="hero-copy">
-        Dedicated automotive polishing, heavy rubbing, deep interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene &amp; PPF.
-      </p>
-      <div class="hero-cta-row">
-        <a href="#compare" class="btn-solid">Drag Before / After ↓</a>
-        <a href="#services" class="btn-outline">Vehicle Tariff</a>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="tag">HOWRAH &amp; KOLKATA • CARS &amp; BIKES</div>
+        <h1>Obsidian <em>Clarity</em>. Hand-Finished Craft.</h1>
+        <p class="lead">
+          Dedicated to machine polishing, heavy rubbing, interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene &amp; PPF.
+        </p>
+        <div class="cta-row">
+          <a href="#tariff" class="btn-main">Build Your Rate ↓</a>
+          <a href="#compare" class="btn-sub">Inspect Before / After</a>
+        </div>
+        <div class="meta-strip">
+          <span>Zero Car Wash</span>
+          <span>•</span>
+          <span>Clear-Coat Safe</span>
+          <span>•</span>
+          <span>9:30 AM – 8:30 PM</span>
+        </div>
       </div>
-    </div>
-    <div class="hero-right">
-      <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=85" alt="Drive & Shine Detailing Studio">
-      <div class="hero-plate">
-        <span>BAY 01 • PAINT &amp; CABIN STUDIO</span>
-        <strong>62920 70697</strong>
+
+      <div class="hero-visual">
+        <div class="frame-card">
+          <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1400&q=85" alt="Drive & Shine Polishing Bay">
+          <div class="frame-caption">
+            <span>DRIVE &amp; SHINE ATELIER</span>
+            <strong>Howrah, Kolkata</strong>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="compare" class="sec wrap">
-    <div class="sec-top">
-      <div class="kicker">INTERACTIVE BEFORE / AFTER COMPARE</div>
-      <h2>Slide Across the <em>Paint Finish</em></h2>
-      <p>Move the handle left or right to see dull swirl haze turn into deep mirror clarity.</p>
+    <div class="sec-head">
+      <div class="tag">OPTICAL FINISH COMPARISON</div>
+      <h2>Before &amp; After <em>Clarity</em></h2>
+      <p>Drag across the panel or use the quick presets to inspect swirl haze vs. deep polished reflection.</p>
     </div>
 
-    <div class="ba-stage" id="baStage">
-      <img class="ba-after-img" src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=85" alt="Polished Mirror Gloss Finish">
-
-      <div class="ba-before-wrap" id="baBeforeWrap">
-        <img class="ba-before-img" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80" alt="Unpolished Dull Finish">
+    <div class="ba-box" id="baStage">
+      <img class="ba-img" src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=85" alt="After Polishing Finish">
+      <div class="ba-clip" id="baBeforeWrap">
+        <img class="ba-img ba-dulled" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80" alt="Before Polishing Finish">
       </div>
-
-      <span class="ba-badge ba-left">BEFORE: DULL / SWIRLS</span>
-      <span class="ba-badge ba-right">AFTER: MIRROR GLOSS</span>
-
-      <div class="ba-divider" id="baDivider">
-        <div class="ba-circle" id="baCircle">◀ ▶</div>
+      <span class="ba-chip left">BEFORE</span>
+      <span class="ba-chip right">AFTER</span>
+      <div class="ba-line" id="baDivider">
+        <div class="ba-knob">◀ ▶</div>
       </div>
-
-      <input type="range" id="baSlider" min="5" max="95" value="50" aria-label="Before and after slider">
+      <input type="range" id="baSlider" min="5" max="95" value="50" aria-label="Before and after finish slider">
     </div>
 
-    <div class="ba-quick-btns">
-      <button type="button" class="q-btn" onclick="jumpSlider(18)">Show 80% After Gloss</button>
-      <button type="button" class="q-btn" onclick="jumpSlider(50)">50 / 50 Split</button>
-      <button type="button" class="q-btn" onclick="jumpSlider(82)">Show 80% Before Swirls</button>
+    <div class="presets">
+      <button type="button" class="pre-btn" onclick="jumpSlider(20)">80% After</button>
+      <button type="button" class="pre-btn" onclick="jumpSlider(50)">50 / 50 Split</button>
+      <button type="button" class="pre-btn" onclick="jumpSlider(80)">80% Before</button>
     </div>
   </section>
 
-  <section id="services" class="sec wrap">
-    <div class="sec-top">
-      <div class="kicker">LIVE VEHICLE RATE SELECTOR</div>
-      <h2>Choose Vehicle. <em>Build Quote.</em></h2>
-      <p>Select Bike, Hatchback, Sedan, or SUV to update every service price instantly.</p>
+  <section id="tariff" class="sec wrap">
+    <div class="sec-head">
+      <div class="tag">VEHICLE-SPECIFIC PRICING</div>
+      <h2>Select <em>Vehicle</em> &amp; Services</h2>
+      <p>Choose Bike, Hatchback, Sedan, or SUV. Tap any service to calculate your estimate for WhatsApp.</p>
     </div>
 
-    <div class="v-switcher" id="vSwitcher">
+    <div class="veh-pills" id="vSwitcher">
       <button type="button" class="v-chip active" data-veh="bike">Bike</button>
       <button type="button" class="v-chip" data-veh="hatch">Hatchback</button>
       <button type="button" class="v-chip" data-veh="sedan">Sedan</button>
       <button type="button" class="v-chip" data-veh="suv">SUV</button>
     </div>
 
-    <div class="rate-board" id="rateBoard"></div>
+    <div class="rate-grid" id="rateBoard"></div>
   </section>
 
-  <section id="visit" class="sec wrap">
-    <div class="visit-panel">
+  <section id="studio" class="sec wrap">
+    <div class="studio-box">
       <div>
-        <div class="kicker">HOWRAH &amp; KOLKATA</div>
-        <h2>Drive <em>&amp;</em> Shine Studio</h2>
-        <p class="visit-text">
-          Polishing, rubbing, interior vacuum cleaning, headlight restoration, Teflon, 9H Ceramic, Graphene &amp; PPF.<br>
-          Daily Hours: 9:30 AM – 8:30 PM<br>
-          Phone / WhatsApp: +91 62920 70697
+        <div class="tag">HOWRAH STUDIO</div>
+        <h2>Visit <em>Drive &amp; Shine</em></h2>
+        <p class="studio-p">
+          Open Daily: 9:30 AM – 8:30 PM<br>
+          Direct Booking &amp; WhatsApp: +91 62920 70697
         </p>
-        <div class="hero-cta-row" style="margin-top:20px">
-          <a href="https://www.google.com/maps/search/?api=1&query=Drive+and+Shine+Howrah+Kolkata" target="_blank" rel="noopener" class="btn-outline">Open Maps ↗</a>
-          <a href="tel:+916292070697" class="btn-outline">Call Now</a>
+        <div class="cta-row" style="margin-top:18px">
+          <a href="https://www.google.com/maps/search/?api=1&query=Drive+and+Shine+Howrah+Kolkata" target="_blank" rel="noopener" class="btn-sub">Google Maps ↗</a>
+          <a href="tel:+916292070697" class="btn-sub">Call Direct</a>
         </div>
       </div>
-      <iframe class="visit-map" src="https://maps.google.com/maps?q=Howrah%20Kolkata&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Howrah Studio Map"></iframe>
+      <iframe class="map-frame" src="https://maps.google.com/maps?q=Howrah%20Kolkata&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Drive & Shine Howrah Map"></iframe>
     </div>
   </section>
 
-  <div class="quote-bar">
+  <div class="dock">
     <div>
       <small id="qCount">Bike • 0 selected</small>
       <strong id="qTotal">Tap services above</strong>
     </div>
-    <button type="button" class="btn-solid" id="qSend">Book on WhatsApp →</button>
+    <button type="button" class="btn-main" id="qSend">WhatsApp Slot →</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
