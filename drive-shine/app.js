@@ -1,155 +1,160 @@
 const TARIFF = {
   bike: [
-    { id: "pol", name: "Precision Tank & Fairing Polishing", price: 399, desc: "Removes light swirls and restores deep factory gloss on painted panels." },
-    { id: "rub", name: "Heavy Rubbing & Gloss Compounding", price: 599, desc: "Targets sun dullness, oxidation, and minor surface scuffs safely." },
-    { id: "vac", name: "Detail Air-Blow & Surface Vacuum", price: 249, desc: "Dust removal across switchgear, engine fins, and seat seams." },
-    { id: "hl", name: "Headlamp Lens Restoration", price: 349, desc: "Clears hazy or yellowed visor/headlamp lens for crisp night output." },
-    { id: "tef", name: "Teflon Gloss Shield", price: 699, desc: "Smooth slickness layer that repels dust and road grime." },
-    { id: "cer", name: "9H Ceramic & Graphene Coat", price: 2499, desc: "High-gloss hydrophobic and UV barrier for long-term shine." },
-    { id: "ppf", name: "Paint Protection Film (PPF)", price: 5999, desc: "Self-healing impact film for high-wear tank and front panels." }
+    { id: "pol", name: "Bike Tank & Fairing Polishing", price: 399, desc: "Restores deep factory gloss on painted panels with swirl-free finishing." },
+    { id: "rub", name: "Heavy Rubbing & Compounding", price: 599, desc: "Removes dullness, sun oxidation, and light scuffs cleanly." },
+    { id: "vac", name: "Interior / Detail Vacuum & Air Clean", price: 249, desc: "Clears dust and grit from seat seams, panels, and tight crevices." },
+    { id: "hl", name: "Headlight Restoration", price: 349, desc: "Clears hazy or yellowed lens for sharp night beam output." },
+    { id: "tef", name: "Teflon Coating", price: 699, desc: "Smooth slickness layer that resists dust and everyday road grime." },
+    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 2499, desc: "High-gloss hydrophobic and UV barrier for lasting protection." },
+    { id: "ppf", name: "Paint Protection Film (PPF)", price: 5999, desc: "Tough protective film for high-impact tank and body panels." }
   ],
   hatch: [
-    { id: "pol", name: "Machine Polishing (Swirl & Haze Removal)", price: 1499, desc: "Multi-pass dual-action machine polish for mirror-like clear coat." },
-    { id: "rub", name: "Heavy Rubbing Compounding", price: 1999, desc: "Deep cut compounding for heavy oxidation and stubborn paint defects." },
-    { id: "vac", name: "Deep Car Interior & Vacuum Spa", price: 1199, desc: "High-power floor/seat vacuuming, fabric/leather clean & matte trim care." },
-    { id: "hl", name: "Headlight Restoration (Pair)", price: 799, desc: "Restores cloudy or oxidized headlights for brighter night visibility." },
-    { id: "tef", name: "Teflon Coating", price: 1799, desc: "Protective polymer slick coat with water-beading finish." },
-    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 7999, desc: "Durability-focused ceramic + graphene shield against heat, UV & stains." },
-    { id: "ppf", name: "Paint Protection Film (PPF)", price: 34999, desc: "High-grade protective film shielding paint against chips & scratches." }
+    { id: "pol", name: "Car Machine Polishing", price: 1499, desc: "Multi-stage machine polishing for deep, swirl-free paint clarity." },
+    { id: "rub", name: "Heavy Rubbing Compounding", price: 1999, desc: "Intensive rubbing for oxidized clear coat and stubborn surface marks." },
+    { id: "vac", name: "Car Interior & Vacuum Cleaning", price: 1199, desc: "Deep vacuum cleaning across seats, carpets, floor mats, and cabin trim." },
+    { id: "hl", name: "Headlight Restoration (Pair)", price: 799, desc: "Restores cloudy or oxidized headlights for clearer night visibility." },
+    { id: "tef", name: "Teflon Coating", price: 1799, desc: "Protective slick finish with water-beading shine." },
+    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 7999, desc: "Ceramic + graphene protection against heat, UV rays, and hard water." },
+    { id: "ppf", name: "Paint Protection Film (PPF)", price: 34999, desc: "Protective film shield against stone chips and road scratches." }
   ],
   sedan: [
-    { id: "pol", name: "Machine Polishing (Swirl & Haze Removal)", price: 1799, desc: "Multi-pass machine polish for long-body mirror reflection." },
-    { id: "rub", name: "Heavy Rubbing Compounding", price: 2399, desc: "Intensive rubbing to clear dullness, hard-water marks & light scuffs." },
-    { id: "vac", name: "Deep Car Interior & Vacuum Spa", price: 1399, desc: "Full cabin vacuum extraction, upholstery care & odor-free refresh." },
-    { id: "hl", name: "Headlight Restoration (Pair)", price: 899, desc: "Polishes and seals foggy headlight lenses for clean beam focus." },
-    { id: "tef", name: "Teflon Coating", price: 2099, desc: "Slick protective Teflon layer for easier maintenance and gloss." },
-    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 9499, desc: "Multi-layer ceramic & graphene armor for deep wet-look gloss." },
-    { id: "ppf", name: "Paint Protection Film (PPF)", price: 39999, desc: "Premium self-healing PPF protection tailored for sedan contours." }
+    { id: "pol", name: "Car Machine Polishing", price: 1799, desc: "Full-body machine polishing for rich, mirror-like paint depth." },
+    { id: "rub", name: "Heavy Rubbing Compounding", price: 2399, desc: "Heavy compounding to clear dull oxidation and surface imperfections." },
+    { id: "vac", name: "Car Interior & Vacuum Cleaning", price: 1399, desc: "Thorough vacuum and interior cabin cleaning from front to rear." },
+    { id: "hl", name: "Headlight Restoration (Pair)", price: 899, desc: "Polishes and seals foggy headlights for crisp night illumination." },
+    { id: "tef", name: "Teflon Coating", price: 2099, desc: "Durable polymer slick coat for clean maintenance and gloss." },
+    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 9499, desc: "Multi-layered ceramic & graphene barrier for long-lasting gloss." },
+    { id: "ppf", name: "Paint Protection Film (PPF)", price: 39999, desc: "High-grade PPF protection across painted sedan panels." }
   ],
   suv: [
-    { id: "pol", name: "Machine Polishing (Swirl & Haze Removal)", price: 2199, desc: "Full-body machine polishing across large panels for deep reflection." },
-    { id: "rub", name: "Heavy Rubbing Compounding", price: 2799, desc: "Heavy compounding for sun-baked clear coat and surface blemishes." },
-    { id: "vac", name: "Deep Car Interior & Vacuum Spa (3-Row)", price: 1699, desc: "Thorough vacuuming and interior detailing across all seating rows." },
-    { id: "hl", name: "Headlight Restoration (Pair)", price: 999, desc: "Brings back optical clarity on large SUV headlight housings." },
-    { id: "tef", name: "Teflon Coating", price: 2499, desc: "Protective Teflon coat for daily dust & rain resistance." },
-    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 11499, desc: "Heavy-duty ceramic & graphene protection for highway & city use." },
-    { id: "ppf", name: "Paint Protection Film (PPF)", price: 46999, desc: "Full-scale protective film defense against rock chips & road wear." }
+    { id: "pol", name: "Car Machine Polishing", price: 2199, desc: "Complete machine polishing for large SUV panels and deep shine." },
+    { id: "rub", name: "Heavy Rubbing Compounding", price: 2799, desc: "Heavy rubbing treatment for sun-worn paint and surface marks." },
+    { id: "vac", name: "Car Interior & Vacuum Cleaning", price: 1699, desc: "Full multi-row vacuum and interior cabin detailing." },
+    { id: "hl", name: "Headlight Restoration (Pair)", price: 999, desc: "Restores clarity on wide SUV headlight lenses." },
+    { id: "tef", name: "Teflon Coating", price: 2499, desc: "Protective Teflon shield for daily city and highway driving." },
+    { id: "cer", name: "9H Ceramic & Graphene Coating", price: 11499, desc: "Heavy-duty ceramic & graphene coat for deep gloss and protection." },
+    { id: "ppf", name: "Paint Protection Film (PPF)", price: 46999, desc: "Full-coverage PPF defense against chips and road wear." }
   ]
 };
 
-const VEH_LABELS = { bike: "Bike", hatch: "Hatchback", sedan: "Sedan", suv: "SUV" };
-let currentVeh = "bike";
-const selectedIds = new Set();
+const VEH_NAME = { bike: "Bike", hatch: "Hatchback", sedan: "Sedan", suv: "SUV" };
+let activeVeh = "bike";
+const picked = new Set();
 
-const tariffListEl = document.getElementById("tariffList");
-const dockMetaEl = document.getElementById("dockMeta");
-const dockTotalEl = document.getElementById("dockTotal");
-const dockBtnEl = document.getElementById("dockBtn");
+const boardEl = document.getElementById("rateBoard");
+const countEl = document.getElementById("qCount");
+const totalEl = document.getElementById("qTotal");
+const sendEl = document.getElementById("qSend");
 
-function formatINR(num) {
-  return "₹" + Number(num).toLocaleString("en-IN");
+function inr(v) {
+  return "₹" + Number(v).toLocaleString("en-IN");
 }
 
-function renderTariff() {
-  const items = TARIFF[currentVeh] || TARIFF.bike;
-  tariffListEl.innerHTML = items
+function drawRates() {
+  const list = TARIFF[activeVeh] || TARIFF.bike;
+  boardEl.innerHTML = list
     .map((item) => {
-      const active = selectedIds.has(item.id);
+      const sel = picked.has(item.id);
       return `
-        <article class="t-card ${active ? "picked" : ""}" onclick="toggleService('${item.id}')">
+        <article class="r-card ${sel ? "picked" : ""}" onclick="toggleItem('${item.id}')">
           <div>
-            <h4>${item.name}</h4>
+            <h3>${item.name}</h3>
             <p>${item.desc}</p>
           </div>
-          <div class="t-foot">
-            <span class="t-price">${formatINR(item.price)}</span>
-            <span class="t-pill">${active ? "Selected ✓" : "Add"}</span>
+          <div class="r-bottom">
+            <span class="r-price">${inr(item.price)}</span>
+            <span class="r-tag">${sel ? "Selected ✓" : "Select"}</span>
           </div>
         </article>
       `;
     })
     .join("");
-  updateDock();
+  refreshQuote();
 }
 
-function updateDock() {
-  const items = TARIFF[currentVeh] || TARIFF.bike;
-  const chosen = items.filter((i) => selectedIds.has(i.id));
-  const total = chosen.reduce((sum, i) => sum + i.price, 0);
-  dockMetaEl.textContent = `${VEH_LABELS[currentVeh]} • ${chosen.length} selected`;
-  dockTotalEl.textContent = chosen.length ? `Est. ${formatINR(total)}` : "Select services above";
+function refreshQuote() {
+  const list = TARIFF[activeVeh] || TARIFF.bike;
+  const chosen = list.filter((i) => picked.has(i.id));
+  const sum = chosen.reduce((acc, i) => acc + i.price, 0);
+  countEl.textContent = `${VEH_NAME[activeVeh]} • ${chosen.length} selected`;
+  totalEl.textContent = chosen.length ? `Est. ${inr(sum)}` : "Tap services above";
 }
 
-window.toggleService = function (id) {
-  if (selectedIds.has(id)) selectedIds.delete(id);
-  else selectedIds.add(id);
-  renderTariff();
+window.toggleItem = function (id) {
+  if (picked.has(id)) picked.delete(id);
+  else picked.add(id);
+  drawRates();
 };
 
-document.querySelectorAll(".v-tab").forEach((btn) => {
+document.querySelectorAll(".v-chip").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".v-tab").forEach((b) => b.classList.remove("on"));
-    btn.classList.add("on");
-    currentVeh = btn.dataset.v;
-    renderTariff();
+    document.querySelectorAll(".v-chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeVeh = btn.dataset.veh;
+    drawRates();
   });
 });
 
-dockBtnEl.addEventListener("click", () => {
-  const items = TARIFF[currentVeh] || TARIFF.bike;
-  const chosen = items.filter((i) => selectedIds.has(i.id));
-  const total = chosen.reduce((sum, i) => sum + i.price, 0);
-  const text = chosen.length
-    ? `Hi Drive & Shine, I have a ${VEH_LABELS[currentVeh]}. Selected services: ${chosen.map((c) => c.name).join(", ")} (Est. ${formatINR(total)}). Please confirm available slot.`
-    : `Hi Drive & Shine, I want to book a slot for my ${VEH_LABELS[currentVeh]}.`;
-  window.open("https://wa.me/916292070697?text=" + encodeURIComponent(text), "_blank");
+sendEl.addEventListener("click", () => {
+  const list = TARIFF[activeVeh] || TARIFF.bike;
+  const chosen = list.filter((i) => picked.has(i.id));
+  const sum = chosen.reduce((acc, i) => acc + i.price, 0);
+  const msg = chosen.length
+    ? `Hi Drive & Shine, vehicle: ${VEH_NAME[activeVeh]}. Services: ${chosen.map((c) => c.name).join(", ")} (Est. ${inr(sum)}). Please confirm slot.`
+    : `Hi Drive & Shine, I want to book a slot for my ${VEH_NAME[activeVeh]}.`;
+  window.open("https://wa.me/916292070697?text=" + encodeURIComponent(msg), "_blank");
 });
 
-const lensBox = document.getElementById("lensBox");
-const lensClip = document.getElementById("lensClip");
-const lensKnob = document.getElementById("lensKnob");
-const lensRange = document.getElementById("lensRange");
+const baStage = document.getElementById("baStage");
+const baBeforeWrap = document.getElementById("baBeforeWrap");
+const baDivider = document.getElementById("baDivider");
+const baSlider = document.getElementById("baSlider");
 
-function setLens(val) {
-  const pct = Math.min(94, Math.max(6, Number(val)));
-  if (lensClip) lensClip.style.width = pct + "%";
-  if (lensKnob) lensKnob.style.left = pct + "%";
-  if (lensRange) lensRange.value = pct;
+function updateSlider(pct) {
+  const safe = Math.min(95, Math.max(5, Number(pct)));
+  if (baBeforeWrap) baBeforeWrap.style.width = safe + "%";
+  if (baDivider) baDivider.style.left = safe + "%";
+  if (baSlider) baSlider.value = safe;
 }
 
-if (lensRange) {
-  lensRange.addEventListener("input", (e) => setLens(e.target.value));
+window.jumpSlider = function (pct) {
+  updateSlider(pct);
+};
+
+if (baSlider) {
+  baSlider.addEventListener("input", (e) => updateSlider(e.target.value));
 }
-if (lensBox) {
-  lensBox.addEventListener("pointermove", (e) => {
+
+if (baStage) {
+  baStage.addEventListener("pointermove", (e) => {
     if (e.buttons === 1 || e.pointerType === "touch") {
-      const rect = lensBox.getBoundingClientRect();
-      setLens(((e.clientX - rect.left) / rect.width) * 100);
+      const rect = baStage.getBoundingClientRect();
+      updateSlider(((e.clientX - rect.left) / rect.width) * 100);
     }
   });
 }
 
-renderTariff();
+drawRates();
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from(".gs-hero", {
-    y: 24,
+  gsap.from(".split-hero .hero-left > *", {
+    y: 18,
     opacity: 0,
-    duration: 0.8,
-    stagger: 0.1,
+    duration: 0.7,
+    stagger: 0.09,
     ease: "power3.out",
     clearProps: "transform"
   });
-  gsap.utils.toArray(".gs-up").forEach((el) => {
-    gsap.from(el, {
-      y: 26,
+  gsap.utils.toArray(".sec-top").forEach((hd) => {
+    gsap.from(hd, {
+      y: 20,
       opacity: 0,
-      duration: 0.65,
+      duration: 0.6,
       ease: "power2.out",
       clearProps: "transform",
       scrollTrigger: {
-        trigger: el,
+        trigger: hd,
         start: "top 88%",
         once: true
       }
