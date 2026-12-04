@@ -35,33 +35,35 @@ permissions:
 jobs:
   generate-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Hugging Face Hub & Pillow
-        run: python3 -m pip install --quiet --upgrade huggingface_hub pillow
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
 
-      - name: Generate & Verify All 9 Bespoke Studio Assets
+      - name: Generate & Verify All 9 Studio Assets via Cloudflare Workers AI
         env:
           FOLDER_NAME: ${{ github.event.inputs.folder_name }}
           BUSINESS_NAME: ${{ github.event.inputs.business_name }}
           TAGLINE: ${{ github.event.inputs.tagline }}
           NICHE: ${{ github.event.inputs.niche }}
           FORCE_REGEN: ${{ github.event.inputs.force_regenerate }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           python3 - << 'EOF'
-          import io, os, re, time, json, urllib.request
+          import base64, io, json, os, re, time, urllib.error, urllib.request
           from xml.sax.saxutils import escape
           from PIL import Image, ImageOps, ImageStat
-          from huggingface_hub import InferenceClient
 
-          hf_token = os.environ.get("HF_TOKEN", "").strip()
-          if not hf_token:
+          account_id = os.environ.get("CF_ACCOUNT_ID", "").strip()
+          api_token = os.environ.get("CF_API_TOKEN", "").strip()
+          if not account_id or not api_token:
               raise SystemExit(
-                  "ERROR: HF_TOKEN secret missing! Add it in Repo Settings > Secrets and variables > Actions."
+                  "ERROR: Missing CF_ACCOUNT_ID or CF_API_TOKEN. Add both in "
+                  "Repo Settings > Secrets and variables > Actions."
               )
 
           folder = os.environ["FOLDER_NAME"].strip().strip("/")
@@ -73,7 +75,7 @@ jobs:
           out_dir = os.path.join(folder, "assets")
           os.makedirs(out_dir, exist_ok=True)
 
-          # 1. Luxury Monogram + Wordmark SVG
+          # 1. Precision Luxury Monogram + Wordmark SVG
           words = [w for w in re.split(r"[^A-Za-z0-9]+", biz) if w and w.lower() not in ("and", "the")]
           if len(words) >= 2:
               monogram = f"{words[0][0].upper()}&{words[1][0].upper()}" if ("&" in biz or " and " in biz.lower()) else f"{words[0][0].upper()}{words[1][0].upper()}"
@@ -94,157 +96,129 @@ jobs:
             <text x="114" y="92" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" letter-spacing="2.8" fill="#d4af6a">{safe_tag}</text>
           </svg>'''
 
-          # 2. Focused Studio Prompts
-          dna = "dark charcoal luxury car detailing bay, bright overhead linear white LED ceiling light bars, ultra-sharp glossy paint reflections, realistic DSLR studio photography, no text, no watermark"
-
-          bike_prompt = (
-              f"Side three-quarter view of a spotless mirror-gloss black and chrome cruiser motorcycle parked inside a {dna}, sharp LED reflection across the polished fuel tank, 50mm lens"
-              if niche == "car_bike_detailing"
-              else f"Close-up side profile of a freshly polished jet-black luxury sports coupe fender inside a {dna}, razor-sharp clear coat reflection, 50mm lens"
+          # 2. Centered, crop-safe studio prompts (clean 16:9 & 4:5 framing)
+          dna = (
+              "dark charcoal luxury automotive detailing studio bay, overhead linear white LED ceiling light bars, "
+              "ultra-sharp glossy paint reflection, dry floor zero water or foam, centered mid-shot composition with breathing room, "
+              "realistic 50mm DSLR studio photography, no text, no watermark, no logos"
           )
 
+          bike_prompt = (
+              f"Centered three-quarter side view of a spotless mirror-gloss black and chrome classic cruiser motorcycle parked inside a {dna}, sharp LED reflection on the fuel tank"
+              if niche == "car_bike_detailing"
+              else f"Centered side profile of a freshly polished jet-black luxury sports coupe fender inside a {dna}, razor-sharp clear coat reflection"
+          )
+
+          # (filename, final_w, final_h, crop_y_center, prompt)
           assets = [
-              ("hero-bay.jpg", 1024, 768, 1280, 960,
-               f"Editorial close-up photo of an automotive detailer wearing black nitrile gloves machine polishing the glossy jet-black bonnet of a modern SUV using a rotary buffer polisher with an orange foam pad inside a {dna}, 50mm lens"),
-              ("hero-mobile.jpg", 768, 960, 768, 960,
-               f"Vertical portrait editorial photo of an automotive detailer in black nitrile gloves operating an orange-pad machine polisher on a mirror-gloss black car hood inside a {dna}, dramatic reflection on clear coat, 50mm lens"),
-              ("car-bay.jpg", 1024, 576, 1200, 675,
-               f"Three-quarter front studio photo of a freshly polished obsidian black modern SUV parked inside a {dna}, crisp mirror reflection on doors and hood, dry dark epoxy floor, 35mm lens"),
-              ("bike-bay.jpg", 1024, 576, 1200, 675, bike_prompt),
-              ("step-1-inspect.jpg", 1024, 576, 1024, 576,
-               f"Macro close-up photo of a black-gloved hand holding a handheld LED swirl-finder inspection light closely over glossy black metallic car hood paint inside a {dna}, 85mm macro lens"),
-              ("step-2-mask.jpg", 1024, 576, 1024, 576,
-               f"Close-up photo of black-gloved hands neatly applying green automotive masking tape along the black rubber window trim and glossy black door edge of a car inside a {dna}, 50mm lens"),
-              ("step-3-polish.jpg", 1024, 576, 1024, 576,
-               f"Clean black steel rolling detailing cart parked beside a glossy black car door inside a {dna}, neatly holding a rotary buffer polisher, orange and black foam pads, folded grey microfiber towels, and plain minimalist automotive polish bottles"),
-              ("step-4-handover.jpg", 1024, 576, 1024, 576,
-               "Crisp golden-hour natural daylight automotive photo of a freshly polished jet-black luxury sedan parked outside a modern dark matte building entrance, mirror-like sky reflection across the hood and fenders, 50mm DSLR, no text, no watermark"),
-              ("social-banner.jpg", 1024, 576, 1200, 630,
-               f"Dramatic wide low-angle studio shot of a mirror-gloss jet-black luxury sedan centered under bright geometric white linear overhead LED ceiling lights inside a {dna}, 35mm lens"),
+              ("hero-bay.jpg", 1280, 960, 0.42,
+               f"Automotive detailing technician wearing plain black polo shirt and black nitrile gloves carefully machine polishing the glossy jet-black bonnet of a modern SUV with an orange foam rotary buffer pad inside a {dna}"),
+              ("hero-mobile.jpg", 768, 960, 0.40,
+               f"Vertical editorial studio portrait of an automotive detailer in black nitrile gloves polishing a mirror-gloss jet-black car hood with an orange foam buffer polisher inside a {dna}"),
+              ("car-bay.jpg", 1200, 675, 0.50,
+               f"Three-quarter front studio shot of a freshly machine-polished obsidian black modern SUV parked inside a {dna}, crisp mirror reflections across side doors and bonnet"),
+              ("bike-bay.jpg", 1200, 675, 0.48, bike_prompt),
+              ("step-1-inspect.jpg", 1024, 576, 0.50,
+               f"Macro studio photo of a technician's black-gloved hand holding a handheld LED swirl-finder inspection torch angled closely over glossy black metallic car hood paint inside a {dna}"),
+              ("step-2-mask.jpg", 1024, 576, 0.50,
+               f"Close-up studio photo of black-gloved hands neatly applying green automotive masking tape along black rubber window trim and glossy dark car door edge before polishing inside a {dna}"),
+              ("step-3-polish.jpg", 1024, 576, 0.50,
+               f"Clean black steel rolling detailing trolley beside a glossy dark car panel inside a {dna}, holding a dual-action rotary buffer polisher, orange and black foam pads, folded grey microfiber towels, vacuum nozzle, and minimalist polish bottles"),
+              ("step-4-handover.jpg", 1024, 576, 0.52,
+               "Centered natural golden-hour daylight photo of a freshly polished ceramic-coated jet-black luxury sedan parked outside a modern dark matte boutique studio entrance, mirror-like sky reflection across the hood, 50mm DSLR, no text, no watermark"),
+              ("social-banner.jpg", 1200, 630, 0.52,
+               f"Dramatic wide low-angle studio photograph of a mirror-gloss jet-black luxury sedan centered under bright geometric white linear overhead LED ceiling lights inside a {dna}"),
           ]
 
-          candidate_models = [
-              "black-forest-labs/FLUX.1-schnell",
-              "black-forest-labs/FLUX.1-dev",
-              "stabilityai/stable-diffusion-xl-base-1.0",
-              "stabilityai/stable-diffusion-3.5-large",
+          models = [
+              ("@cf/black-forest-labs/flux-1-schnell", lambda p: {"prompt": p, "steps": 4}),
+              ("@cf/bytedance/stable-diffusion-xl-lightning", lambda p: {"prompt": p}),
+              ("@cf/stabilityai/stable-diffusion-xl-base-1.0", lambda p: {"prompt": p}),
           ]
 
-          def discover_live_providers(model_id):
-              providers = ["auto"]
-              try:
-                  api_url = f"https://huggingface.co/api/models/{model_id}?expand[]=inferenceProviderMapping"
-                  req = urllib.request.Request(api_url, headers={"Authorization": f"Bearer {hf_token}"})
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      info = json.loads(resp.read().decode("utf-8"))
-                  mapping = info.get("inferenceProviderMapping")
-                  if isinstance(mapping, dict):
-                      for prov, meta in mapping.items():
-                          if isinstance(meta, dict) and meta.get("status") == "live" and meta.get("task") == "text-to-image" and prov != "hf-inference":
-                              if prov not in providers:
-                                  providers.append(prov)
-                  elif isinstance(mapping, list):
-                      for meta in mapping:
-                          prov = meta.get("provider") if isinstance(meta, dict) else None
-                          if prov and meta.get("status") == "live" and meta.get("task") == "text-to-image" and prov != "hf-inference":
-                              if prov not in providers:
-                                  providers.append(prov)
-              except Exception as e:
-                  print(f"Provider lookup note ({model_id}): {e}")
-              return providers
+          def call_cf(model_id, payload_dict):
+              url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model_id}"
+              req = urllib.request.Request(
+                  url,
+                  data=json.dumps(payload_dict).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {api_token}",
+                      "Content-Type": "application/json",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=90) as resp:
+                  ct = (resp.headers.get("Content-Type") or "").lower()
+                  raw = resp.read()
+                  if "application/json" in ct or raw.lstrip().startswith(b"{"):
+                      parsed = json.loads(raw.decode("utf-8"))
+                      if not parsed.get("success", True):
+                          raise RuntimeError(f"CF API error: {parsed.get('errors')}")
+                      b64 = (parsed.get("result") or {}).get("image")
+                      if not b64:
+                          raise RuntimeError(f"Missing image payload: {str(parsed)[:200]}")
+                      return base64.b64decode(b64)
+                  return raw
 
-          def get_http_status(exc):
-              resp = getattr(exc, "response", None)
-              if resp is not None and getattr(resp, "status_code", None):
-                  return int(resp.status_code)
-              m = re.search(r"\b(400|401|402|403|404|410|422|429|500|502|503|504)\b", str(exc))
-              return int(m.group(1)) if m else None
-
-          def generate_one(model_id, provider_name, prompt, gw, gh):
-              client = InferenceClient(provider=provider_name, api_key=hf_token, timeout=90)
-              try:
-                  return client.text_to_image(prompt, model=model_id, width=gw, height=gh)
-              except Exception as e:
-                  code = get_http_status(e)
-                  if code in (400, 422):
-                      # Fallback if provider rejects explicit width/height params
-                      return client.text_to_image(prompt, model=model_id)
-                  raise
-
-          def verify_image(result, final_w, final_h):
-              img = Image.open(io.BytesIO(result)) if isinstance(result, (bytes, bytearray)) else result
+          def verify_and_encode(raw_bytes, final_w, final_h, y_center):
+              img = Image.open(io.BytesIO(raw_bytes))
               img.load()
               if img.width < 512 or img.height < 512:
                   raise ValueError(f"Resolution too small: {img.width}x{img.height}")
               rgb = img.convert("RGB")
-              stat = ImageStat.Stat(rgb)
-              if max(stat.stddev) < 10.0:
-                  raise ValueError("Image failed visual variance check (blank frame)")
+              if max(ImageStat.Stat(rgb).stddev) < 10.0:
+                  raise ValueError("Blank/flat image rejected")
               if (rgb.width, rgb.height) != (final_w, final_h):
-                  rgb = ImageOps.fit(rgb, (final_w, final_h), method=Image.Resampling.LANCZOS)
+                  rgb = ImageOps.fit(
+                      rgb,
+                      (final_w, final_h),
+                      method=Image.Resampling.LANCZOS,
+                      centering=(0.5, y_center),
+                  )
               buf = io.BytesIO()
               rgb.save(buf, format="JPEG", quality=88, optimize=True, progressive=True)
               return buf.getvalue(), rgb.width, rgb.height
 
-          # Build dynamic (model, provider) route list
-          routes = []
-          for mid in candidate_models:
-              for prov in discover_live_providers(mid):
-                  routes.append((mid, prov))
-          print(f"Discovered {len(routes)} live candidate routes: {routes[:8]}")
+          staged = {}
+          meta = []
+          locked_model = None
+          dead_models = set()
 
-          # Stage results in memory first — only touch disk if ALL 9 succeed
-          staged_files = {}
-          generated_meta = []
-          locked_route = None
-          dead_routes = set()
-          credit_exhausted = False
-
-          for idx, (filename, gw, gh, fw, fh, prompt) in enumerate(assets):
+          for filename, fw, fh, y_center, prompt in assets:
               saved = False
-              try_order = ([locked_route] if locked_route else []) + [r for r in routes if r != locked_route and r not in dead_routes]
-
-              for mid, prov in try_order:
+              order = ([locked_model] if locked_model else []) + [m for m in models if m != locked_model and m[0] not in dead_models]
+              for model_id, build_payload in order:
                   if saved:
                       break
                   for attempt in range(1, 3):
                       try:
-                          res = generate_one(mid, prov, prompt, gw, gh)
-                          jpg_bytes, rw, rh = verify_image(res, fw, fh)
-                          staged_files[filename] = jpg_bytes
-                          generated_meta.append((filename, rw, rh, len(jpg_bytes) // 1024))
-                          locked_route = (mid, prov)
-                          print(f"OK [{mid} @ {prov}]: {filename} -> {rw}x{rh} ({len(jpg_bytes)//1024} KB)")
+                          raw = call_cf(model_id, build_payload(prompt))
+                          jpg_bytes, rw, rh = verify_and_encode(raw, fw, fh, y_center)
+                          staged[filename] = jpg_bytes
+                          meta.append((filename, rw, rh, len(jpg_bytes) // 1024))
+                          locked_model = (model_id, build_payload)
+                          print(f"OK [{model_id}]: {filename} -> {rw}x{rh} ({len(jpg_bytes)//1024} KB)")
                           saved = True
                           break
-                      except Exception as e:
-                          code = get_http_status(e)
-                          short_err = str(e).replace("\n", " ")[:220]
-                          print(f"Fail [{mid} @ {prov}] ({filename}, HTTP {code}): {short_err}")
-                          if code in (401, 403):
+                      except urllib.error.HTTPError as e:
+                          err_body = e.read().decode("utf-8", errors="ignore")[:240]
+                          print(f"Fail [{model_id}] ({filename}, HTTP {e.code}): {err_body}")
+                          if e.code in (401, 403):
                               raise SystemExit(
-                                  f"AUTH ERROR (HTTP {code}): HF_TOKEN permission issue. "
-                                  f"Enable 'Make calls to Inference Providers' on your Hugging Face token."
+                                  f"AUTH ERROR (HTTP {e.code}): Check CF_ACCOUNT_ID and CF_API_TOKEN "
+                                  f"(use 'Create a Workers AI API Token' in Cloudflare AI > Workers AI > Use REST API)."
                               )
-                          if code == 402:
-                              credit_exhausted = True
-                              dead_routes.add((mid, prov))
+                          if e.code in (400, 404):
+                              dead_models.add(model_id)
                               break
-                          if code in (404, 410, 400, 422):
-                              dead_routes.add((mid, prov))
-                              break
-                          # Transient 429/5xx -> short single retry
-                          time.sleep(4)
+                          time.sleep(3)
+                      except Exception as e:
+                          print(f"Fail [{model_id}] ({filename}): {str(e)[:220]}")
+                          time.sleep(2)
               if not saved:
-                  if credit_exhausted:
-                      raise SystemExit(
-                          f"HF FREE CREDIT EXHAUSTED (HTTP 402) at {filename}. "
-                          f"Switch to free Cloudflare Workers AI Flux fallback."
-                      )
-                  raise SystemExit(f"ABORTING FAST: Could not generate {filename} across all live routes.")
-              time.sleep(1)
+                  raise SystemExit(f"ABORTING: Could not generate {filename}.")
 
-          # All 9 verified -> now cleanly write to disk
+          # Write all verified files cleanly
           if force_regen:
               for existing in os.listdir(out_dir):
                   if existing.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
@@ -253,23 +227,23 @@ jobs:
           with open(os.path.join(out_dir, "logo.svg"), "w", encoding="utf-8") as f:
               f.write(logo_svg)
 
-          for fn, jpg_bytes in staged_files.items():
+          for fn, jpg_bytes in staged.items():
               with open(os.path.join(out_dir, fn), "wb") as f:
                   f.write(jpg_bytes)
 
           ts = int(time.time())
-          cards_html = "\n".join(
+          cards = "\n".join(
               f'<div class="card"><img src="./{fn}?v={ts}" alt="{fn}"><div class="meta"><strong>{fn}</strong><span>{w}x{h} • {kb} KB</span></div></div>'
-              for fn, w, h, kb in generated_meta
+              for fn, w, h, kb in meta
           )
-          preview_html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{escape(biz)} — Asset QA Preview</title>
-          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:340px;border:1px solid #27272a;border-radius:10px;margin-bottom:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:200px;object-fit:cover;display:block}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
-          <body><h1>{escape(biz)} — Verified Studio Assets (9/9)</h1><p>Route: {escape(str(locked_route))}</p>
-          <img class="logo" src="./logo.svg?v={ts}" alt="Logo"><div class="grid">{cards_html}</div></body></html>'''
+          preview = f'''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{escape(biz)} — Asset QA Preview</title>
+          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:340px;border:1px solid #27272a;border-radius:10px;margin-bottom:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:210px;object-fit:cover;display:block}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
+          <body><h1>{escape(biz)} — Verified Studio Assets (9/9)</h1><p>Engine: {escape(locked_model[0])} (Cloudflare Workers AI)</p>
+          <img class="logo" src="./logo.svg?v={ts}" alt="Logo"><div class="grid">{cards}</div></body></html>'''
           with open(os.path.join(out_dir, "preview.html"), "w", encoding="utf-8") as f:
-              f.write(preview_html)
+              f.write(preview)
 
-          print("SUCCESS: All 9/9 images + logo.svg + preview.html verified and saved.")
+          print("SUCCESS: All 9/9 Cloudflare Flux images + logo.svg + preview.html verified and saved.")
           EOF
 
       - name: Commit & Push Verified Assets
@@ -279,7 +253,7 @@ jobs:
           git pull --rebase origin main || true
           git add -A "${{ github.event.inputs.folder_name }}/assets"
           if ! git diff --staged --quiet; then
-            git commit -m "auto-assets: verified 9/9 live Flux studio assets for ${{ github.event.inputs.folder_name }}"
+            git commit -m "auto-assets: verified 9/9 Cloudflare Flux studio assets for ${{ github.event.inputs.folder_name }}"
             git push
           else
             echo "No asset changes to commit."
