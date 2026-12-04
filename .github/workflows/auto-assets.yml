@@ -23,11 +23,23 @@ on:
         options:
           - car_bike_detailing
           - luxury_car_only
-      force_regenerate:
-        description: "Overwrite all existing images cleanly"
+      target_file:
+        description: "Generate all or regenerate only 1 specific file"
         required: true
-        default: true
-        type: boolean
+        default: "all"
+        type: choice
+        options:
+          - all
+          - logo.svg
+          - hero-bay.jpg
+          - hero-mobile.jpg
+          - car-bay.jpg
+          - bike-bay.jpg
+          - step-1-inspect.jpg
+          - step-2-mask.jpg
+          - step-3-polish.jpg
+          - step-4-handover.jpg
+          - social-banner.jpg
 
 permissions:
   contents: write
@@ -35,7 +47,7 @@ permissions:
 jobs:
   generate-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,18 +55,18 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
 
-      - name: Generate & Verify All 9 Studio Assets via Cloudflare Workers AI
+      - name: Generate & Verify Bespoke Studio Assets (Cloudflare Flux Steps=8)
         env:
           FOLDER_NAME: ${{ github.event.inputs.folder_name }}
           BUSINESS_NAME: ${{ github.event.inputs.business_name }}
           TAGLINE: ${{ github.event.inputs.tagline }}
           NICHE: ${{ github.event.inputs.niche }}
-          FORCE_REGEN: ${{ github.event.inputs.force_regenerate }}
+          TARGET_FILE: ${{ github.event.inputs.target_file }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           python3 - << 'EOF'
-          import base64, io, json, os, re, time, urllib.error, urllib.request
+          import base64, io, json, os, time, urllib.error, urllib.request
           from xml.sax.saxutils import escape
           from PIL import Image, ImageOps, ImageStat
 
@@ -62,78 +74,105 @@ jobs:
           api_token = os.environ.get("CF_API_TOKEN", "").strip()
           if not account_id or not api_token:
               raise SystemExit(
-                  "ERROR: Missing CF_ACCOUNT_ID or CF_API_TOKEN. Add both in "
-                  "Repo Settings > Secrets and variables > Actions."
+                  "ERROR: Missing CF_ACCOUNT_ID or CF_API_TOKEN in Repo Settings > Secrets > Actions."
               )
 
           folder = os.environ["FOLDER_NAME"].strip().strip("/")
           biz = os.environ["BUSINESS_NAME"].strip()
-          tagline = os.environ["TAGLINE"].strip()
           niche = os.environ["NICHE"].strip()
-          force_regen = os.environ.get("FORCE_REGEN", "true").lower() == "true"
+          target_file = os.environ.get("TARGET_FILE", "all").strip()
 
           out_dir = os.path.join(folder, "assets")
           os.makedirs(out_dir, exist_ok=True)
 
-          # 1. Precision Luxury Monogram + Wordmark SVG
-          words = [w for w in re.split(r"[^A-Za-z0-9]+", biz) if w and w.lower() not in ("and", "the")]
-          if len(words) >= 2:
-              monogram = f"{words[0][0].upper()}&{words[1][0].upper()}" if ("&" in biz or " and " in biz.lower()) else f"{words[0][0].upper()}{words[1][0].upper()}"
-          else:
-              monogram = biz[:2].upper()
-
+          # 1. Exact Luxury Gold Car-Silhouette + White Serif Logo SVG
           safe_biz = escape(biz.upper())
-          safe_tag = escape(tagline.upper())
-          safe_mono = escape(monogram)
-
-          logo_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" fill="none">
-            <rect width="440" height="120" rx="12" fill="#07080a"/>
-            <rect x="22" y="24" width="72" height="72" rx="10" fill="#0f1117" stroke="#d4af6a" stroke-width="1.8"/>
-            <rect x="28" y="30" width="60" height="60" rx="6" fill="none" stroke="#d4af6a" stroke-opacity="0.28" stroke-width="1"/>
-            <text x="58" y="68" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="600" fill="#ffffff">{safe_mono}</text>
-            <text x="114" y="62" font-family="Georgia,serif" font-size="28" font-weight="600" letter-spacing="3.5" fill="#ffffff">{safe_biz}</text>
-            <line x1="114" y1="74" x2="395" y2="74" stroke="#d4af6a" stroke-opacity="0.35" stroke-width="1"/>
-            <text x="114" y="92" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" letter-spacing="2.8" fill="#d4af6a">{safe_tag}</text>
+          font_size = 46 if len(biz) <= 14 else (38 if len(biz) <= 20 else 32)
+          logo_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+            <defs>
+              <radialGradient id="bgGlow" cx="50%" cy="46%" r="58%">
+                <stop offset="0%" stop-color="#18191e"/>
+                <stop offset="100%" stop-color="#07080a"/>
+              </radialGradient>
+              <linearGradient id="goldLine" x1="80" y1="110" x2="520" y2="110" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8c6f3e"/>
+                <stop offset="28%" stop-color="#d9bc82"/>
+                <stop offset="48%" stop-color="#fff4d4"/>
+                <stop offset="72%" stop-color="#cfa866"/>
+                <stop offset="100%" stop-color="#8a6c3b"/>
+              </linearGradient>
+              <radialGradient id="sparkle" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#f7dfa4" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#cfa866" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="600" height="260" rx="16" fill="url(#bgGlow)"/>
+            <!-- Outer sleek sports car roof & hood silhouette -->
+            <path d="M84 134 C86 121 90 112 96 105 C102 103 108 103 118 100 C158 88 212 63 274 63 C316 63 356 76 392 94 C436 96 484 104 518 122" stroke="url(#goldLine)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Subtle rear tail flick -->
+            <path d="M84 134 C88 127 94 123 102 121" stroke="url(#goldLine)" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+            <!-- Inner shoulder & beltline accent curves -->
+            <path d="M132 106 C168 95 204 94 236 102" stroke="url(#goldLine)" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+            <path d="M256 104 C318 103 374 103 438 106" stroke="url(#goldLine)" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+            <!-- Specular light flares on roof peak and hood -->
+            <ellipse cx="288" cy="64" rx="26" ry="8" fill="url(#sparkle)"/>
+            <circle cx="288" cy="64" r="2.6" fill="#ffffff"/>
+            <ellipse cx="426" cy="99" rx="22" ry="6" fill="url(#sparkle)" opacity="0.85"/>
+            <!-- Bold Crisp White Serif Brand Wordmark -->
+            <text x="300" y="188" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="{font_size}" font-weight="700" letter-spacing="3.5" fill="#ffffff">{safe_biz}</text>
           </svg>'''
 
-          # 2. Centered, crop-safe studio prompts (clean 16:9 & 4:5 framing)
+          if target_file in ("all", "logo.svg"):
+              with open(os.path.join(out_dir, "logo.svg"), "w", encoding="utf-8") as f:
+                  f.write(logo_svg)
+              print("OK: Luxury gold car-silhouette logo.svg saved")
+
+          # 2. Full-Body / Anti-Crop Editorial Prompts (Zero Floating Hands, Full Human Subjects)
           dna = (
-              "dark charcoal luxury automotive detailing studio bay, overhead linear white LED ceiling light bars, "
-              "ultra-sharp glossy paint reflection, dry floor zero water or foam, centered mid-shot composition with breathing room, "
-              "realistic 50mm DSLR studio photography, no text, no watermark, no logos"
+              "inside a luxury dark charcoal automotive detailing studio bay with bright overhead linear white LED light bars, "
+              "dark grey epoxy floor, dry environment zero water or soap foam, ultra-sharp glossy paint reflections, "
+              "realistic 35mm DSLR editorial commercial photography, natural proportions, no text, no watermark, no logos"
           )
 
           bike_prompt = (
-              f"Centered three-quarter side view of a spotless mirror-gloss black and chrome classic cruiser motorcycle parked inside a {dna}, sharp LED reflection on the fuel tank"
+              f"Wide medium shot with generous ceiling headroom showing a focused young Indian male detailing specialist (full head, face, and upper body clearly visible, wearing a plain fitted black polo shirt and black nitrile gloves) carefully polishing the mirror-gloss black and chrome fuel tank of a modern classic cruiser motorcycle with a compact rotary polisher {dna}"
               if niche == "car_bike_detailing"
-              else f"Centered side profile of a freshly polished jet-black luxury sports coupe fender inside a {dna}, razor-sharp clear coat reflection"
+              else f"Wide three-quarter studio shot showing a focused Indian detailing specialist in a plain black polo shirt inspecting the razor-sharp mirror reflection of a freshly polished jet-black luxury coupe {dna}"
           )
 
-          # (filename, final_w, final_h, crop_y_center, prompt)
-          assets = [
-              ("hero-bay.jpg", 1280, 960, 0.42,
-               f"Automotive detailing technician wearing plain black polo shirt and black nitrile gloves carefully machine polishing the glossy jet-black bonnet of a modern SUV with an orange foam rotary buffer pad inside a {dna}"),
-              ("hero-mobile.jpg", 768, 960, 0.40,
-               f"Vertical editorial studio portrait of an automotive detailer in black nitrile gloves polishing a mirror-gloss jet-black car hood with an orange foam buffer polisher inside a {dna}"),
-              ("car-bay.jpg", 1200, 675, 0.50,
-               f"Three-quarter front studio shot of a freshly machine-polished obsidian black modern SUV parked inside a {dna}, crisp mirror reflections across side doors and bonnet"),
-              ("bike-bay.jpg", 1200, 675, 0.48, bike_prompt),
-              ("step-1-inspect.jpg", 1024, 576, 0.50,
-               f"Macro studio photo of a technician's black-gloved hand holding a handheld LED swirl-finder inspection torch angled closely over glossy black metallic car hood paint inside a {dna}"),
-              ("step-2-mask.jpg", 1024, 576, 0.50,
-               f"Close-up studio photo of black-gloved hands neatly applying green automotive masking tape along black rubber window trim and glossy dark car door edge before polishing inside a {dna}"),
-              ("step-3-polish.jpg", 1024, 576, 0.50,
-               f"Clean black steel rolling detailing trolley beside a glossy dark car panel inside a {dna}, holding a dual-action rotary buffer polisher, orange and black foam pads, folded grey microfiber towels, vacuum nozzle, and minimalist polish bottles"),
-              ("step-4-handover.jpg", 1024, 576, 0.52,
-               "Centered natural golden-hour daylight photo of a freshly polished ceramic-coated jet-black luxury sedan parked outside a modern dark matte boutique studio entrance, mirror-like sky reflection across the hood, 50mm DSLR, no text, no watermark"),
-              ("social-banner.jpg", 1200, 630, 0.52,
-               f"Dramatic wide low-angle studio photograph of a mirror-gloss jet-black luxury sedan centered under bright geometric white linear overhead LED ceiling lights inside a {dna}"),
+          # Tuple: (filename, final_w, final_h, crop_y_center, prompt)
+          # Using 4:3 (1024x768) for cards preserves 80% vertical frame from 1024x1024 Flux output -> zero head slicing
+          all_assets = [
+              ("hero-bay.jpg", 1024, 768, 0.28,
+               f"Wide medium editorial shot with headroom above his head showing a focused young Indian male automotive detailing specialist (full head, face, and torso clearly visible, wearing a plain black polo shirt and black nitrile gloves) operating a rotary buffer polisher with an orange foam pad on the glossy jet-black bonnet of a modern luxury SUV {dna}"),
+              ("hero-mobile.jpg", 820, 1024, 0.30,
+               f"Vertical portrait editorial shot showing a focused young Indian male detailing specialist (full head, face, and upper body visible, wearing a plain black polo shirt and black nitrile gloves) machine polishing a glossy jet-black SUV hood with an orange foam pad buffer {dna}"),
+              ("car-bay.jpg", 1024, 768, 0.38,
+               f"Wide three-quarter studio shot of a freshly ceramic-coated mirror-gloss obsidian black modern SUV parked {dna}, with a detailing specialist in a plain black polo shirt and black gloves standing beside the front fender gently buffing the paint with a clean microfiber towel"),
+              ("bike-bay.jpg", 1024, 768, 0.30, bike_prompt),
+              ("step-1-inspect.jpg", 1024, 768, 0.28,
+               f"Medium wide editorial shot showing an Indian male detailing specialist (full head, face, and upper body clearly visible, wearing a plain black polo shirt and black nitrile gloves) leaning forward to inspect a glossy black car bonnet using a handheld LED swirl-finder inspection light {dna}"),
+              ("step-2-mask.jpg", 1024, 768, 0.28,
+               f"Medium wide editorial shot showing an Indian male detailing specialist (full head, face, and upper body clearly visible, wearing a plain black polo shirt and black nitrile gloves) standing beside a glossy black car neatly applying green masking tape along the black rubber window trim {dna}"),
+              ("step-3-polish.jpg", 1024, 768, 0.34,
+               f"Medium wide studio shot showing an Indian male detailing specialist (full upper body and face clearly visible, wearing a plain black polo shirt) standing beside a sleek black rolling detailing trolley next to a glossy black car, picking up a rotary buffer polisher beside neatly arranged foam pads, folded grey microfiber towels, and clean minimalist polish bottles {dna}"),
+              ("step-4-handover.jpg", 1024, 768, 0.40,
+               "Wide natural golden-hour daylight photograph outside a sleek dark matte architectural detailing studio entrance, showing a freshly polished mirror-gloss jet-black luxury sedan parked on clean paving with a smiling Indian detailing specialist in a clean plain black polo shirt standing beside the vehicle ready for handover, realistic 35mm DSLR, no text, no watermark"),
+              ("social-banner.jpg", 1200, 630, 0.50,
+               f"Wide cinematic low-angle studio shot centered neatly in the middle horizontal band of the frame showing a sleek mirror-gloss jet-black luxury sedan parked under geometric white linear overhead LED ceiling lights with generous dark space above and below the car {dna}"),
           ]
 
+          if target_file == "logo.svg":
+              selected_assets = []
+          elif target_file == "all":
+              selected_assets = all_assets
+          else:
+              selected_assets = [a for a in all_assets if a[0] == target_file]
+
           models = [
-              ("@cf/black-forest-labs/flux-1-schnell", lambda p: {"prompt": p, "steps": 4}),
+              ("@cf/black-forest-labs/flux-1-schnell", lambda p: {"prompt": p, "steps": 8}),
               ("@cf/bytedance/stable-diffusion-xl-lightning", lambda p: {"prompt": p}),
-              ("@cf/stabilityai/stable-diffusion-xl-base-1.0", lambda p: {"prompt": p}),
           ]
 
           def call_cf(model_id, payload_dict):
@@ -147,7 +186,7 @@ jobs:
                   },
                   method="POST",
               )
-              with urllib.request.urlopen(req, timeout=90) as resp:
+              with urllib.request.urlopen(req, timeout=110) as resp:
                   ct = (resp.headers.get("Content-Type") or "").lower()
                   raw = resp.read()
                   if "application/json" in ct or raw.lstrip().startswith(b"{"):
@@ -176,15 +215,14 @@ jobs:
                       centering=(0.5, y_center),
                   )
               buf = io.BytesIO()
-              rgb.save(buf, format="JPEG", quality=88, optimize=True, progressive=True)
+              rgb.save(buf, format="JPEG", quality=90, optimize=True, progressive=True)
               return buf.getvalue(), rgb.width, rgb.height
 
           staged = {}
-          meta = []
           locked_model = None
           dead_models = set()
 
-          for filename, fw, fh, y_center, prompt in assets:
+          for filename, fw, fh, y_center, prompt in selected_assets:
               saved = False
               order = ([locked_model] if locked_model else []) + [m for m in models if m != locked_model and m[0] not in dead_models]
               for model_id, build_payload in order:
@@ -195,7 +233,6 @@ jobs:
                           raw = call_cf(model_id, build_payload(prompt))
                           jpg_bytes, rw, rh = verify_and_encode(raw, fw, fh, y_center)
                           staged[filename] = jpg_bytes
-                          meta.append((filename, rw, rh, len(jpg_bytes) // 1024))
                           locked_model = (model_id, build_payload)
                           print(f"OK [{model_id}]: {filename} -> {rw}x{rh} ({len(jpg_bytes)//1024} KB)")
                           saved = True
@@ -204,10 +241,7 @@ jobs:
                           err_body = e.read().decode("utf-8", errors="ignore")[:240]
                           print(f"Fail [{model_id}] ({filename}, HTTP {e.code}): {err_body}")
                           if e.code in (401, 403):
-                              raise SystemExit(
-                                  f"AUTH ERROR (HTTP {e.code}): Check CF_ACCOUNT_ID and CF_API_TOKEN "
-                                  f"(use 'Create a Workers AI API Token' in Cloudflare AI > Workers AI > Use REST API)."
-                              )
+                              raise SystemExit(f"AUTH ERROR (HTTP {e.code}): Check CF_ACCOUNT_ID and CF_API_TOKEN.")
                           if e.code in (400, 404):
                               dead_models.add(model_id)
                               break
@@ -218,32 +252,31 @@ jobs:
               if not saved:
                   raise SystemExit(f"ABORTING: Could not generate {filename}.")
 
-          # Write all verified files cleanly
-          if force_regen:
-              for existing in os.listdir(out_dir):
-                  if existing.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                      os.remove(os.path.join(out_dir, existing))
-
-          with open(os.path.join(out_dir, "logo.svg"), "w", encoding="utf-8") as f:
-              f.write(logo_svg)
-
           for fn, jpg_bytes in staged.items():
               with open(os.path.join(out_dir, fn), "wb") as f:
                   f.write(jpg_bytes)
 
+          # Rebuild preview.html cleanly from all current files in assets/ (uncropped view)
           ts = int(time.time())
-          cards = "\n".join(
-              f'<div class="card"><img src="./{fn}?v={ts}" alt="{fn}"><div class="meta"><strong>{fn}</strong><span>{w}x{h} • {kb} KB</span></div></div>'
-              for fn, w, h, kb in meta
-          )
+          cards = []
+          for fn, _, _, _, _ in all_assets:
+              fp = os.path.join(out_dir, fn)
+              if os.path.exists(fp):
+                  with Image.open(fp) as im:
+                      w, h = im.size
+                  kb = os.path.getsize(fp) // 1024
+                  cards.append(
+                      f'<div class="card"><img src="./{fn}?v={ts}" alt="{fn}"><div class="meta"><strong>{fn}</strong><span>{w}x{h} • {kb} KB</span></div></div>'
+                  )
+
           preview = f'''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{escape(biz)} — Asset QA Preview</title>
-          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:340px;border:1px solid #27272a;border-radius:10px;margin-bottom:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:210px;object-fit:cover;display:block}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
-          <body><h1>{escape(biz)} — Verified Studio Assets (9/9)</h1><p>Engine: {escape(locked_model[0])} (Cloudflare Workers AI)</p>
-          <img class="logo" src="./logo.svg?v={ts}" alt="Logo"><div class="grid">{cards}</div></body></html>'''
+          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:340px;border:1px solid #27272a;border-radius:12px;margin-bottom:20px;display:block}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:auto;display:block;background:#07080a}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
+          <body><h1>{escape(biz)} — Verified Studio Assets ({len(cards)}/9)</h1><p>Flux Steps=8 • 4:3 Anti-Crop Framing • Uncropped QA View</p>
+          <img class="logo" src="./logo.svg?v={ts}" alt="Logo"><div class="grid">{"".join(cards)}</div></body></html>'''
           with open(os.path.join(out_dir, "preview.html"), "w", encoding="utf-8") as f:
               f.write(preview)
 
-          print("SUCCESS: All 9/9 Cloudflare Flux images + logo.svg + preview.html verified and saved.")
+          print(f"SUCCESS: Updated target '{target_file}' cleanly.")
           EOF
 
       - name: Commit & Push Verified Assets
@@ -253,7 +286,7 @@ jobs:
           git pull --rebase origin main || true
           git add -A "${{ github.event.inputs.folder_name }}/assets"
           if ! git diff --staged --quiet; then
-            git commit -m "auto-assets: verified 9/9 Cloudflare Flux studio assets for ${{ github.event.inputs.folder_name }}"
+            git commit -m "auto-assets: v2 studio visuals (${{ github.event.inputs.target_file }}) for ${{ github.event.inputs.folder_name }}"
             git push
           else
             echo "No asset changes to commit."
