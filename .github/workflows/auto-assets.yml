@@ -35,12 +35,13 @@ permissions:
 jobs:
   generate-assets:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Pillow for Image Verification
-        run: python3 -m pip install --quiet pillow
+      - name: Install Hugging Face Hub & Pillow
+        run: python3 -m pip install --quiet --upgrade huggingface_hub pillow
 
       - name: Generate & Verify All 9 Bespoke Studio Assets
         env:
@@ -52,15 +53,15 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python3 - << 'EOF'
-          import io, os, re, time, json, urllib.request, urllib.error
+          import io, os, re, time, json, urllib.request
           from xml.sax.saxutils import escape
           from PIL import Image, ImageOps, ImageStat
+          from huggingface_hub import InferenceClient
 
           hf_token = os.environ.get("HF_TOKEN", "").strip()
           if not hf_token:
               raise SystemExit(
-                  "ERROR: HF_TOKEN secret missing! Add your free Hugging Face token in "
-                  "Repo Settings > Secrets and variables > Actions as HF_TOKEN."
+                  "ERROR: HF_TOKEN secret missing! Add it in Repo Settings > Secrets and variables > Actions."
               )
 
           folder = os.environ["FOLDER_NAME"].strip().strip("/")
@@ -72,16 +73,10 @@ jobs:
           out_dir = os.path.join(folder, "assets")
           os.makedirs(out_dir, exist_ok=True)
 
-          # Clean old broken jpg/png files when regenerating
-          if force_regen:
-              for existing in os.listdir(out_dir):
-                  if existing.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                      os.remove(os.path.join(out_dir, existing))
-
-          # 1. Precision-engineered Luxury Monogram + Wordmark SVG
+          # 1. Luxury Monogram + Wordmark SVG
           words = [w for w in re.split(r"[^A-Za-z0-9]+", biz) if w and w.lower() not in ("and", "the")]
           if len(words) >= 2:
-              monogram = f"{words[0][0].upper()}&{words[1][0].upper()}" if "&" in biz or " and " in biz.lower() else f"{words[0][0].upper()}{words[1][0].upper()}"
+              monogram = f"{words[0][0].upper()}&{words[1][0].upper()}" if ("&" in biz or " and " in biz.lower()) else f"{words[0][0].upper()}{words[1][0].upper()}"
           else:
               monogram = biz[:2].upper()
 
@@ -98,11 +93,8 @@ jobs:
             <line x1="114" y1="74" x2="395" y2="74" stroke="#d4af6a" stroke-opacity="0.35" stroke-width="1"/>
             <text x="114" y="92" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" letter-spacing="2.8" fill="#d4af6a">{safe_tag}</text>
           </svg>'''
-          with open(os.path.join(out_dir, "logo.svg"), "w", encoding="utf-8") as f:
-              f.write(logo_svg)
-          print("OK: logo.svg generated")
 
-          # Tight, focused camera-first prompts (zero multi-subject hallucinations)
+          # 2. Focused Studio Prompts
           dna = "dark charcoal luxury car detailing bay, bright overhead linear white LED ceiling light bars, ultra-sharp glossy paint reflections, realistic DSLR studio photography, no text, no watermark"
 
           bike_prompt = (
@@ -111,8 +103,6 @@ jobs:
               else f"Close-up side profile of a freshly polished jet-black luxury sports coupe fender inside a {dna}, razor-sharp clear coat reflection, 50mm lens"
           )
 
-          # All generation dimensions are exact multiples of 64 for FLUX.1-schnell stability
-          # Tuple: (filename, gen_w, gen_h, final_w, final_h, prompt)
           assets = [
               ("hero-bay.jpg", 1024, 768, 1280, 960,
                f"Editorial close-up photo of an automotive detailer wearing black nitrile gloves machine polishing the glossy jet-black bonnet of a modern SUV using a rotary buffer polisher with an orange foam pad inside a {dna}, 50mm lens"),
@@ -133,105 +123,163 @@ jobs:
                f"Dramatic wide low-angle studio shot of a mirror-gloss jet-black luxury sedan centered under bright geometric white linear overhead LED ceiling lights inside a {dna}, 35mm lens"),
           ]
 
-          models = [
-              ("FLUX.1-schnell", "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", True),
-              ("SDXL-base-1.0", "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0", False),
+          candidate_models = [
+              "black-forest-labs/FLUX.1-schnell",
+              "black-forest-labs/FLUX.1-dev",
+              "stabilityai/stable-diffusion-xl-base-1.0",
+              "stabilityai/stable-diffusion-3.5-large",
           ]
 
-          def call_hf(url, prompt, w, h, is_flux):
-              params = {"width": w, "height": h}
-              if is_flux:
-                  params["num_inference_steps"] = 4
-              payload = json.dumps({"inputs": prompt, "parameters": params}).encode("utf-8")
-              req = urllib.request.Request(
-                  url,
-                  data=payload,
-                  headers={
-                      "Authorization": f"Bearer {hf_token}",
-                      "Content-Type": "application/json",
-                      "Accept": "image/jpeg",
-                  },
-                  method="POST",
-              )
-              with urllib.request.urlopen(req, timeout=120) as resp:
-                  return resp.read()
+          def discover_live_providers(model_id):
+              providers = ["auto"]
+              try:
+                  api_url = f"https://huggingface.co/api/models/{model_id}?expand[]=inferenceProviderMapping"
+                  req = urllib.request.Request(api_url, headers={"Authorization": f"Bearer {hf_token}"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      info = json.loads(resp.read().decode("utf-8"))
+                  mapping = info.get("inferenceProviderMapping")
+                  if isinstance(mapping, dict):
+                      for prov, meta in mapping.items():
+                          if isinstance(meta, dict) and meta.get("status") == "live" and meta.get("task") == "text-to-image" and prov != "hf-inference":
+                              if prov not in providers:
+                                  providers.append(prov)
+                  elif isinstance(mapping, list):
+                      for meta in mapping:
+                          prov = meta.get("provider") if isinstance(meta, dict) else None
+                          if prov and meta.get("status") == "live" and meta.get("task") == "text-to-image" and prov != "hf-inference":
+                              if prov not in providers:
+                                  providers.append(prov)
+              except Exception as e:
+                  print(f"Provider lookup note ({model_id}): {e}")
+              return providers
 
-          def verify_and_save(raw_bytes, target_path, final_w, final_h):
-              img = Image.open(io.BytesIO(raw_bytes))
+          def get_http_status(exc):
+              resp = getattr(exc, "response", None)
+              if resp is not None and getattr(resp, "status_code", None):
+                  return int(resp.status_code)
+              m = re.search(r"\b(400|401|402|403|404|410|422|429|500|502|503|504)\b", str(exc))
+              return int(m.group(1)) if m else None
+
+          def generate_one(model_id, provider_name, prompt, gw, gh):
+              client = InferenceClient(provider=provider_name, api_key=hf_token, timeout=90)
+              try:
+                  return client.text_to_image(prompt, model=model_id, width=gw, height=gh)
+              except Exception as e:
+                  code = get_http_status(e)
+                  if code in (400, 422):
+                      # Fallback if provider rejects explicit width/height params
+                      return client.text_to_image(prompt, model=model_id)
+                  raise
+
+          def verify_image(result, final_w, final_h):
+              img = Image.open(io.BytesIO(result)) if isinstance(result, (bytes, bytearray)) else result
               img.load()
               if img.width < 512 or img.height < 512:
                   raise ValueError(f"Resolution too small: {img.width}x{img.height}")
               rgb = img.convert("RGB")
-              # Reject flat/solid/blank error images
               stat = ImageStat.Stat(rgb)
               if max(stat.stddev) < 10.0:
-                  raise ValueError("Image failed visual variance check (blank/flat frame)")
+                  raise ValueError("Image failed visual variance check (blank frame)")
               if (rgb.width, rgb.height) != (final_w, final_h):
                   rgb = ImageOps.fit(rgb, (final_w, final_h), method=Image.Resampling.LANCZOS)
-              rgb.save(target_path, format="JPEG", quality=88, optimize=True, progressive=True)
-              return os.path.getsize(target_path), rgb.width, rgb.height
+              buf = io.BytesIO()
+              rgb.save(buf, format="JPEG", quality=88, optimize=True, progressive=True)
+              return buf.getvalue(), rgb.width, rgb.height
 
+          # Build dynamic (model, provider) route list
+          routes = []
+          for mid in candidate_models:
+              for prov in discover_live_providers(mid):
+                  routes.append((mid, prov))
+          print(f"Discovered {len(routes)} live candidate routes: {routes[:8]}")
+
+          # Stage results in memory first — only touch disk if ALL 9 succeed
+          staged_files = {}
           generated_meta = []
-          failed = []
+          locked_route = None
+          dead_routes = set()
+          credit_exhausted = False
 
-          for filename, gw, gh, fw, fh, prompt in assets:
-              target = os.path.join(out_dir, filename)
+          for idx, (filename, gw, gh, fw, fh, prompt) in enumerate(assets):
               saved = False
-              last_err = ""
-              for model_name, url, is_flux in models:
+              try_order = ([locked_route] if locked_route else []) + [r for r in routes if r != locked_route and r not in dead_routes]
+
+              for mid, prov in try_order:
                   if saved:
                       break
-                  for attempt in range(1, 4):
+                  for attempt in range(1, 3):
                       try:
-                          raw = call_hf(url, prompt, gw, gh, is_flux)
-                          size_b, rw, rh = verify_and_save(raw, target, fw, fh)
-                          print(f"OK [{model_name}]: {filename} -> {rw}x{rh} ({size_b//1024} KB)")
-                          generated_meta.append((filename, rw, rh, size_b // 1024))
+                          res = generate_one(mid, prov, prompt, gw, gh)
+                          jpg_bytes, rw, rh = verify_image(res, fw, fh)
+                          staged_files[filename] = jpg_bytes
+                          generated_meta.append((filename, rw, rh, len(jpg_bytes) // 1024))
+                          locked_route = (mid, prov)
+                          print(f"OK [{mid} @ {prov}]: {filename} -> {rw}x{rh} ({len(jpg_bytes)//1024} KB)")
                           saved = True
                           break
-                      except urllib.error.HTTPError as e:
-                          err_body = e.read().decode("utf-8", errors="ignore")[:220]
-                          last_err = f"{model_name} HTTP {e.code}: {err_body}"
-                          print(f"Retry {attempt} ({filename}): {last_err}")
-                          if e.code in (401, 403):
-                              raise SystemExit(f"AUTH ERROR ({e.code}): Check HF_TOKEN permissions (enable 'Make calls to Inference Providers'). Details: {err_body}")
-                          time.sleep(8 * attempt)
                       except Exception as e:
-                          last_err = f"{model_name} error: {e}"
-                          print(f"Retry {attempt} ({filename}): {last_err}")
-                          time.sleep(6 * attempt)
+                          code = get_http_status(e)
+                          short_err = str(e).replace("\n", " ")[:220]
+                          print(f"Fail [{mid} @ {prov}] ({filename}, HTTP {code}): {short_err}")
+                          if code in (401, 403):
+                              raise SystemExit(
+                                  f"AUTH ERROR (HTTP {code}): HF_TOKEN permission issue. "
+                                  f"Enable 'Make calls to Inference Providers' on your Hugging Face token."
+                              )
+                          if code == 402:
+                              credit_exhausted = True
+                              dead_routes.add((mid, prov))
+                              break
+                          if code in (404, 410, 400, 422):
+                              dead_routes.add((mid, prov))
+                              break
+                          # Transient 429/5xx -> short single retry
+                          time.sleep(4)
               if not saved:
-                  failed.append((filename, last_err))
-              time.sleep(2)
+                  if credit_exhausted:
+                      raise SystemExit(
+                          f"HF FREE CREDIT EXHAUSTED (HTTP 402) at {filename}. "
+                          f"Switch to free Cloudflare Workers AI Flux fallback."
+                      )
+                  raise SystemExit(f"ABORTING FAST: Could not generate {filename} across all live routes.")
+              time.sleep(1)
 
-          # Strict All-or-Nothing Gate (Zero Fake Green Ticks)
-          if failed:
-              print("FAILED ASSETS:")
-              for fn, err in failed:
-                  print(f" - {fn}: {err}")
-              raise SystemExit(f"Aborting commit: {len(failed)}/{len(assets)} images failed verification.")
+          # All 9 verified -> now cleanly write to disk
+          if force_regen:
+              for existing in os.listdir(out_dir):
+                  if existing.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                      os.remove(os.path.join(out_dir, existing))
 
-          # Generate instant mobile visual QA preview page
+          with open(os.path.join(out_dir, "logo.svg"), "w", encoding="utf-8") as f:
+              f.write(logo_svg)
+
+          for fn, jpg_bytes in staged_files.items():
+              with open(os.path.join(out_dir, fn), "wb") as f:
+                  f.write(jpg_bytes)
+
+          ts = int(time.time())
           cards_html = "\n".join(
-              f'<div class="card"><img src="./{fn}?v={int(time.time())}" alt="{fn}"><div class="meta"><strong>{fn}</strong><span>{w}x{h} • {kb} KB</span></div></div>'
+              f'<div class="card"><img src="./{fn}?v={ts}" alt="{fn}"><div class="meta"><strong>{fn}</strong><span>{w}x{h} • {kb} KB</span></div></div>'
               for fn, w, h, kb in generated_meta
           )
           preview_html = f'''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{escape(biz)} — Asset QA Preview</title>
-          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:320px;border:1px solid #27272a;border-radius:10px;margin-bottom:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:200px;object-fit:cover;display:block}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
-          <body><h1>{escape(biz)} — Verified Studio Assets (9/9)</h1><p>Generated cleanly via FLUX.1-schnell + Pillow JPEG verification.</p>
-          <img class="logo" src="./logo.svg?v={int(time.time())}" alt="Logo"><div class="grid">{cards_html}</div></body></html>'''
+          <style>body{{margin:0;padding:20px;background:#07080a;color:#fff;font-family:system-ui,sans-serif}}h1{{font-size:20px;margin:0 0 6px}}p{{color:#a1a1aa;font-size:13px;margin:0 0 18px}}.logo{{max-width:340px;border:1px solid #27272a;border-radius:10px;margin-bottom:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.card{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.card img{{width:100%;height:200px;object-fit:cover;display:block}}.meta{{padding:10px 12px;display:flex;justify-content:space-between;font-size:12px}}.meta span{{color:#d4af6a}}</style></head>
+          <body><h1>{escape(biz)} — Verified Studio Assets (9/9)</h1><p>Route: {escape(str(locked_route))}</p>
+          <img class="logo" src="./logo.svg?v={ts}" alt="Logo"><div class="grid">{cards_html}</div></body></html>'''
           with open(os.path.join(out_dir, "preview.html"), "w", encoding="utf-8") as f:
               f.write(preview_html)
-          print("ALL 9 IMAGES + LOGO + PREVIEW VERIFIED SUCCESSFULLY.")
+
+          print("SUCCESS: All 9/9 images + logo.svg + preview.html verified and saved.")
           EOF
 
       - name: Commit & Push Verified Assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
           git add -A "${{ github.event.inputs.folder_name }}/assets"
           if ! git diff --staged --quiet; then
-            git commit -m "auto-assets: verified 9/9 Flux studio assets for ${{ github.event.inputs.folder_name }}"
+            git commit -m "auto-assets: verified 9/9 live Flux studio assets for ${{ github.event.inputs.folder_name }}"
             git push
           else
             echo "No asset changes to commit."
