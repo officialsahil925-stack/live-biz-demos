@@ -1,6 +1,6 @@
-# Autonomous QA Test Agent Report (2026-12-11 15:18 UTC)
+# Autonomous QA Test Agent Report (2026-12-11 15:24 UTC)
 - Base URL: https://officialsahil925-stack.github.io/live-biz-demos/
-- Summary: 22 PASS | 1 WARN | 0 FAIL
+- Summary: 32 PASS | 1 WARN | 0 FAIL
 
 ## FAIL (Must Fix Now)
 - None! All critical checks passed.
@@ -12,6 +12,15 @@
 - [PASS] PIXABAY_API_KEY secret is configured.
 - [PASS] .github/workflows/auto-assets.yml: PIXABAY_API_KEY wired cleanly.
 - [PASS] Found drive-shine/assets/preview.html on disk.
+- [PASS] Valid image: demos/drive-shine/assets/hero-bay.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/hero-mobile.jpg (820x1024)
+- [PASS] Valid image: demos/drive-shine/assets/car-bay.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/bike-bay.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/step-1-inspect.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/step-2-mask.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/step-3-polish.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/step-4-handover.jpg (1024x768)
+- [PASS] Valid image: demos/drive-shine/assets/social-banner.jpg (1200x630)
 - [PASS] Valid image: drive-shine/assets/hero-bay.jpg (1024x768)
 - [PASS] Valid image: drive-shine/assets/hero-mobile.jpg (820x1024)
 - [PASS] Valid image: drive-shine/assets/car-bay.jpg (1024x768)
@@ -22,12 +31,6 @@
 - [PASS] Valid image: drive-shine/assets/step-4-handover.jpg (1024x768)
 - [PASS] Valid image: drive-shine/assets/social-banner.jpg (1200x630)
 - [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/
+- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/assets/preview.html
 - [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/expert/index.html
 - [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/index.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/professional/index.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/world-class/index.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/drive-shine/assets/preview.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/drive-shine/index.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/index.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/layout_editorial.html
-- [PASS] Live OK (200): https://officialsahil925-stack.github.io/live-biz-demos/layout_showcase.html
