@@ -1,191 +1,120 @@
-import argparse, html, json, os, re
+import argparse, html, json, os, re, shutil
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
-N = {
-    "car_detailing": ("Auto Detailing Studio", ['["shop"~"car|car_repair|tyres|motorcycle"]', '["amenity"="car_wash"]'], ("#d4af6a", "#06b6d4", "#f59e0b"),
-        ("https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80"),
-        [["1,200+", "Vehicles Detailed"], ["Same Day", "Studio Delivery"]],
-        [("Exterior", "3-Step Machine Polishing & Paint Correction", "3 hrs", 1499, "Erases swirl marks, dull oxidation & light scratches for mirror depth."),
-         ("Exterior", "Heavy Rubbing & Carnauba Wax Seal", "2 hrs", 999, "Calibrated compounding finished with hydrophobic carnauba gloss."),
-         ("Interior", "Interior Deep Cleaning & Vacuum Spa", "90 mins", 799, "Seat extraction, roof-liner care, AC sanitization & matte dressing."),
-         ("Bikes", "Bike Full Detailing & Chrome Polish", "60 mins", 499, "Tank machine polish, chrome & alloy restoration, and UV matte shield."),
-         ("Protection", "Teflon & Headlight Restoration Combo", "90 mins", 899, "Clears yellow fogging for sharp night beams with Teflon protection."),
-         ("Flagship", "9H Ceramic, Graphene Coat & PPF", "5 hrs", 4999, "Multi-year hydrophobic shield built for Indian road & weather conditions.")]),
-    "dental_clinic": ("Dental & Smile Studio", ['["amenity"~"dentist|clinic|doctors"]', '["healthcare"~"dentist|clinic"]'], ("#c8a96e", "#0ea5e9", "#38bdf8"),
-        ("https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1000&q=80"),
-        [["5,000+", "Smiles Restored"], ["Class-B", "Sterile Suite"]],
-        [("Pain Relief", "Painless Single-Sitting RCT", "45 mins", 2999, "Rotary endodontics under buffered anaesthesia for rapid pain relief."),
-         ("Hygiene", "Ultrasonic Scaling & Polish", "30 mins", 999, "Removes stubborn tartar, plaque and tea/coffee stains safely."),
-         ("Cosmetic", "Laser Teeth Whitening", "45 mins", 3999, "Brightens your smile multiple shades in a single clinical visit."),
-         ("Implants", "Zirconia Crowns & Titanium Implants", "Custom", 4500, "Natural metal-free crowns and permanent precision implants."),
-         ("Aligners", "Invisible Clear Aligners", "Custom", 15000, "Discreet digital smile alignment without metal brackets."),
-         ("Kids", "Gentle Pediatric Dental Care", "30 mins", 500, "Stress-free checkups and protective cavity shield for children.")]),
-    "salon_spa": ("Hair, Skin & Bridal Atelier", ['["shop"~"beauty|hairdresser|massage"]'], ("#d4af6a", "#ec4899", "#f59e0b"),
-        ("https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1000&q=80"),
-        [["3,500+", "Styled Clients"], ["Zero", "Wait Time"]],
-        [("Hair", "Couture Haircut & Volume Blowdry", "45 mins", 599, "Face-shape tailored precision cut, wash and editorial styling."),
-         ("Hair", "Keratin & Hair Botox Smoothing", "2.5 hrs", 2999, "Frizz-free silk restoration using formaldehyde-free formulas."),
-         ("Color", "Global Gloss & Balayage", "2 hrs", 2499, "Luminous hand-painted highlights and ammonia-free shades."),
-         ("Skin", "7-Step Clinical Hydra Facial", "60 mins", 1499, "Deep pore extraction, detan and glass-skin hydration therapy."),
-         ("Bridal", "HD & Airbrush Bridal Couture", "Custom", 9999, "Long-wear bridal & reception artistry with luxury draping."),
-         ("Men", "Executive Men's Grooming Ritual", "40 mins", 399, "Precision fade, beard sculpting, detan and cooling scalp spa.")]),
-    "gym_fitness": ("Performance Fitness Club", ['["leisure"~"fitness_centre|sports_centre"]'], ("#d4af6a", "#ef4444", "#f97316"),
-        ("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1000&q=80"),
-        [["850+", "Active Members"], ["6AM–10PM", "Open Daily"]],
-        [("Transform", "90-Day Body Transformation", "Structured", 3999, "Custom training split paired with home-cooked Indian nutrition."),
-         ("Strength", "Pro Strength & Olympic Floor", "Monthly", 999, "Competition racks, heavy dumbbells and biomechanic machines."),
-         ("Fat Loss", "Metabolic HIIT Conditioning", "45 mins", 1299, "High-burn athletic circuits engineered to drop stubborn fat."),
-         ("Coaching", "1-on-1 Personal Coaching", "Dedicated", 4999, "Form mastery, weekly body-comp tracking & accountability."),
-         ("Value", "Quarterly All-Access Pass", "3 Months", 2499, "Full strength + cardio floor access with starter diet blueprint."),
-         ("Trial", "1-Day VIP Experience Pass", "Full Day", 0, "Test our floor, equipment and coaches before you commit.")]),
-    "jewellery_store": ("Fine Jewellery Atelier", ['["shop"~"jewelry|watches"]', '["craft"="goldsmith"]'], ("#d4af6a", "#eab308", "#f59e0b"),
-        ("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1599643478518-a788e5dc4c36?auto=format&fit=crop&w=1000&q=80"),
-        [["100%", "BIS HUID Gold"], ["10–14d", "Bespoke Craft"]],
-        [("Gold", "Bridal & Heritage 22K Gold", "HUID", 0, "Handcrafted chokers, rani haars, bangles & temple jhumkas."),
-         ("Silver", "925 Sterling Silver Gifting", "Hallmarked", 999, "Certified silver jewellery, coins & signature velvet presentation."),
-         ("Custom", "Bespoke Photo-to-Gold Craft", "10–14d", 0, "Share any design on WhatsApp; master karigars craft to exact weight."),
-         ("Daily", "Lightweight 18K Modern Wear", "Everyday", 4999, "Minimalist chains, rings & diamond-finish studs for daily wear."),
-         ("Exchange", "Live Karatmeter Gold Exchange", "Instant", 0, "Transparent purity verification right in front of you."),
-         ("Concierge", "Private Video Showroom Tour", "From Home", 0, "Inspect latest designs and weight tags live on video call.")]),
-    "restaurant_cafe": ("Artisan Kitchen & Cafe", ['["amenity"~"restaurant|cafe|bakery"]'], ("#d4af6a", "#f97316", "#fb923c"),
-        ("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80"),
-        [["25%", "Direct Savings"], ["10 Sec", "Table Lock"]],
-        [("Specials", "Chef's Signature Platters", "Fresh", 349, "Slow-cooked house classics & wood-fired specials made to order."),
-         ("Direct", "Zero-Markup Direct WhatsApp Order", "Save 25%", 299, "Order directly from our kitchen without delivery app markups."),
-         ("Dine-In", "Priority Family Table Reserve", "Instant", 0, "Lock your evening table ahead of weekend dinner rush."),
-         ("Drinks", "Artisan Coffee & Botanical Coolers", "All Day", 179, "Single-origin brews, thick shakes & handcrafted coolers."),
-         ("Events", "Celebration & Group Feasts", "Custom", 1999, "Curated sharing menus & dedicated private group seating."),
-         ("Bulk", "Corporate & House-Party Boxes", "Pre-Order", 1499, "Hygienically sealed party trays delivered hot on schedule.")]),
-    "local_service": ("Trusted Local Specialists", ['["craft"]', '["shop"~"electronics|hardware|appliance"]'], ("#d4af6a", "#6366f1", "#38bdf8"),
-        ("https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80", "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80", "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80"),
-        [["Same Day", "Doorstep Visit"], ["Upfront", "INR Quote"]],
-        [("Visit", "Same-Day Diagnostic Visit", "Fast", 299, "Prompt technician inspection with calibrated testing tools."),
-         ("Repair", "Root-Cause Repair & Servicing", "Warranty", 699, "Genuine spare parts and long-lasting precision repairs."),
-         ("Setup", "Clean Precision Installation", "Neat", 999, "Aligned mounting, safety checks & spotless post-work cleanup."),
-         ("AMC", "Annual Preventive Care Plan", "Save 30%", 1499, "Scheduled maintenance visits to prevent sudden breakdowns."),
-         ("Urgent", "Priority Same-Day Dispatch", "Express", 499, "Fast-track support for urgent home or office requirements."),
-         ("Quote", "Photo-to-Quote on WhatsApp", "Free", 0, "Send a quick photo on WhatsApp for an instant upfront rate.")]),
+CATALOG = {
+    "car_detailing": ("Automotive Detailing Studio",
+        ("https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80",
+         "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80",
+         "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80"),
+        [["1,200+", "Vehicles Restored"], ["9AM–8PM", "Open All 7 Days"]],
+        [{"id": 1, "cat": "Exterior", "title": "3-Step Machine Polishing & Swirl Removal", "dur": "3 hrs", "price": 1499, "desc": "Multi-stage rotary & DA paint correction for deep mirror reflection."},
+         {"id": 2, "cat": "Exterior", "title": "Heavy Rubbing & Carnauba Wax Seal", "dur": "2 hrs", "price": 999, "desc": "Removes oxidation and light scratches with hydrophobic gloss seal."},
+         {"id": 3, "cat": "Interior", "title": "Interior Deep Cleaning & Vacuum Spa", "dur": "90 mins", "price": 799, "desc": "Deep seat extraction, roof-liner care, AC vent steam & matte dressing."},
+         {"id": 4, "cat": "Bikes", "title": "Bike Full Detailing & Chrome Polish", "dur": "60 mins", "price": 499, "desc": "Tank machine polish, chrome & alloy restoration, and UV matte shield."},
+         {"id": 5, "cat": "Protection", "title": "Headlight Restoration + Teflon Coat", "dur": "90 mins", "price": 899, "desc": "Clears yellow fogging for sharp night visibility with Teflon gloss."},
+         {"id": 6, "cat": "Protection", "title": "9H Ceramic, Graphene Coat & PPF", "dur": "5 hrs", "price": 4999, "desc": "Multi-year hydrophobic shield built for Indian sun, dust & monsoon."}]),
+    "jewellery_store": ("Fine Jewellery Atelier",
+        ("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=80",
+         "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=1000&q=80",
+         "https://images.unsplash.com/photo-1599643478518-a788e5dc4c36?auto=format&fit=crop&w=1000&q=80"),
+        [["100%", "BIS HUID Gold"], ["10–14d", "Custom Craft"]],
+        [{"id": 1, "cat": "Gold", "title": "Bridal & Heritage 22K Gold Sets", "dur": "HUID", "price": 0, "desc": "Handcrafted chokers, rani haars, bangles & temple jhumkas."},
+         {"id": 2, "cat": "Silver", "title": "925 Sterling Silver & Gifting", "dur": "Certified", "price": 999, "desc": "Hallmarked silver articles, coins & luxury velvet presentation."},
+         {"id": 3, "cat": "Custom", "title": "Bespoke Photo-to-Gold Order", "dur": "10–14d", "price": 0, "desc": "Share any reference photo on WhatsApp; crafted to your target weight."},
+         {"id": 4, "cat": "Daily", "title": "Lightweight 18K Daily Wear", "dur": "Modern", "price": 4999, "desc": "Minimalist chains, rings & diamond-finish studs for everyday wear."},
+         {"id": 5, "cat": "Exchange", "title": "Instant Karatmeter Gold Exchange", "dur": "Live Test", "price": 0, "desc": "Transparent purity verification right in front of you."},
+         {"id": 6, "cat": "Concierge", "title": "Private Video Showroom Tour", "dur": "From Home", "price": 0, "desc": "Preview latest collections and weight tags on live video call."}]),
 }
 
-BRAND_ARCHETYPES = [
-    ("professional", "templates/layout_editorial.html", "Brand 1 • Heritage Atelier", "Cormorant Garamond", "Georgia, serif", "Editorial Luxury • Artisanal Craft"),
-    ("expert", "templates/layout_bento.html", "Brand 2 • Precision Studio", "Plus Jakarta Sans", "system-ui, sans-serif", "Modern Tech Bento • Instant Rates"),
-    ("world-class", "templates/layout_showcase.html", "Brand 3 • Flagship Concierge", "Cinzel", "Georgia, serif", "VIP Performance • Mirror Gloss"),
-]
+SHARED_JS = r"""
+const CFG = JSON.parse(document.getElementById('site-config').textContent);
+const isAuto = /detail|car|bike|auto/i.test(CFG.cat + ' ' + CFG.services.map(s=>s.cat).join(' '));
+const VEHS = isAuto ? [['Bike / Scooter', 0.65], ['Hatchback', 1.0], ['Sedan', 1.15], ['SUV / Luxury', 1.35]] : [['Standard', 1.0]];
+let vIdx = isAuto ? 1 : 0, activeCat = 'All', picked = new Set([1]);
+const unitPrice = b => (!b || b <= 0) ? 0 : Math.round((b * VEHS[vIdx][1]) / 50) * 50;
+function renderAll() {
+  const vb = document.getElementById('veh-bar');
+  if (vb) { vb.style.display = isAuto ? 'flex' : 'none'; vb.innerHTML = VEHS.map((v, i) => `<button type="button" class="pill ${i===vIdx?'on':''}" onclick="setVeh(${i})">${v[0]}</button>`).join(''); }
+  const cb = document.getElementById('cat-bar');
+  if (cb) { const cats = ['All', ...new Set(CFG.services.map(s => s.cat))]; cb.innerHTML = cats.map(c => `<button type="button" class="pill sm ${c===activeCat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join(''); }
+  const sg = document.getElementById('srv-grid');
+  if (sg) {
+    const list = activeCat === 'All' ? CFG.services : CFG.services.filter(s => s.cat === activeCat);
+    sg.innerHTML = list.map(s => { const p = unitPrice(s.price), on = picked.has(s.id); return `<div class="scard ${on?'picked':''}" onclick="togSrv(${s.id})"><div class="stop"><span class="scat">${s.cat} • ${s.dur}</span><span class="spr">${p>0?'₹'+p.toLocaleString('en-IN'):'Custom Quote'}</span></div><h3>${s.title}</h3><p>${s.desc}</p><div class="sfoot">${on?'✓ Added to Package':'+ Tap to Add'}</div></div>`; }).join('');
+  }
+  const sel = CFG.services.filter(s => picked.has(s.id)), tot = sel.reduce((sum, s) => sum + unitPrice(s.price), 0);
+  const totEl = document.getElementById('est-total');
+  if (totEl) totEl.textContent = tot > 0 ? `₹${tot.toLocaleString('en-IN')} (${sel.length} selected)` : `${sel.length} service selected`;
+  const txt = encodeURIComponent(`Hi ${CFG.name}, I visited your website.\n${isAuto?'Vehicle: '+VEHS[vIdx][0]+'\n':''}Services: ${sel.map(s=>s.title).join(', ')}\n${tot>0?'Estimated Total: ₹'+tot+'\n':''}Please share today's available slot.`);
+  document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${CFG.phone}?text=${txt}`);
+}
+window.setVeh = i => { vIdx = i; renderAll(); };
+window.setCat = c => { activeCat = c; renderAll(); };
+window.togSrv = id => { if (picked.has(id) && picked.size > 1) picked.delete(id); else picked.add(id); renderAll(); };
+renderAll();
+"""
 
-def slugify(s): return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")[:48] or "demo"
+def sync_logo(biz, slug):
+    ini = html.escape("".join(w[0] for w in biz.split()[:2]).upper() or "DS")
+    crest = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="320" height="72"><rect x="2" y="2" width="316" height="68" rx="12" fill="#090B10" stroke="#D4AF6A" stroke-width="2"/><polygon points="36,14 54,24 54,48 36,58 18,48 18,24" fill="none" stroke="#D4AF6A" stroke-width="2.5"/><text x="36" y="41" text-anchor="middle" fill="#D4AF6A" font-family="Georgia,serif" font-weight="700" font-size="16">{ini}</text><text x="72" y="36" fill="#FFFFFF" font-family="Georgia,serif" font-weight="700" font-size="21" letter-spacing="1.5">{html.escape(biz.upper()[:18])}</text><text x="73" y="54" fill="#D4AF6A" font-family="Arial,sans-serif" font-weight="700" font-size="10" letter-spacing="2.5">PRECISION STUDIO</text></svg>'
+    found = [p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 100]
+    for d in [Path("demos") / slug / "assets", Path(slug) / "assets"]:
+        d.mkdir(parents=True, exist_ok=True)
+        lf = d / "logo.svg"
+        if found and not lf.exists(): shutil.copy2(found[0], lf)
+        elif not lf.exists(): lf.write_text(crest, encoding="utf-8")
 
-def clean_phone(raw):
-    for p in re.split(r"[;,/|]+", raw or ""):
-        d = re.sub(r"\D+", "", p)
-        if d.startswith("91") and len(d) == 12 and d[2] in "6789": return d
-        if len(d) == 10 and d[0] in "6789": return "91" + d
-        if d.startswith("0") and len(d) == 11 and d[1] in "6789": return "91" + d[1:]
-    return ""
-
-def ai_brand_trio(bname, label, city):
-    fallback = {
-        "editorial": (f"Bespoke Craft & Timeless Finish at {bname}.", f"An intimate {label.lower()} in {city} dedicated to unhurried perfection and lasting care.", f"{city.split(',')[0]} • Heritage Atelier"),
-        "bento": (f"Precision {label} — Transparent Rates, Same-Day Turnaround.", f"Compare clear INR packages in {city} and lock your studio slot on WhatsApp in 10 seconds.", f"{city.split(',')[0]} • Precision Studio"),
-        "showcase": (f"Showroom Mirror Gloss & Flagship Care at {bname}.", f"Experience multi-stage protection and VIP studio attention in {city}.", f"{city.split(',')[0]} • Flagship Studio"),
-    }
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key: return fallback
-    try:
-        mods = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={key}", timeout=12).json().get("models", [])
-        bad = ("embedding", "aqa", "imagen", "veo", "tts", "audio", "live", "robotics", "image-", "gemini-1.0", "learnlm", "thinking", "pro")
-        cands = sorted([m["name"] for m in mods if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower() and not any(b in m["name"].lower() for b in bad)], reverse=True)
-        pr = (f'Create 3 distinct world-class brand positioning angles for "{bname}" ({label} in {city}). '
-              f'Return strict JSON: {{"editorial":{{"h":"6-8 word luxury artisanal headline","s":"1 crisp sentence","t":"2-3 word badge"}},'
-              f'"bento":{{"h":"6-8 word modern tech/precision headline","s":"1 crisp sentence","t":"2-3 word badge"}},'
-              f'"showcase":{{"h":"6-8 word bold VIP flagship headline","s":"1 crisp sentence","t":"2-3 word badge"}}}}')
-        for m in cands[:2]:
-            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/{m}:generateContent?key={key}", json={"contents": [{"parts": [{"text": pr}]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}}, timeout=20)
-            if r.ok:
-                o = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                for k in ("editorial", "bento", "showcase"):
-                    h, s, t = str(o.get(k, {}).get("h", "")).strip(), str(o.get(k, {}).get("s", "")).strip(), str(o.get(k, {}).get("t", "")).strip()
-                    if 6 < len(h) < 90 and 12 < len(s) < 200: fallback[k] = (h, s, t or fallback[k][2])
-                break
-    except Exception: pass
-    return fallback
-
-def resolve_media(slug, default_imgs):
+def build_client(biz, cat, city, raw_phone, reg):
+    slug = re.sub(r"[^a-z0-9]+", "-", biz.lower()).strip("-") or "drive-shine"
+    if slug == "drive-shine": city = "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113"
+    digits = re.sub(r"\D+", "", raw_phone or "6292070697")
+    phone = digits if digits.startswith("91") else "91" + digits[-10:]
+    sync_logo(biz, slug)
+    label, def_imgs, kpis, services = CATALOG.get(cat, CATALOG["car_detailing"])
     adir = Path("demos") / slug / "assets"
-    if not adir.exists() and (Path(slug) / "assets").exists(): adir = Path(slug) / "assets"
-    rel_prefix = "../assets/" if adir == Path("demos") / slug / "assets" else f"../../{slug}/assets/"
-    def pick(fname, fb): return f"{rel_prefix}{fname}" if (adir / fname).exists() and (adir / fname).stat().st_size > 5000 else fb
-    hero = pick("hero-bay.jpg", default_imgs[0])
-    mobile = pick("hero-mobile.jpg", default_imgs[1])
-    story = pick("car-bay.jpg", default_imgs[1])
-    before = pick("bike-bay.jpg", default_imgs[2])
-    gallery = [f"{rel_prefix}{f}" for f in ("hero-bay.jpg", "car-bay.jpg", "bike-bay.jpg", "step-1-inspect.jpg", "step-2-mask.jpg", "step-3-polish.jpg", "step-4-handover.jpg") if (adir / f).exists()]
-    logo = f"{rel_prefix}logo.svg" if (adir / "logo.svg").exists() else ""
-    return {"hero": hero, "mobile": mobile, "story": story, "before": before, "gallery": gallery, "logo": logo}
+    pick = lambda fn, fb: f"../assets/{fn}" if (adir / fn).exists() and (adir / fn).stat().st_size > 5000 else fb
+    hero_img, story_img, bike_img = pick("hero-bay.jpg", def_imgs[0]), pick("car-bay.jpg", def_imgs[1]), pick("bike-bay.jpg", def_imgs[2])
+    steps = [("01", "Surface & Paint Audit", "LED inspection to map swirls, oxidation & clear-coat depth.", pick("step-1-inspect.jpg", hero_img)),
+             ("02", "Precision Trim Masking", "Rubber seals, badges & edges masked cleanly before machine work.", pick("step-2-mask.jpg", story_img)),
+             ("03", "Multi-Stage Correction", "Calibrated rotary & DA polishing with 3M/Waxpol-grade compounds.", pick("step-3-polish.jpg", bike_img)),
+             ("04", "Sealant & Final Handover", "Hydrophobic protection cured and inspected under studio lights.", pick("step-4-handover.jpg", hero_img))]
+    gal = [pick(f, "") for f in ("hero-bay.jpg", "car-bay.jpg", "bike-bay.jpg", "step-1-inspect.jpg", "step-3-polish.jpg", "step-4-handover.jpg")]
+    gal = [g for g in gal if g] or list(def_imgs)
+    eb, ec = html.escape(biz), html.escape(city)
+    map_u = f"https://www.google.com/maps/search/?api=1&query={requests.utils.quote(biz + ' ' + city)}"
+    cfg_j = json.dumps({"name": biz, "cat": cat, "city": city, "phone": phone, "services": services}, ensure_ascii=False).replace("</script>", "<\\/script>")
+    steps_h = "".join(f'<div class="step"><img src="{s[3]}" alt="{s[1]}" loading="lazy"><div class="sbody"><span>STEP {s[0]}</span><h4>{s[1]}</h4><p>{s[2]}</p></div></div>' for s in steps)
+    gal_h = "".join(f'<img src="{u}" alt="{eb}" loading="lazy">' for u in gal[:6])
+    kpi_h = "".join(f'<div class="kpi"><b>{k[0]}</b><span>{k[1]}</span></div>' for k in kpis)
 
-def hunt_leads(cat, city, existing, limit):
-    osm = N.get(cat, N["local_service"])[1]
-    coords = {"howrah": (22.5958, 88.2636), "kolkata": (22.5726, 88.3639), "salt lake": (22.5867, 88.4171)}
-    lat, lon = next((v for k, v in coords.items() if k in city.lower()), coords["kolkata"])
-    ql = f"[out:json][timeout:25];({''.join(f'node{f}(around:20000,{lat},{lon});way{f}(around:20000,{lat},{lon});' for f in osm)});out center 250;"
-    els = []
-    for ep in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
-        try:
-            r = requests.post(ep, data={"data": ql}, headers={"User-Agent": "ModularBuilder/2.0"}, timeout=28)
-            if r.ok: els = r.json().get("elements", []); break
-        except Exception: continue
-    leads, seen = [], set()
-    for el in els:
-        t = el.get("tags", {})
-        name = (t.get("name") or t.get("name:en") or "").strip()
-        if not name or len(name) < 3 or t.get("website") or t.get("contact:website") or t.get("url"): continue
-        ph = clean_phone(t.get("contact:whatsapp") or t.get("phone") or t.get("contact:phone") or t.get("mobile") or "")
-        if not ph or ph in seen or slugify(name) in existing: continue
-        seen.add(ph)
-        st = t.get("addr:street") or t.get("addr:suburb") or ""
-        leads.append({"business_name": name, "category": cat, "city_area": f"{st}, {city}".strip(", ") if st else city, "phone": ph})
-        if len(leads) >= limit: break
-    return leads
+    themes = {
+        "professional": ("#D4AF6A", "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap",
+            "*{box-sizing:border-box;margin:0;padding:0}body{background:#06070A;color:#F5F3EF;font-family:Inter,sans-serif;padding-bottom:88px}.wrap{max-width:980px;margin:0 auto;padding:16px}.nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px;border-bottom:1px solid rgba(212,175,106,.25)}.nav img{height:48px;max-width:210px;object-fit:contain}.call{color:#D4AF6A;text-decoration:none;font-size:12px;font-weight:700;border:1px solid rgba(212,175,106,.45);padding:9px 14px;border-radius:99px}.hero{margin:18px 0;border:1px solid rgba(212,175,106,.3);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0F121A,#06070A)}.hero img{width:100%;height:270px;object-fit:cover;display:block}.hbody{padding:22px 18px}.eye{color:#D4AF6A;font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase}h1{font-family:'Cormorant Garamond',serif;font-size:35px;line-height:1.1;margin:8px 0 10px}.sub{color:#A8A29E;font-size:14px;line-height:1.6}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.kpi{background:rgba(212,175,106,.07);border:1px solid rgba(212,175,106,.22);padding:12px;border-radius:12px}.kpi b{display:block;color:#D4AF6A;font-family:'Cormorant Garamond',serif;font-size:24px}.kpi span{font-size:11px;color:#CBD5E1;text-transform:uppercase}.sec{margin-top:26px}.sec h2{font-family:'Cormorant Garamond',serif;font-size:28px;color:#D4AF6A;margin-bottom:12px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{background:#11141E;color:#E7E5E4;border:1px solid #292524;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}.pill.sm{padding:6px 11px;font-size:11px}.pill.on{background:#D4AF6A;color:#06070A;border-color:#D4AF6A}.sgrid,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.scard,.step,.loc{background:#0C0F17;border:1px solid #1E2433;border-radius:16px;padding:16px}.scard{cursor:pointer}.scard.picked{border-color:#D4AF6A;background:#15120C}.stop{display:flex;justify-content:space-between;margin-bottom:7px}.scat{font-size:11px;color:#A8A29E;text-transform:uppercase}.spr,.sfoot,.sbody span{color:#D4AF6A;font-weight:800;font-size:13px}.scard h3,.sbody h4{font-family:'Cormorant Garamond',serif;font-size:21px;margin:4px 0}.scard p,.sbody p{font-size:12.5px;color:#9CA3AF;line-height:1.45}.step{padding:0;overflow:hidden}.step img{width:100%;height:125px;object-fit:cover}.sbody{padding:12px}.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.gal img{width:100%;height:125px;object-fit:cover;border-radius:12px;border:1px solid rgba(212,175,106,.2)}.loc{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.loc a{background:rgba(212,175,106,.15);color:#D4AF6A;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700}.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(6,7,10,.96);border-top:1px solid rgba(212,175,106,.35);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:90}.dock small{display:block;color:#A8A29E;font-size:10px}.dock b{color:#D4AF6A;font-size:14px}.wabtn{background:#D4AF6A;color:#06070A;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:800;font-size:13px}",
+            f'<div class="wrap"><div class="nav"><img src="../assets/logo.svg?v=8" alt="{eb}"><a class="call" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div class="hero"><img src="{hero_img}" alt="{eb}"><div class="hbody"><div class="eye">HERITAGE ATELIER • {html.escape(label.upper())}</div><h1>Bespoke Mirror Gloss &amp; Precision Care at {eb}.</h1><p class="sub">An intimate studio in {ec} dedicated to swirl-free machine correction, deep cabin hygiene, and ceramic protection.</p><div class="kpis">{kpi_h}</div></div></div><div class="sec"><h2>Bespoke Service Menu</h2><div id="veh-bar" class="bar"></div><div id="cat-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><h2>4-Stage Studio Craft</h2><div class="steps">{steps_h}</div></div><div class="sec"><h2>Studio Bay Gallery</h2><div class="gal">{gal_h}</div></div><div class="loc"><div><b style="color:#D4AF6A">{eb}</b><p style="font-size:12px;color:#A8A29E;margin-top:4px">{ec} • Mon–Sun 9:00 AM – 8:00 PM</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>ATELIER ESTIMATE</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Reserve on WhatsApp →</a></div>'),
+        "expert": ("#F59E0B", "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap",
+            "*{box-sizing:border-box;margin:0;padding:0}body{background:#F8F7F4;color:#0F172A;font-family:'Plus Jakarta Sans',sans-serif;padding-bottom:88px}.wrap{max-width:980px;margin:0 auto;padding:16px}.nav,.hero,.scard,.step,.loc{background:#FFF;border:1px solid #E2E8F0;border-radius:18px}.nav{padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.nav .lbox{background:#090B10;padding:6px 10px;border-radius:10px}.nav img{height:38px;max-width:185px;object-fit:contain;display:block}.call,.loc a{background:#0F172A;color:#FFF;text-decoration:none;font-size:12px;font-weight:700;padding:9px 14px;border-radius:10px}.hero{padding:20px;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px;align-items:center}.hero img{width:100%;height:235px;object-fit:cover;border-radius:14px}.eye{display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px}h1{font-size:30px;line-height:1.15;margin:10px 0;font-weight:800}.sub{color:#475569;font-size:14px;line-height:1.55}.kpis{display:flex;gap:10px;margin-top:14px}.kpi{background:#F8FAFC;border:1px solid #E2E8F0;padding:10px 14px;border-radius:12px;flex:1}.kpi b{display:block;font-size:20px}.kpi span{font-size:11px;color:#64748B;font-weight:600}.sec{margin-top:24px}.sec h2{font-size:22px;font-weight:800;margin-bottom:12px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{background:#FFF;color:#334155;border:1px solid #CBD5E1;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.pill.sm{padding:6px 11px;font-size:11px}.pill.on{background:#0F172A;color:#FFF;border-color:#0F172A}.sgrid,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.scard{padding:16px;border-width:2px;cursor:pointer}.scard.picked{border-color:#0F172A;background:#FFFBEB}.stop{display:flex;justify-content:space-between;margin-bottom:6px}.scat{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase}.spr,.sbody span{font-weight:800;font-size:14px;color:#B45309}.scard h3,.sbody h4{font-size:16px;font-weight:800;margin:4px 0}.scard p,.sbody p{font-size:12.5px;color:#475569;line-height:1.45}.sfoot{margin-top:10px;font-size:11px;font-weight:800}.step{overflow:hidden}.step img{width:100%;height:125px;object-fit:cover}.sbody{padding:12px}.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.gal img{width:100%;height:125px;object-fit:cover;border-radius:14px}.loc{margin-top:24px;padding:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.dock{position:fixed;bottom:0;left:0;right:0;background:#FFF;border-top:1px solid #CBD5E1;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:90}.dock small{display:block;color:#64748B;font-size:10px;font-weight:700}.dock b{font-size:14px}.wabtn{background:#16A34A;color:#FFF;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:800;font-size:13px}",
+            f'<div class="wrap"><div class="nav"><div class="lbox"><img src="../assets/logo.svg?v=8" alt="{eb}"></div><a class="call" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div class="hero"><div><span class="eye">DAYLIGHT STUDIO • SAME-DAY DELIVERY</span><h1>Transparent Pricing &amp; Showroom Finish at {eb}.</h1><p class="sub">Pick your vehicle and services below to calculate your exact INR package and book a slot in {ec}.</p><div class="kpis">{kpi_h}</div></div><img src="{story_img}" alt="{eb}"></div><div class="sec"><h2>Interactive INR Rate Builder</h2><div id="veh-bar" class="bar"></div><div id="cat-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><h2>How We Restore Your Vehicle</h2><div class="steps">{steps_h}</div></div><div class="sec"><h2>Inside Our Studio</h2><div class="gal">{gal_h}</div></div><div class="loc"><div><b>{eb}</b><p style="font-size:12px;color:#475569;margin-top:4px">{ec} • Mon–Sun 9:00 AM – 8:00 PM</p></div><a href="{map_u}" target="_blank">Directions →</a></div></div><div class="dock"><div><small>INSTANT QUOTE</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Book on WhatsApp →</a></div>'),
+        "world-class": ("#38BDF8", "https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap",
+            "*{box-sizing:border-box;margin:0;padding:0}body{background:#090D16;color:#F8FAFC;font-family:Inter,sans-serif;padding-bottom:88px}.wrap{max-width:980px;margin:0 auto;padding:16px}.top{background:linear-gradient(135deg,#131A2B,#0B0F1A);border:1px solid rgba(56,189,248,.28);border-radius:22px;padding:18px;margin-bottom:18px}.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.nav img{height:46px;max-width:205px;object-fit:contain}.vip{background:rgba(245,158,11,.15);color:#FBBF24;border:1px solid rgba(245,158,11,.45);padding:8px 13px;border-radius:99px;font-size:11px;font-weight:800;text-decoration:none}.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px;align-items:center}.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dual img{width:100%;height:215px;object-fit:cover;border-radius:14px;border:1px solid rgba(245,158,11,.35)}h1{font-family:Cinzel,serif;font-size:28px;line-height:1.18;margin:8px 0}.sub{color:#94A3B8;font-size:13.5px;line-height:1.55}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.kpi{background:#090D16;border:1px solid #1E293B;padding:10px;border-radius:12px}.kpi b{color:#38BDF8;font-size:19px;display:block}.kpi span{font-size:11px;color:#94A3B8}.sec{margin-top:24px}.sec h2{font-family:Cinzel,serif;font-size:22px;color:#FBBF24;margin-bottom:12px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{background:#121826;color:#CBD5E1;border:1px solid #1E293B;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.pill.sm{padding:6px 11px;font-size:11px}.pill.on{background:linear-gradient(135deg,#F59E0B,#D97706);color:#090D16;border-color:#F59E0B}.sgrid,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.scard,.step,.loc{background:#111726;border:1px solid #1E293B;border-radius:16px;padding:16px}.scard{cursor:pointer}.scard.picked{border-color:#38BDF8;box-shadow:0 0 0 1px #38BDF8}.stop{display:flex;justify-content:space-between;margin-bottom:6px}.scat,.sfoot,.sbody span{font-size:11px;color:#38BDF8;font-weight:700}.spr,.sbody h4{color:#FBBF24;font-weight:800;font-size:15px}.scard h3{font-size:16px;font-weight:700;margin:4px 0}.scard p,.sbody p{font-size:12.5px;color:#94A3B8;line-height:1.45}.step{padding:0;overflow:hidden}.step img{width:100%;height:125px;object-fit:cover}.sbody{padding:12px}.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.gal img{width:100%;height:125px;object-fit:cover;border-radius:12px;border:1px solid #1E293B}.loc{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.loc a{background:rgba(56,189,248,.15);color:#38BDF8;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700}.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(9,13,22,.96);border-top:1px solid #F59E0B;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:90}.dock small{display:block;color:#94A3B8;font-size:10px}.dock b{color:#FBBF24;font-size:14px}.wabtn{background:linear-gradient(135deg,#F59E0B,#D97706);color:#090D16;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:800;font-size:13px}",
+            f'<div class="wrap"><div class="top"><div class="nav"><img src="../assets/logo.svg?v=8" alt="{eb}"><a class="vip" href="tel:+{phone}">CALL {html.escape(phone[-10:])}</a></div><div class="hgrid"><div class="dual"><img src="{hero_img}" alt="Car"><img src="{bike_img}" alt="Bike"></div><div><small style="color:#38BDF8;font-weight:800;letter-spacing:1.5px">APEX CONFIGURATOR • CAR &amp; BIKE STUDIO</small><h1>Build Your Custom Detailing Package at {eb}.</h1><p class="sub">Combine paint correction, interior spa, bike detailing &amp; 9H ceramic protection in {ec}.</p><div class="kpis">{kpi_h}</div></div></div></div><div class="sec"><h2>Custom Package Builder</h2><div id="veh-bar" class="bar"></div><div id="cat-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><h2>4-Step Precision Workflow</h2><div class="steps">{steps_h}</div></div><div class="sec"><h2>Showroom Bay Showcase</h2><div class="gal">{gal_h}</div></div><div class="loc"><div><b style="color:#FBBF24">{eb}</b><p style="font-size:12px;color:#94A3B8;margin-top:4px">{ec} • Mon–Sun 9:00 AM – 8:00 PM</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>PACKAGE TOTAL</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Lock Package on WhatsApp →</a></div>'),
+    }
 
-def inject_tpl(tpl_path, cfg, active, bname, font_name, font_stack):
-    stem = tpl_path.stem.lower()
-    found = next((p for p in Path(".").rglob("*") if p.is_file() and "demos" not in p.parts and ".git" not in p.parts and stem in p.name.lower()), None)
-    if not found: raise FileNotFoundError(f"Missing {tpl_path}")
-    raw = found.read_text(encoding="utf-8")
-    j = json.dumps(cfg, indent=2, ensure_ascii=False).replace("</script>", "<\\/script>")
-    out = re.sub(r'(<script id="site-config" type="application/json">)[\s\S]*?(</script>)', lambda m: m.group(1) + "\n" + j + "\n" + m.group(2), raw, count=1)
-    ac = cfg["accent"]
-    gfont = f'<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family={font_name.replace(" ", "+")}:wght@600;700&display=swap" rel="stylesheet"><style id="brand-archetype-css">:root{{--accent:{ac};}}h1,h2,.hero-title{{font-family:"{font_name}",{font_stack}!important;letter-spacing:-0.01em;}}</style>'
-    out = re.sub(r"</head>", lambda m: gfont + "\n" + m.group(0), out, count=1, flags=re.IGNORECASE)
-    pills = "".join(f'<span style="background:{ac};color:#05080d;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px;">{l}</span>' if f == active else f'<a href="../{f}/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22);">{l}</a>' for f, _, l, *_ in BRAND_ARCHETYPES)
-    bar = f'<div style="position:sticky;top:0;z-index:999;background:rgba(5,8,13,.94);backdrop-filter:blur(10px);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,system-ui,sans-serif;"><span style="color:{ac};font-size:11px;font-weight:800;letter-spacing:.04em;">{html.escape(bname.upper())}</span>{pills}</div>'
-    return re.sub(r"(<body\b[^>]*>)", lambda m: m.group(1) + "\n" + bar, out, count=1, flags=re.IGNORECASE)
-
-def build_client(lead, registry):
-    bname, cat = lead["business_name"].strip(), lead.get("category", "car_detailing")
-    slug = slugify(bname)
-    city = "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah" if slug == "drive-shine" else lead.get("city_area", "Howrah, Kolkata").strip()
-    digits = clean_phone(lead["phone"]) or "916292070697"
-    label, _, accs, default_imgs, kpis, srvs = N.get(cat, N["local_service"])
-    media = resolve_media(slug, default_imgs)
-    trio = ai_brand_trio(bname, label, city)
-    srv_objs = [{"id": i, "cat": c, "title": t, "dur": d, "price": p, "desc": ds} for i, (c, t, d, p, ds) in enumerate(srvs, 1)]
+    tabs = [("professional", "1. Obsidian Atelier"), ("expert", "2. Daylight Studio"), ("world-class", "3. Apex Configurator")]
     out_dir = Path("demos") / slug
-    keys = ["editorial", "bento", "showcase"]
-    hero_picks = [media["hero"], media["story"], media["mobile"]]
-    for i, (folder, tpl, _, fname, fstack, _) in enumerate(BRAND_ARCHETYPES):
-        head, sub, tag = trio[keys[i]]
-        cfg = {"name": bname, "tag": tag, "headline": head, "sub": sub, "city": city, "phone": digits, "accent": accs[i], "heroImg": hero_picks[i], "storyImg": media["story"], "beforeImg": media["before"], "gallery": media["gallery"], "logo": media["logo"], "kpis": kpis, "services": srv_objs}
-        dest = out_dir / folder; dest.mkdir(parents=True, exist_ok=True)
-        (dest / "index.html").write_text(inject_tpl(Path(tpl), cfg, folder, bname, fname, fstack), encoding="utf-8")
-    eb, ec = html.escape(bname), html.escape(city)
-    preview_img = media["hero"].replace("../assets/", "assets/") if media["hero"].startswith("../assets/") else media["hero"]
-    cards_html = "".join(f'<div class="c" style="border-top:3px solid {accs[i]}"><small style="color:{accs[i]};font-weight:800">{html.escape(sub_lbl)}</small><h3>{html.escape(lbl)}</h3><p style="color:#94a3b8;font-size:13px">{html.escape(trio[keys[i]][0])}</p><a href="{fld}/" style="background:{accs[i]}">Experience {html.escape(lbl.split("•")[-1].strip())} →</a></div>' for i, (fld, _, lbl, _, _, sub_lbl) in enumerate(BRAND_ARCHETYPES))
-    (out_dir / "index.html").write_text(f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — 3 Brand Experiences</title><style>body{{font-family:Inter,system-ui,sans-serif;background:#06080d;color:#f8fafc;padding:24px 16px;max-width:860px;margin:0 auto}}.hero{{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-bottom:18px;border:1px solid rgba(255,255,255,.12)}}.g{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}}.c{{background:#0e131f;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px}}a{{display:block;text-align:center;margin-top:14px;padding:11px;border-radius:10px;color:#05080d;font-weight:800;text-decoration:none;font-size:13px}}</style></head><body><img class="hero" src="{html.escape(preview_img)}" alt="{eb}"><h1>{eb}</h1><p style="color:#94a3b8;font-size:14px">{ec} • 3 Distinct World-Class Brand Identities</p><div class="g">{cards_html}</div></body></html>', encoding="utf-8")
-    registry[:] = [r for r in registry if r.get("slug") != slug]
-    registry.append({"slug": slug, "business_name": bname, "category": cat, "city_area": city, "phone": digits, "updated": datetime.now(timezone.utc).strftime("%d %b %Y")})
+    for fld, (ac, fonts, css, body) in themes.items():
+        links = "".join(f'<span style="background:{ac};color:#06070A;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px">{l}</span>' if f == fld else f'<a href="../{f}/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">{l}</a>' for f, l in tabs)
+        bar = f'<div style="position:sticky;top:0;z-index:999;background:rgba(6,7,10,.95);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,sans-serif"><span style="color:{ac};font-size:11px;font-weight:800">{eb.upper()}</span>{links}</div>'
+        page = f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — {html.escape(label)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="{fonts}" rel="stylesheet"><style>{css}</style></head><body>{bar}{body}<script id="site-config" type="application/json">{cfg_j}</script><script>{SHARED_JS}</script></body></html>'
+        dest = out_dir / fld; dest.mkdir(parents=True, exist_ok=True)
+        (dest / "index.html").write_text(page, encoding="utf-8")
+        assert len(page) > 9000, f"QA FAIL: {fld}"
+        print(f"QA PASS: demos/{slug}/{fld}/index.html ({len(page)} bytes)", flush=True)
+
+    (out_dir / "index.html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — 3 Brand Identities</title><style>*{{box-sizing:border-box;margin:0;padding:0}}body{{background:#06070A;color:#F8FAFC;font-family:Inter,sans-serif;padding:22px 16px;max-width:900px;margin:0 auto}}.top{{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}}.top img{{height:48px}}.hero{{width:100%;height:220px;object-fit:cover;border-radius:18px;border:1px solid rgba(212,175,106,.3);margin-bottom:18px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}}.card{{background:#0E121B;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px}}.card a{{display:block;text-align:center;margin-top:14px;padding:11px;border-radius:10px;font-weight:800;text-decoration:none;font-size:13px;color:#06070A}}</style></head><body><div class="top"><img src="assets/logo.svg?v=8" alt="{eb}"><span style="color:#D4AF6A;font-size:12px;font-weight:700">3 WORLD-CLASS BRANDS</span></div><img class="hero" src="assets/hero-bay.jpg" onerror="this.src=\'{hero_img}\'" alt="{eb}"><h1>{eb}</h1><p style="color:#94A3B8;font-size:13px;margin:6px 0 16px">{ec}</p><div class="grid"><div class="card" style="border-top:3px solid #D4AF6A"><small style="color:#D4AF6A;font-weight:800">BRAND 1 • DARK LUXURY</small><h3 style="margin:6px 0">Obsidian Atelier Noir</h3><p style="color:#94A3B8;font-size:13px">Rolls-Royce inspired champagne gold &amp; obsidian editorial layout.</p><a href="professional/" style="background:#D4AF6A">Open Brand 1 →</a></div><div class="card" style="border-top:3px solid #4ADE80"><small style="color:#4ADE80;font-weight:800">BRAND 2 • DAYLIGHT STUDIO</small><h3 style="margin:6px 0">Architectural Ivory Studio</h3><p style="color:#94A3B8;font-size:13px">Clean ivory daylight layout with instant vehicle quote bar.</p><a href="expert/" style="background:#4ADE80">Open Brand 2 →</a></div><div class="card" style="border-top:3px solid #38BDF8"><small style="color:#38BDF8;font-weight:800">BRAND 3 • PERFORMANCE</small><h3 style="margin:6px 0">Apex Carbon Configurator</h3><p style="color:#94A3B8;font-size:13px">Dual car+bike hero, category filters &amp; multi-service package builder.</p><a href="world-class/" style="background:#38BDF8">Open Brand 3 →</a></div></div></body></html>', encoding="utf-8")
+    reg[:] = [r for r in reg if r.get("slug") != slug]
+    reg.append({"slug": slug, "business_name": biz, "category": cat, "city_area": city, "phone": phone, "updated": datetime.now(timezone.utc).strftime("%d %b %Y")})
 
 def main():
     ap = argparse.ArgumentParser()
@@ -196,17 +125,11 @@ def main():
     args = ap.parse_args()
     Path("data").mkdir(exist_ok=True); reg_p = Path("data/demos_registry.json")
     reg = json.loads(reg_p.read_text(encoding="utf-8")) if reg_p.exists() else []
-    repo = os.getenv("GITHUB_REPOSITORY", "officialsahil925-stack/live-biz-demos")
-    built = 0
-    if args.mode == "auto_hunt":
-        for ld in hunt_leads(args.category, args.city_area, {r.get("slug") for r in reg}, max(1, min(5, args.batch_size))):
-            build_client(ld, reg); built += 1
-    elif args.mode == "single_client":
-        build_client({"business_name": args.business_name.strip() or "Drive & Shine", "category": args.category, "city_area": args.city_area, "phone": args.phone.strip() or "6292070697"}, reg); built = 1
+    build_client(args.business_name.strip() or "Drive & Shine", args.category, args.city_area, args.phone, reg)
     reg_p.write_text(json.dumps(reg, indent=2), encoding="utf-8")
-    cards = "".join(f'<div class="c"><small style="color:#d4af6a;font-weight:700">{html.escape(r.get("category","").upper())}</small><h3 style="margin:4px 0">{html.escape(r["business_name"])}</h3><p style="color:#94a3b8;font-size:13px">{html.escape(r["city_area"])}</p><div class="r"><a href="demos/{r["slug"]}/professional/">1. Atelier</a><a href="demos/{r["slug"]}/expert/">2. Precision</a><a class="h" href="demos/{r["slug"]}/world-class/">3. Flagship</a></div></div>' for r in reversed(reg))
-    Path("index.html").write_text(f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multi-Brand Studio Demos</title><style>body{{font-family:Inter,system-ui,sans-serif;background:#06080d;color:#f8fafc;padding:22px 16px;max-width:840px;margin:0 auto}}.t{{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}}.run{{background:#d4af6a;color:#05080d;padding:8px 13px;border-radius:9px;text-decoration:none;font-weight:800;font-size:12px}}.c{{background:#0e131f;border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:15px;margin-bottom:12px}}.r{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}}.r a{{text-align:center;padding:9px 5px;border-radius:8px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;font-size:12px;font-weight:700}}.r a.h{{background:#d4af6a;color:#05080d}}</style></head><body><div class="t"><h2>Multi-Brand Studio Demos</h2><a class="run" href="https://github.com/{repo}/actions" target="_blank">⚡ Run Builder</a></div>{cards}</body></html>', encoding="utf-8")
-    print(f"SUCCESS | Built {built} client(s) with 3 distinct world-class brand identities.")
+    cards = "".join(f'<div class="c"><small style="color:#D4AF6A;font-weight:800">{html.escape(r.get("category","").upper())}</small><h3 style="margin:4px 0">{html.escape(r["business_name"])}</h3><p style="color:#94A3B8;font-size:13px">{html.escape(r["city_area"])}</p><div class="r"><a href="demos/{r["slug"]}/professional/">1. Atelier</a><a href="demos/{r["slug"]}/expert/">2. Daylight</a><a class="h" href="demos/{r["slug"]}/world-class/">3. Apex</a></div></div>' for r in reversed(reg))
+    Path("index.html").write_text(f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Biz Demos</title><style>body{{font-family:Inter,sans-serif;background:#06070A;color:#F8FAFC;padding:22px 16px;max-width:860px;margin:0 auto}}.c{{background:#0E121B;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;margin-bottom:12px}}.r{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}}.r a{{text-align:center;padding:10px 6px;border-radius:9px;background:rgba(255,255,255,.08);color:#FFF;text-decoration:none;font-size:12px;font-weight:700}}.r a.h{{background:#D4AF6A;color:#06070A}}</style></head><body><h2 style="margin-bottom:16px">Live Brand Studio Demos</h2>{cards}</body></html>', encoding="utf-8")
+    print("SUCCESS | 3 World-Class Brand Sites Built.", flush=True)
 
 if __name__ == "__main__":
     main()
