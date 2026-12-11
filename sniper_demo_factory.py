@@ -1,4 +1,4 @@
-import argparse, html, json, os, re
+import argparse, html, json, os, re, shutil
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -26,49 +26,49 @@ CATALOG = {
          {"id": 6, "cat": "Concierge", "title": "Private Video Showroom Tour", "dur": "From Home", "price": 0, "desc": "Preview newest collections and weight tags on live video call."}]),
 }
 
-CORE_CSS = """
+LUX_CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:var(--bf);padding-bottom:92px;overflow-x:hidden}
-.hud-bar{position:fixed;top:0;left:0;height:2.5px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:1100;transition:width .08s linear}
+.hud-bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:1100;transition:width .08s linear}
 .sw{position:sticky;top:0;z-index:1000;background:rgba(5,6,10,.92);backdrop-filter:blur(14px);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.1);font-family:Inter,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:18px 16px}
 .nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px;border-bottom:1px solid var(--line)}
-.crest{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
-.crest svg{width:42px;height:42px;flex-shrink:0}
-.hex-path{stroke-dasharray:180;stroke-dashoffset:180;animation:drawHex 1.4s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes drawHex{to{stroke-dashoffset:0}}
-.c-title{font-family:var(--hf);font-weight:700;font-size:19px;letter-spacing:.08em;display:block;line-height:1.1}
-.c-sub{font-size:9.5px;letter-spacing:.22em;color:var(--ac);font-weight:700;text-transform:uppercase}
-.cta-top{border:1px solid var(--ac);color:var(--ac);padding:8px 14px;border-radius:99px;text-decoration:none;font-size:11.5px;font-weight:700;transition:transform .15s}
-.cta-top:active,.pill:active,.scard:active,.wabtn:active{transform:scale(.97)}
+.brand-logo{position:relative;display:inline-flex;align-items:center;overflow:hidden;border-radius:10px}
+.brand-logo img{height:50px;max-width:215px;object-fit:contain;display:block;animation:logoFloat 4.5s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.cta-top{border:1px solid var(--ac);color:var(--ac);padding:8px 14px;border-radius:99px;text-decoration:none;font-size:11.5px;font-weight:700;transition:transform .18s}
+.cta-top:active,.pill:active,.scard:active,.wabtn:active{transform:scale(.96)}
 .tele{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.tele b{color:var(--ac)}
 h1{font-family:var(--hf);font-size:clamp(2.1rem,5.8vw,3.7rem);line-height:1.08;letter-spacing:-.02em;margin:8px 0 12px}
 .sub{color:var(--muted);font-size:14.5px;line-height:1.62;max-width:660px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{font-family:var(--hf);font-size:23px;color:var(--ac);display:block}
+.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .sec{margin-top:34px}
 .sec-tag{font-size:10.5px;letter-spacing:.22em;color:var(--ac);font-weight:800;text-transform:uppercase;display:block;margin-bottom:4px}
 .sec h2{font-family:var(--hf);font-size:clamp(1.55rem,4vw,2.2rem);margin-bottom:14px}
-.glow-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .25s,transform .25s}
-.glow-card::before{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),var(--glow),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
-.glow-card:hover::before{opacity:1}
+.tilt-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transform-style:preserve-3d;transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .25s}
+.tilt-card::before{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),var(--glow),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.tilt-card:hover::before{opacity:1}
 .j-wrap{position:relative;padding-left:26px;display:grid;gap:14px}
 .j-rail{position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .j-fill{width:100%;height:0;background:linear-gradient(180deg,var(--ac),var(--ac2));transition:height .2s ease-out}
 .j-node{padding:15px 16px}
 .j-dot{position:absolute;left:-23px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--ac);box-shadow:0 0 12px var(--ac)}
-.j-grid{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center}
-.j-grid img{width:92px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.j-grid{display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center}
+.j-grid img{width:96px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .j-ch{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--ac);text-transform:uppercase}
 .j-node h3{font-family:var(--hf);font-size:19px;margin:3px 0}
 .j-node p{font-size:12.5px;color:var(--muted);line-height:1.45}
-.ba-box{position:relative;height:255px;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none}
+.ba-box{position:relative;height:260px;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none}
 .ba-box img{width:100%;height:100%;object-fit:cover;display:block}
 .ba-before{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
-.ba-tag{position:absolute;top:12px;background:rgba(5,6,10,.84);color:#F5F3EF;font-size:10px;font-weight:800;letter-spacing:.1em;padding:5px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
+.ba-tag{position:absolute;top:12px;background:rgba(5,6,10,.84);color:#F5F3EF;font-size:10px;font-weight:800;letter-spacing:.1em;padding:5px 10px;border-radius:6px}
 .ba-tag.l{left:12px}.ba-tag.r{right:12px;color:var(--ac)}
 .ba-knob{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);transform:translateX(-50%)}
-.ba-knob span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ac);color:#05060A;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.ba-knob span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ac);color:#05060A;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
 .xray{display:grid;gap:8px}
 .xlayer{padding:13px 15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .xlayer.on{border-color:var(--ac)}
@@ -86,6 +86,9 @@ h1{font-family:var(--hf);font-size:clamp(2.1rem,5.8vw,3.7rem);line-height:1.08;l
 .scard h3{font-family:var(--hf);font-size:19px;margin:4px 0}
 .scard p,.rev p{font-size:13px;color:var(--muted);line-height:1.48}
 .sfoot{margin-top:10px;font-size:11px;font-weight:800}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.gal img{width:100%;height:130px;object-fit:cover;border-radius:14px;border:1px solid var(--line);transition:transform .35s ease}
+.gal img:hover{transform:scale(1.03)}
 .rev{padding:16px}.rev span{display:block;margin-top:8px;font-size:11px;font-weight:700}
 .faqs details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:8px}
 .faqs summary{font-weight:700;font-size:13.5px;cursor:pointer}
@@ -96,11 +99,11 @@ h1{font-family:var(--hf);font-size:clamp(2.1rem,5.8vw,3.7rem);line-height:1.08;l
 .dock small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em}
 .dock b{color:var(--ac);font-size:14.5px}
 .wabtn{background:var(--ac);color:#05060A;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:800;font-size:13px}
-[data-rev]{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+[data-rev]{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
 [data-rev].vis{opacity:1;transform:none}
 """
 
-CORE_JS = r"""
+LUX_JS = r"""
 const CFG = JSON.parse(document.getElementById('site-config').textContent);
 const isAuto = /detail|car|bike|auto/i.test(CFG.cat);
 const VEHS = isAuto ? [['Bike / Scooter', 0.65], ['Hatchback', 1.0], ['Sedan', 1.15], ['SUV / Luxury', 1.35]] : [['Standard', 1.0]];
@@ -122,15 +125,33 @@ function onScroll() {
 }
 window.addEventListener('scroll', onScroll, {passive: true});
 
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); }), {threshold: 0.08});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('vis');
+  e.target.querySelectorAll('[data-count]').forEach(el => {
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const end = parseInt(el.dataset.count, 10), suf = el.dataset.suf || '', t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / 1100);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN') + suf;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}), {threshold: 0.08});
 document.querySelectorAll('[data-rev]').forEach(el => io.observe(el));
 
-document.querySelectorAll('.glow-card').forEach(c => {
+document.querySelectorAll('.tilt-card').forEach(c => {
   c.addEventListener('pointermove', e => {
     const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    c.style.setProperty('--mx', x + 'px');
+    c.style.setProperty('--my', y + 'px');
+    const rx = ((y / r.height) - 0.5) * -4, ry = ((x / r.width) - 0.5) * 4;
+    c.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
   });
+  c.addEventListener('pointerleave', () => { c.style.transform = ''; });
 });
 
 (function initIST() {
@@ -169,7 +190,7 @@ function renderAll() {
   if (sg) {
     sg.innerHTML = CFG.services.map(s => {
       const p = priceFor(s.price), on = picked.has(s.id);
-      return `<div class="scard glow-card ${on?'picked':''}" onclick="togSrv(${s.id})">
+      return `<div class="scard tilt-card ${on?'picked':''}" onclick="togSrv(${s.id})">
         <div class="stop"><span>${s.cat} • ${s.dur}</span><b>${p>0 ? '₹'+p.toLocaleString('en-IN') : 'Custom Quote'}</b></div>
         <h3>${s.title}</h3><p>${s.desc}</p>
         <div class="sfoot">${on ? '✓ Selected in Package' : '+ Tap to Add'}</div>
@@ -190,9 +211,19 @@ window.togSrv = id => { if (picked.has(id) && picked.size > 1) picked.delete(id)
 renderAll(); onScroll();
 """
 
-def crest_html(biz, tag):
-    ini = html.escape("".join(w[0] for w in biz.split()[:2]).upper() or "DS")
-    return f'<a href="#top" class="crest"><svg viewBox="0 0 64 64" fill="none"><polygon class="hex-path" points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="var(--ac)" stroke-width="2.5"/><polygon points="32,12 49,22 49,42 32,52 15,42 15,22" stroke="var(--ac)" stroke-opacity=".35" stroke-width="1"/><text x="32" y="37" text-anchor="middle" fill="var(--ac)" font-family="Georgia,serif" font-weight="700" font-size="16">{ini}</text></svg><div><span class="c-title">{html.escape(biz.upper())}</span><span class="c-sub">{html.escape(tag)}</span></div></a>'
+def sync_real_logo(slug):
+    # Find user's actual logo.svg anywhere in repo (prioritizing shortest path / root / drive-shine)
+    found = sorted([p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80], key=lambda p: len(str(p)))
+    for d in [Path("demos") / slug / "assets", Path(slug) / "assets"]:
+        d.mkdir(parents=True, exist_ok=True)
+        dest = d / "logo.svg"
+        if found and found[0].resolve() != dest.resolve():
+            shutil.copy2(found[0], dest)
+
+def logo_tag(biz, dark_bg=True):
+    eb = html.escape(biz)
+    bg_pill = "" if dark_bg else "background:#090B10;padding:6px 11px;border-radius:10px;"
+    return f'<a href="#top" class="brand-logo" style="{bg_pill}"><img src="../assets/logo.svg?v=10" alt="{eb}" onerror="this.outerHTML=\'<b style=color:#D4AF6A;font-size:18px>{eb}</b>\'"></a>'
 
 def build_client(biz, cat, city, raw_phone, reg):
     slug = re.sub(r"[^a-z0-9]+", "-", biz.lower()).strip("-") or "drive-shine"
@@ -200,30 +231,43 @@ def build_client(biz, cat, city, raw_phone, reg):
         city = "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113"
     digits = re.sub(r"\D+", "", raw_phone or "6292070697")
     phone = digits if digits.startswith("91") else "91" + digits[-10:]
+    sync_real_logo(slug)
+
     label, def_imgs, services = CATALOG.get(cat, CATALOG["car_detailing"])
     adir = Path("demos") / slug / "assets"
-    pick = lambda fn, fb: f"../assets/{fn}" if (adir / fn).exists() and (adir / fn).stat().st_size > 5000 else fb
-    hero_img, cabin_img, bike_img = pick("hero-bay.jpg", def_imgs[0]), pick("car-bay.jpg", def_imgs[1]), pick("bike-bay.jpg", def_imgs[2])
+    sdir = Path(slug) / "assets"
+    def pick(fn, fb):
+        if (adir / fn).exists() and (adir / fn).stat().st_size > 5000: return f"../assets/{fn}?v=10"
+        if (sdir / fn).exists() and (sdir / fn).stat().st_size > 5000:
+            shutil.copy2(sdir / fn, adir / fn)
+            return f"../assets/{fn}?v=10"
+        return fb
+
+    hero_img = pick("hero-bay.jpg", def_imgs[0])
+    cabin_img = pick("car-bay.jpg", def_imgs[1])
+    bike_img = pick("bike-bay.jpg", def_imgs[2])
     raw_img = pick("step-1-inspect.jpg", cabin_img)
     eb, ec = html.escape(biz), html.escape(city)
     map_u = f"https://www.google.com/maps/search/?api=1&query={requests.utils.quote(biz + ' ' + city)}"
     cfg_j = json.dumps({"name": biz, "cat": cat, "city": city, "phone": phone, "services": services}, ensure_ascii=False).replace("</script>", "<\\/script>")
 
+    stats_h = '<div class="stats" data-rev><div class="stat"><b data-count="1200" data-suf="+">1,200+</b><span>Vehicles Restored</span></div><div class="stat"><b data-count="9" data-suf="H">9H</b><span>Ceramic Hardness</span></div><div class="stat"><b data-count="100" data-suf="%">100%</b><span>Swirl-Free Check</span></div></div>'
+
     chapters = [
         ("CHAPTER 01 • GENESIS", "Built for Howrah's Roads & Climate", "Dust, hard water, and harsh sun dull factory clear coats fast. We built a dedicated dry-bay studio in Balitikuri to restore showroom depth.", hero_img),
-        ("CHAPTER 02 • DIAGNOSTICS", "LED Swirl & Clear-Coat Mapping", "Every car and bike enters under high-CRI linear inspection lights to map oxidation, micro-scratches, and trim sensitivity before a pad touches paint.", pick("step-1-inspect.jpg", hero_img)),
+        ("CHAPTER 02 • DIAGNOSTICS", "LED Swirl & Clear-Coat Mapping", "Every car and bike enters under high-CRI linear inspection lights to map oxidation and micro-scratches before a pad touches paint.", pick("step-1-inspect.jpg", hero_img)),
         ("CHAPTER 03 • CALIBRATION", "Zero-Haze Multi-Stage Correction", "Edges and rubber trims are masked cleanly while calibrated rotary and dual-action machines level defects using 3M and Waxpol-grade compounds.", pick("step-3-polish.jpg", bike_img)),
         ("CHAPTER 04 • CABIN SANCTUARY", "Deep Extraction & Matte Restoration", "Seats, roof-liners, and AC vents undergo deep vacuum extraction and anti-bacterial steam care without greasy dashboard shine.", cabin_img),
-        ("CHAPTER 05 • HANDOVER RITUAL", "9H Hydrophobic Lock & Daylight Check", "Sealed with carnauba, Teflon, or 9H ceramic/graphene protection and inspected in open Howrah sunlight before keys return to you.", pick("step-4-handover.jpg", hero_img)),
+        ("CHAPTER 05 • HANDOVER RITUAL", "9H Hydrophobic Lock & Daylight Check", "Sealed with carnauba, Teflon, or 9H ceramic protection and inspected in open Howrah sunlight before keys return to you.", pick("step-4-handover.jpg", hero_img)),
     ]
     journey_h = '<div id="j-track" class="j-wrap"><div class="j-rail"><div id="j-fill" class="j-fill"></div></div>' + "".join(
-        f'<div class="j-node glow-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">{c[0]}</span><h3>{c[1]}</h3><p>{c[2]}</p></div><img src="{c[3]}" alt="{c[1]}" loading="lazy"></div></div>' for c in chapters
+        f'<div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">{c[0]}</span><h3>{c[1]}</h3><p>{c[2]}</p></div><img src="{c[3]}" alt="{c[1]}" loading="lazy"></div></div>' for c in chapters
     ) + "</div>"
 
     slider_h = f'<div class="ba-box" data-rev id="ba-box"><img src="{hero_img}" alt="Mirror Gloss"><div class="ba-before"><img src="{raw_img}" alt="Raw Paint" style="filter:contrast(.76) brightness(.8) saturate(.6)"></div><span class="ba-tag l">BEFORE</span><span class="ba-tag r">AFTER MIRROR</span><div class="ba-knob" style="left:50%"><span>↔</span></div></div><p id="ba-pct" style="font-size:11px;letter-spacing:.12em;color:var(--muted);margin-top:8px;font-weight:700">50% RAW HAZE  |  50% MIRROR GLOSS</p>'
 
     xray_h = '<div class="xray" data-rev>' + "".join(
-        f'<div class="xlayer glow-card {"on" if i==0 else ""}" onclick="setXray({i})"><div><b>{t}</b><small>{d}</small></div><span class="xbadge">{b}</span></div>'
+        f'<div class="xlayer tilt-card {"on" if i==0 else ""}" onclick="setXray({i})"><div><b>{t}</b><small>{d}</small></div><span class="xbadge">{b}</span></div>'
         for i, (t, d, b) in enumerate([
             ("Layer 01 • Hydrophobic Topcoat", "115° water-beading contact angle repels monsoon mud & hard-water spots.", "SELF-CLEANING"),
             ("Layer 02 • 9H Ceramic / Graphene Matrix", "Cross-linked thermal & UV barrier preventing oxidation and fading.", "9H HARDNESS"),
@@ -232,34 +276,38 @@ def build_client(biz, cat, city, raw_phone, reg):
         ])
     ) + "</div>"
 
-    revs_h = '<div class="revs" data-rev><div class="rev glow-card"><b>★★★★★</b><p>"Swirl marks completely gone on my black Creta. Looks deeper than showroom delivery."</p><span>— Arindam S., Santragachi</span></div><div class="rev glow-card"><b>★★★★★</b><p>"Honest inspection and zero water mess. Interior deep clean made the cabin smell brand new."</p><span>— Tanmoy M., Liluah</span></div><div class="rev glow-card"><b>★★★★★</b><p>"Got my Royal Enfield tank polished &amp; coated — mirror reflection in Howrah sunlight."</p><span>— Imran K., Bankra</span></div></div>'
+    gal_imgs = [pick(f, "") for f in ("hero-bay.jpg", "car-bay.jpg", "bike-bay.jpg", "step-1-inspect.jpg", "step-2-mask.jpg", "step-3-polish.jpg", "step-4-handover.jpg")]
+    gal_imgs = [g for g in gal_imgs if g] or list(def_imgs)
+    gal_h = '<div class="gal" data-rev>' + "".join(f'<img src="{u}" alt="{eb}" loading="lazy">' for u in gal_imgs[:6]) + "</div>"
+
+    revs_h = '<div class="revs" data-rev><div class="rev tilt-card"><b>★★★★★</b><p>"Swirl marks completely gone on my black Creta. Looks deeper than showroom delivery."</p><span>— Arindam S., Santragachi</span></div><div class="rev tilt-card"><b>★★★★★</b><p>"Honest inspection and zero water mess. Interior deep clean made the cabin smell brand new."</p><span>— Tanmoy M., Liluah</span></div><div class="rev tilt-card"><b>★★★★★</b><p>"Got my Royal Enfield tank polished &amp; coated — mirror reflection in Howrah sunlight."</p><span>— Imran K., Bankra</span></div></div>'
 
     faqs_h = '<div class="faqs" data-rev><details open><summary>How long does 3-step machine polishing take?</summary><p>Typically 2.5 to 3.5 hours depending on paint oxidation and vehicle size, with same-day handover.</p></details><details><summary>Is machine rubbing safe for factory clear coat?</summary><p>Yes. We inspect paint condition first and use calibrated dual-action pads so clear-coat thickness stays protected.</p></details><details><summary>Do you service both cars and bikes in Balitikuri?</summary><p>Yes, we service bikes, scooters, hatchbacks, sedans, and SUVs daily from 9:00 AM to 8:00 PM IST.</p></details></div>'
 
     tabs = [("professional", "1. 2060 Atelier"), ("expert", "2. Daylight Lab"), ("world-class", "3. Apex Flagship")]
     specs = {
-        "professional": ("#D4AF6A", ":root{--bg:#06070A;--card:#0C0F17;--ink:#F5F3EF;--muted:#9CA3AF;--line:rgba(212,175,106,.24);--ac:#D4AF6A;--ac2:#F59E0B;--glow:rgba(212,175,106,.14);--dock:rgba(6,7,10,.95);--hf:'Cormorant Garamond',serif;--bf:Inter,sans-serif}",
+        "professional": ("#D4AF6A", ":root{--bg:#06070A;--card:#0C0F17;--ink:#F5F3EF;--muted:#9CA3AF;--line:rgba(212,175,106,.24);--ac:#D4AF6A;--ac2:#F59E0B;--glow:rgba(212,175,106,.16);--dock:rgba(6,7,10,.95);--hf:'Cormorant Garamond',serif;--bf:Inter,sans-serif}",
             "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap",
-            f'<div id="top" style="min-height:430px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(6,7,9,.76),rgba(6,7,9,.98)),url(\'{hero_img}\') center/cover"><div class="nav">{crest_html(biz, "2060 Obsidian Atelier")}<a class="cta-top" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div style="max-width:760px;margin:24px auto 8px"><div class="tele"><span data-ist></span><span>• 22.6167° N, 88.3036° E</span></div><h1>Architectural Mirror Depth &amp; Bespoke Paint Craft.</h1><p class="sub">{eb} — {ec}. Precision swirl removal, cabin extraction, and 9H ceramic protection.</p></div></div><div class="wrap"><div class="sec"><span class="sec-tag">01 • THE ORIGIN &amp; CRAFT</span><h2>Our 5-Stage Brand Journey</h2>{journey_h}</div><div class="sec"><span class="sec-tag">02 • OPTICAL VERIFICATION</span><h2>Before &amp; After Gloss Lens</h2>{slider_h}</div><div class="sec"><span class="sec-tag">03 • BESPOKE MENU</span><h2>Select Vehicle &amp; Treatment</h2><div id="veh-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">04 • HOWRAH PROOF</span><h2>Client Impressions</h2>{revs_h}</div><div class="loc glow-card"><div><b style="color:var(--ac)">{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>ATELIER ESTIMATE</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Book Concierge →</a></div>'),
-        "expert": ("#B45309", ":root{--bg:#F8F8F6;--card:#FFFFFF;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--ac:#B45309;--ac2:#0F172A;--glow:rgba(180,83,9,.1);--dock:rgba(255,255,255,.96);--hf:'Plus Jakarta Sans',sans-serif;--bf:'Plus Jakarta Sans',sans-serif}",
+            f'<div id="top" style="min-height:440px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(6,7,9,.74),rgba(6,7,9,.98)),url(\'{hero_img}\') center/cover"><div class="nav">{logo_tag(biz, True)}<a class="cta-top" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div style="max-width:760px;margin:22px auto 6px"><div class="tele"><span data-ist></span><span>• 22.6167° N, 88.3036° E</span></div><h1>Architectural Mirror Depth &amp; Bespoke Paint Craft.</h1><p class="sub">{eb} — {ec}. Precision swirl removal, cabin extraction, and 9H ceramic protection.</p>{stats_h}</div></div><div class="wrap"><div class="sec"><span class="sec-tag">01 • THE ORIGIN &amp; CRAFT</span><h2>Our 5-Stage Brand Journey</h2>{journey_h}</div><div class="sec"><span class="sec-tag">02 • OPTICAL VERIFICATION</span><h2>Before &amp; After Gloss Lens</h2>{slider_h}</div><div class="sec"><span class="sec-tag">03 • BESPOKE MENU</span><h2>Select Vehicle &amp; Treatment</h2><div id="veh-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">04 • HOWRAH PROOF</span><h2>Client Impressions</h2>{revs_h}</div><div class="loc tilt-card"><div><b style="color:var(--ac)">{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>ATELIER ESTIMATE</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Book Concierge →</a></div>'),
+        "expert": ("#B45309", ":root{--bg:#F8F8F6;--card:#FFFFFF;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--ac:#B45309;--ac2:#0F172A;--glow:rgba(180,83,9,.12);--dock:rgba(255,255,255,.96);--hf:'Plus Jakarta Sans',sans-serif;--bf:'Plus Jakarta Sans',sans-serif}",
             "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap",
-            f'<div id="top" class="wrap"><div class="nav">{crest_html(biz, "Swiss Spatial Lab")}<a class="cta-top" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div style="padding:24px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;align-items:center"><div><div class="tele"><span data-ist></span><span>• SAME-DAY BAY</span></div><h1>Transparent INR Pricing &amp; Molecular Paint Care.</h1><p class="sub">{eb} in {ec}. Inspect our protection layers, compare rates, and lock your bay on WhatsApp.</p></div><img src="{cabin_img}" alt="{eb}" style="width:100%;height:245px;object-fit:cover;border-radius:16px"></div><div class="sec"><span class="sec-tag">01 • MOLECULAR X-RAY</span><h2>4-Layer Protection Architecture</h2>{xray_h}</div><div class="sec"><span class="sec-tag">02 • RATE BUILDER</span><h2>Interactive Vehicle Estimator</h2><div id="veh-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">03 • STUDIO JOURNEY</span><h2>From Audit to Daylight Handover</h2>{journey_h}</div><div class="loc glow-card"><div><b>{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Directions →</a></div></div><div class="dock"><div><small>INSTANT QUOTE</small><b id="est-total"></b></div><a class="wabtn" style="background:#16A34A;color:#fff" data-wa href="#">Book on WhatsApp →</a></div>'),
-        "world-class": ("#F59E0B", ":root{--bg:#05060A;--card:#0B0F19;--ink:#F8FAFC;--muted:#94A3B8;--line:rgba(212,175,106,.24);--ac:#F59E0B;--ac2:#38BDF8;--glow:rgba(56,189,248,.14);--dock:rgba(5,6,10,.95);--hf:Cinzel,serif;--bf:Inter,sans-serif}",
+            f'<div id="top" class="wrap"><div class="nav">{logo_tag(biz, False)}<a class="cta-top" href="tel:+{phone}">Call {html.escape(phone[-10:])}</a></div><div style="padding:24px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;align-items:center"><div><div class="tele"><span data-ist></span><span>• SAME-DAY BAY</span></div><h1>Transparent INR Pricing &amp; Molecular Paint Care.</h1><p class="sub">{eb} in {ec}. Inspect our protection layers, compare rates, and lock your bay on WhatsApp.</p>{stats_h}</div><img src="{cabin_img}" alt="{eb}" style="width:100%;height:255px;object-fit:cover;border-radius:16px"></div><div class="sec"><span class="sec-tag">01 • MOLECULAR X-RAY</span><h2>4-Layer Protection Architecture</h2>{xray_h}</div><div class="sec"><span class="sec-tag">02 • RATE BUILDER</span><h2>Interactive Vehicle Estimator</h2><div id="veh-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">03 • STUDIO GALLERY</span><h2>Inside {eb}</h2>{gal_h}</div><div class="loc tilt-card"><div><b>{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Directions →</a></div></div><div class="dock"><div><small>INSTANT QUOTE</small><b id="est-total"></b></div><a class="wabtn" style="background:#16A34A;color:#fff" data-wa href="#">Book on WhatsApp →</a></div>'),
+        "world-class": ("#F59E0B", ":root{--bg:#05060A;--card:#0B0F19;--ink:#F8FAFC;--muted:#94A3B8;--line:rgba(212,175,106,.24);--ac:#F59E0B;--ac2:#38BDF8;--glow:rgba(56,189,248,.16);--dock:rgba(5,6,10,.95);--hf:Cinzel,serif;--bf:Inter,sans-serif}",
             "https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap",
-            f'<div id="top" class="wrap"><div class="nav">{crest_html(biz, "2060 Apex Studio")}<a class="cta-top" href="tel:+{phone}">CALL {html.escape(phone[-10:])}</a></div><div class="glow-card" style="padding:18px;margin-top:16px;background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.14),transparent 45%),radial-gradient(circle at 15% 85%,rgba(245,158,11,.14),transparent 45%),#0B0F19"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px;align-items:center"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><img src="{hero_img}" alt="Car" style="width:100%;height:215px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"><img src="{bike_img}" alt="Bike" style="width:100%;height:215px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div><div class="tele"><span data-ist></span><span>• HOWRAH FLAGSHIP</span></div><h1>Next-Gen Car &amp; Bike Restoration Studio.</h1><p class="sub">{eb} — {ec}. Configure your vehicle &amp; surface condition below for an instant INR package.</p></div></div></div><div class="sec"><span class="sec-tag">01 • SMART CONFIGURATOR</span><h2>Build Your Studio Package</h2><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP A: VEHICLE SILHOUETTE</p><div id="veh-bar" class="bar"></div><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP B: CURRENT CONDITION (AUTO-RECOMMENDS)</p><div id="cond-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">02 • OPTICAL LENS</span><h2>Before &amp; After Swirl Comparison</h2>{slider_h}</div><div class="sec"><span class="sec-tag">03 • BRAND JOURNEY</span><h2>The 5-Chapter Studio Craft</h2>{journey_h}</div><div class="sec"><span class="sec-tag">04 • CERAMIC X-RAY</span><h2>Molecular Protection Stack</h2>{xray_h}</div><div class="sec"><span class="sec-tag">05 • PROOF &amp; ANSWERS</span><h2>Verified Reviews &amp; FAQ</h2>{revs_h}<div style="margin-top:14px">{faqs_h}</div></div><div class="loc glow-card"><div><b style="color:var(--ac)">{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>PACKAGE TOTAL</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Lock Slot on WhatsApp →</a></div>'),
+            f'<div id="top" class="wrap"><div class="nav">{logo_tag(biz, True)}<a class="cta-top" href="tel:+{phone}">CALL {html.escape(phone[-10:])}</a></div><div class="tilt-card" style="padding:18px;margin-top:16px;background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.15),transparent 45%),radial-gradient(circle at 15% 85%,rgba(245,158,11,.15),transparent 45%),#0B0F19"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px;align-items:center"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><img src="{hero_img}" alt="Car" style="width:100%;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"><img src="{bike_img}" alt="Bike" style="width:100%;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div><div class="tele"><span data-ist></span><span>• HOWRAH FLAGSHIP</span></div><h1>Next-Gen Car &amp; Bike Restoration Studio.</h1><p class="sub">{eb} — {ec}. Configure your vehicle &amp; surface condition below for an instant INR package.</p>{stats_h}</div></div></div><div class="sec"><span class="sec-tag">01 • SMART CONFIGURATOR</span><h2>Build Your Studio Package</h2><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP A: VEHICLE SILHOUETTE</p><div id="veh-bar" class="bar"></div><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP B: CURRENT CONDITION (AUTO-RECOMMENDS)</p><div id="cond-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">02 • OPTICAL LENS</span><h2>Before &amp; After Swirl Comparison</h2>{slider_h}</div><div class="sec"><span class="sec-tag">03 • BRAND JOURNEY</span><h2>The 5-Chapter Studio Craft</h2>{journey_h}</div><div class="sec"><span class="sec-tag">04 • CERAMIC X-RAY</span><h2>Molecular Protection Stack</h2>{xray_h}</div><div class="sec"><span class="sec-tag">05 • STUDIO BAYS &amp; PROOF</span><h2>Bay Gallery, Reviews &amp; FAQ</h2>{gal_h}<div style="margin-top:14px">{revs_h}</div><div style="margin-top:14px">{faqs_h}</div></div><div class="loc tilt-card"><div><b style="color:var(--ac)">{eb}</b><p style="font-size:12px;color:var(--muted);margin-top:4px">{ec}</p></div><a href="{map_u}" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>PACKAGE TOTAL</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Lock Slot on WhatsApp →</a></div>'),
     }
 
     out_dir = Path("demos") / slug
     for fld, (ac, vars_css, fonts, body) in specs.items():
         links = "".join(f'<span style="background:{ac};color:#05060A;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px">{l}</span>' if f == fld else f'<a href="../{f}/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">{l}</a>' for f, l in tabs)
         sw = f'<div class="sw"><span style="color:{ac};font-size:11px;font-weight:800">{eb.upper()}</span>{links}</div>'
-        doc = f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — {html.escape(label)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="{fonts}" rel="stylesheet"><style>{vars_css}{CORE_CSS}</style></head><body><div id="hud-bar" class="hud-bar"></div>{sw}{body}<script id="site-config" type="application/json">{cfg_j}</script><script>{CORE_JS}</script></body></html>'
+        doc = f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — {html.escape(label)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="{fonts}" rel="stylesheet"><style>{vars_css}{LUX_CSS}</style></head><body><div id="hud-bar" class="hud-bar"></div>{sw}{body}<script id="site-config" type="application/json">{cfg_j}</script><script>{LUX_JS}</script></body></html>'
         dest = out_dir / fld; dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(doc, encoding="utf-8")
-        assert len(doc) > 13000, f"QA FAIL: {fld}"
+        assert len(doc) > 13000 and "logo.svg" in doc, f"QA FAIL: {fld}"
         print(f"QA PASS: demos/{slug}/{fld}/index.html ({len(doc)} bytes)", flush=True)
 
-    (out_dir / "index.html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — 2060 Brand Worlds</title><style>*{{box-sizing:border-box;margin:0;padding:0}}body{{background:#05060A;color:#F8FAFC;font-family:Inter,sans-serif;padding:22px 16px;max-width:900px;margin:0 auto}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}}.card{{background:#0B0F19;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}}.card a{{display:block;text-align:center;margin-top:14px;padding:11px;border-radius:10px;font-weight:800;text-decoration:none;font-size:13px;color:#05060A}}</style></head><body><small style="color:#D4AF6A;letter-spacing:.2em;font-weight:800">2060 SPATIAL BRAND ARCHITECTURE</small><h1 style="margin:6px 0">{eb}</h1><p style="color:#94A3B8;font-size:13px">{ec}</p><div class="grid"><div class="card" style="border-top:3px solid #D4AF6A"><small style="color:#D4AF6A;font-weight:800">01 • LUXURY ATELIER</small><h3 style="margin:6px 0">Obsidian Couture + Brand Journey</h3><p style="color:#94A3B8;font-size:13px">Kinetic crest draw, 5-chapter scrollytelling &amp; Before/After lens.</p><a href="professional/" style="background:#D4AF6A">Enter World 01 →</a></div><div class="card" style="border-top:3px solid #4ADE80"><small style="color:#4ADE80;font-weight:800">02 • SWISS SPATIAL LAB</small><h3 style="margin:6px 0">Daylight Lab + Ceramic X-Ray</h3><p style="color:#94A3B8;font-size:13px">4-layer molecular protection inspector &amp; live INR rate matrix.</p><a href="expert/" style="background:#4ADE80">Enter World 02 →</a></div><div class="card" style="border-top:3px solid #F59E0B"><small style="color:#F59E0B;font-weight:800">03 • APEX FLAGSHIP</small><h3 style="margin:6px 0">Full 2060 Interactive Studio</h3><p style="color:#94A3B8;font-size:13px">Condition configurator, optical lens, 5-chapter journey, X-Ray &amp; FAQ.</p><a href="world-class/" style="background:#F59E0B">Enter World 03 →</a></div></div></body></html>', encoding="utf-8")
+    (out_dir / "index.html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{eb} — 2060 Brand Worlds</title><style>*{{box-sizing:border-box;margin:0;padding:0}}body{{background:#05060A;color:#F8FAFC;font-family:Inter,sans-serif;padding:22px 16px;max-width:900px;margin:0 auto}}.top{{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}}.top img{{height:48px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}}.card{{background:#0B0F19;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}}.card a{{display:block;text-align:center;margin-top:14px;padding:11px;border-radius:10px;font-weight:800;text-decoration:none;font-size:13px;color:#05060A}}</style></head><body><div class="top"><img src="assets/logo.svg?v=10" alt="{eb}"><span style="color:#D4AF6A;font-size:11px;font-weight:800">2060 BRAND WORLDS</span></div><p style="color:#94A3B8;font-size:13px">{ec}</p><div class="grid"><div class="card" style="border-top:3px solid #D4AF6A"><small style="color:#D4AF6A;font-weight:800">01 • LUXURY ATELIER</small><h3 style="margin:6px 0">Obsidian Couture + Brand Journey</h3><p style="color:#94A3B8;font-size:13px">Your logo, 5-chapter scrollytelling &amp; Before/After lens.</p><a href="professional/" style="background:#D4AF6A">Enter World 01 →</a></div><div class="card" style="border-top:3px solid #4ADE80"><small style="color:#4ADE80;font-weight:800">02 • SWISS SPATIAL LAB</small><h3 style="margin:6px 0">Daylight Lab + Ceramic X-Ray</h3><p style="color:#94A3B8;font-size:13px">4-layer molecular protection inspector &amp; live INR rate matrix.</p><a href="expert/" style="background:#4ADE80">Enter World 02 →</a></div><div class="card" style="border-top:3px solid #F59E0B"><small style="color:#F59E0B;font-weight:800">03 • APEX FLAGSHIP</small><h3 style="margin:6px 0">Full 2060 Interactive Studio</h3><p style="color:#94A3B8;font-size:13px">Condition configurator, optical lens, 5-chapter journey, X-Ray &amp; FAQ.</p><a href="world-class/" style="background:#F59E0B">Enter World 03 →</a></div></div></body></html>', encoding="utf-8")
     reg[:] = [r for r in reg if r.get("slug") != slug]
     reg.append({"slug": slug, "business_name": biz, "category": cat, "city_area": city, "phone": phone, "updated": datetime.now(timezone.utc).strftime("%d %b %Y")})
 
@@ -276,7 +324,7 @@ def main():
     reg_p.write_text(json.dumps(reg, indent=2), encoding="utf-8")
     cards = "".join(f'<div class="c"><small style="color:#D4AF6A;font-weight:800">{html.escape(r.get("category","").upper())}</small><h3 style="margin:4px 0">{html.escape(r["business_name"])}</h3><p style="color:#94A3B8;font-size:13px">{html.escape(r["city_area"])}</p><div class="r"><a href="demos/{r["slug"]}/professional/">1. Atelier</a><a href="demos/{r["slug"]}/expert/">2. Spatial Lab</a><a class="h" href="demos/{r["slug"]}/world-class/">3. Apex Flagship</a></div></div>' for r in reversed(reg))
     Path("index.html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2060 Brand Studios</title><style>body{{font-family:Inter,sans-serif;background:#05060A;color:#F8FAFC;padding:22px 16px;max-width:860px;margin:0 auto}}.c{{background:#0B0F19;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;margin-bottom:12px}}.r{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}}.r a{{text-align:center;padding:10px 6px;border-radius:9px;background:rgba(255,255,255,.08);color:#FFF;text-decoration:none;font-size:12px;font-weight:700}}.r a.h{{background:#D4AF6A;color:#05060A}}</style></head><body><h2 style="margin-bottom:16px">2060 Spatial Brand Studios</h2>{cards}</body></html>', encoding="utf-8")
-    print("SUCCESS | 2060 Spatial Brand Worlds Built & QA Verified.", flush=True)
+    print("SUCCESS | Real Logo + 2060 Motion Brand Worlds Built.", flush=True)
 
 if __name__ == "__main__":
     main()
