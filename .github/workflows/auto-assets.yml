@@ -18,11 +18,17 @@ on:
         type: choice
         options: [car_bike_detailing, luxury_car_only]
       target_file:
-        description: "All 9 photos or regenerate 1 file"
+        description: "Regenerate 1 file (recommended) or all"
         required: true
-        default: "all"
+        default: "bike-bay.jpg"
         type: choice
-        options: [all, hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, bike-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg]
+        options: [bike-bay.jpg, all, hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg]
+      skip_existing:
+        description: "When target_file=all, skip valid existing files to save quota"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
 
 permissions:
   contents: write
@@ -34,45 +40,47 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install --quiet pillow
-      - name: Hybrid Studio Engine + Fast Vision QA
+      - name: Self-Healing Studio Engine + Anatomy Vision QA
         env:
           PYTHONUNBUFFERED: "1"
           FOLDER_NAME: ${{ github.event.inputs.folder_name }}
           BUSINESS_NAME: ${{ github.event.inputs.business_name }}
           NICHE: ${{ github.event.inputs.niche }}
           TARGET_FILE: ${{ github.event.inputs.target_file }}
+          SKIP_EXISTING: ${{ github.event.inputs.skip_existing }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           python3 -u - << 'EOF'
-          import base64, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
+          import base64, datetime, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
           from xml.sax.saxutils import escape
           from PIL import Image, ImageFilter, ImageOps, ImageStat
 
           T0 = time.time()
           def log(m): print(f"[+{int(time.time()-T0):03d}s] {m}", flush=True)
 
-          cf_acc = os.environ.get("CF_ACCOUNT_ID", "").strip()
-          cf_tok = os.environ.get("CF_API_TOKEN", "").strip()
+          cf_acc, cf_tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_API_TOKEN", "").strip()
           g_key = os.environ.get("GEMINI_API_KEY", "").strip()
+          px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+          un_key = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
           p_key = os.environ.get("PEXELS_API_KEY", "").strip()
           folder = os.environ["FOLDER_NAME"].strip().strip("/")
-          biz = os.environ["BUSINESS_NAME"].strip()
-          niche = os.environ["NICHE"].strip()
-          target = os.environ.get("TARGET_FILE", "all").strip()
+          biz, niche = os.environ["BUSINESS_NAME"].strip(), os.environ["NICHE"].strip()
+          target = os.environ.get("TARGET_FILE", "bike-bay.jpg").strip()
+          skip_ex = os.environ.get("SKIP_EXISTING", "true").lower() == "true"
 
-          if not cf_acc or not cf_tok:
-              raise SystemExit("ERROR: CF_ACCOUNT_ID or CF_API_TOKEN missing in Repository Secrets.")
+          if not any([cf_acc and cf_tok, px_key, un_key, p_key]):
+              raise SystemExit("ERROR: Add CF_ACCOUNT_ID+CF_API_TOKEN or PIXABAY_API_KEY / UNSPLASH_ACCESS_KEY.")
 
           out_dir = os.path.join(folder, "assets")
-          os.makedirs(out_dir, exist_ok=True)
+          os.makedirs(out_dir, exist_ok=True); os.makedirs("state", exist_ok=True)
           log(f"LOCKED: logo.svg untouched (exists={os.path.exists(os.path.join(out_dir, 'logo.svg'))})")
 
-          # Discover up to 3 live fast Gemini Flash models (12s max, non-blocking)
-          v_models, dead_v = [], set()
-          ctx = {"qa": "Pillow-QA"}
+          v_models, dead_v, ctx, cf_state = [], set(), {"qa": "Pillow-QA"}, {"dead": False}
           if g_key:
               try:
                   u = f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={urllib.parse.quote(g_key)}"
@@ -81,30 +89,30 @@ jobs:
                   cand = []
                   for m in data.get("models", []):
                       nm, low = m.get("name", ""), m.get("name", "").lower()
-                      if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in low and not any(b in low for b in bad):
+                      if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in low and not any(b in low for b in bad):
                           vm = re.search(r"gemini-(\d+)(?:\.(\d+))?", low)
-                          cand.append(((1 if "flash" in low else 0, 0 if ("exp" in low or "preview" in low) else 1, int(vm.group(1)) if vm else 0, int(vm.group(2) or 0) if vm else 0), nm))
+                          cand.append(((0 if ("exp" in low or "preview" in low) else 1, int(vm.group(1)) if vm else 0, int(vm.group(2) or 0) if vm else 0), nm))
                   v_models = [n for _, n in sorted(cand, reverse=True)[:3]]
               except Exception as e:
-                  log(f"Gemini list skipped: {str(e)[:100]}")
-          log(f"Startup OK | Pexels={bool(p_key)} | Vision={v_models or ['Pillow-QA']}")
+                  log(f"Gemini list skipped: {str(e)[:80]}")
+          log(f"Startup OK | Pixabay={bool(px_key)} Unsplash={bool(un_key)} Pexels={bool(p_key)} CF={bool(cf_acc and cf_tok)} | Vision={v_models or ['Pillow-QA']}")
 
-          dna = "empty luxury dark charcoal car detailing studio bay, bright overhead linear white LED light bars, smooth dark epoxy floor, dry bay zero water or foam, zero people, no humans, no hands, razor-sharp optical paint reflection, realistic 50mm DSLR commercial photo, no text, no watermark"
-          bike_q = "black motorcycle dark studio" if niche == "car_bike_detailing" else "black luxury sports coupe dark studio"
-          bike_p = (f"Three-quarter side view of a spotless mirror-gloss black and chrome modern classic cruiser motorcycle parked on a stand inside an {dna}, crisp white LED strip reflecting across the black fuel tank"
+          dna = "empty luxury dark charcoal detailing studio bay, bright overhead linear white LED light bars, dark epoxy floor, dry bay zero water or foam, zero people, no humans, no hands, realistic 50mm DSLR commercial photo, no text, no watermark"
+          bike_q = "black motorcycle fuel tank dark studio" if niche == "car_bike_detailing" else "black luxury sports coupe dark studio"
+          bike_p = (f"Editorial three-quarter close-up of a freshly polished jet-black classic cruiser motorcycle teardrop fuel tank, gleaming chrome engine cooling fins, and mirror-gloss exhaust pipe inside an {dna}, tight macro studio framing focused on glossy paint and chrome reflections, completely blank smooth fuel tank without brand badges, clean symmetrical geometry"
                     if niche == "car_bike_detailing"
-                    else f"Three-quarter side profile of a freshly polished jet-black luxury sports coupe parked inside an {dna}")
+                    else f"Clean side profile of a freshly polished jet-black luxury sports coupe parked inside an {dna}")
 
           slots = [
-              ("hero-bay.jpg", 1024, 768, "landscape", "black luxury car dark garage studio", "Glossy black luxury SUV in dark LED detailing bay, zero people", f"Dramatic three-quarter front angle of a freshly polished obsidian-black modern luxury SUV parked inside an {dna}, white linear LED reflections flowing across the mirror-gloss hood"),
-              ("hero-mobile.jpg", 820, 1024, "portrait", "black sports car headlight dark moody", "Vertical portrait of glossy black car hood and headlight in dark studio, zero people", f"Vertical portrait editorial close-up of the sculpted jet-black glossy hood, front fender, and sleek LED headlight of a freshly coated luxury SUV inside an {dna}"),
-              ("car-bay.jpg", 1024, 768, "landscape", "luxury black car leather interior dark", "Spotless freshly vacuumed dark luxury car leather cabin interior, zero people", f"Spotless freshly vacuumed dark leather luxury car interior seen cleanly through the open front door inside an {dna}, dust-free matte dashboard, crisp stitching and clean floor mats"),
-              ("bike-bay.jpg", 1024, 768, "landscape", bike_q, "Glossy black motorcycle or sports car in dark studio, zero people", bike_p),
+              ("hero-bay.jpg", 1024, 768, "landscape", "black luxury suv dark studio", "Glossy black luxury SUV in dark LED detailing bay, zero people, clean geometry", f"Dramatic three-quarter front angle of a freshly polished obsidian-black modern luxury SUV parked inside an {dna}, blank black license plate, white linear LED reflections across hood"),
+              ("hero-mobile.jpg", 820, 1024, "portrait", "black sports car headlight dark", "Vertical portrait of glossy black car hood and headlight in dark studio, zero people", f"Vertical portrait editorial close-up of sculpted jet-black glossy hood, fender, and sleek LED headlight of a freshly coated luxury SUV inside an {dna}"),
+              ("car-bay.jpg", 1024, 768, "landscape", "luxury black car leather interior dark", "Spotless freshly vacuumed Indian right-hand-drive matte black leather car cabin, zero people, blank door sill", f"Open front right-side door showing spotless freshly vacuumed matte-black perforated leather luxury car interior with Indian right-hand-drive steering wheel strictly on the right side, dust-free matte dashboard, clean blank stainless door sill, inside an {dna}"),
+              ("bike-bay.jpg", 1024, 768, "landscape", bike_q, "Glossy black motorcycle tank/chrome or clean motorcycle in dark studio, zero people, zero bent or mangled handlebars, round wheels", bike_p),
               ("step-1-inspect.jpg", 1024, 768, "landscape", "black car paint reflection close up", "Macro close-up of crisp LED reflection on glossy black car hood paint, zero people", f"Macro automotive close-up of a glossy jet-black metallic car bonnet under a sharp white overhead LED inspection light bar showing flawless mirror clarity inside an {dna}"),
-              ("step-2-mask.jpg", 1024, 768, "landscape", "black car door window trim close up", "Close-up of glossy black car door edge and window trim neatly lined with green masking tape, zero people", f"Editorial close-up of a glossy jet-black car door panel and matte black rubber window trim neatly lined with a clean straight strip of bright green automotive masking tape inside an {dna}"),
-              ("step-3-polish.jpg", 1024, 768, "landscape", "car detailing polisher microfiber studio", "Dark steel detailing rolling cart holding buffer polisher, orange pad, and folded microfiber towels, zero people", f"Clean matte-black steel rolling detailing cart beside a glossy black car inside an {dna}, neatly holding a rotary buffer polisher with an orange foam pad, stacked grey microfiber towels, and plain unbranded dark glass coating bottles"),
-              ("step-4-handover.jpg", 1024, 768, "landscape", "black luxury sedan modern building daylight", "Freshly polished mirror-gloss black sedan outside dark modern entrance in daylight, zero people", "Crisp golden-hour natural daylight commercial automotive photograph of a freshly ceramic-coated mirror-gloss jet-black luxury sedan parked outside a sleek dark matte architectural studio entrance, clear sky reflected on hood, zero people, no text, no watermark"),
-              ("social-banner.jpg", 1200, 630, "landscape", "black luxury car dark studio wide", "Wide low-angle glossy black luxury sedan centered under linear white ceiling LEDs, zero people", f"Wide cinematic low-angle studio shot centered in frame showing a sleek mirror-gloss obsidian-black luxury sedan under geometric white linear LED ceiling bars inside an {dna}"),
+              ("step-2-mask.jpg", 1024, 768, "landscape", "black car door trim close up", "Close-up of glossy black car door edge and window trim neatly lined with green masking tape, zero people", f"Editorial close-up of glossy jet-black car door panel and matte black rubber trim neatly lined with a clean straight strip of green automotive masking tape inside an {dna}"),
+              ("step-3-polish.jpg", 1024, 768, "landscape", "car detailing polisher microfiber studio", "Dark steel detailing cart holding buffer polisher, orange pad, and folded microfiber towels, zero people", f"Clean matte-black steel rolling detailing cart beside a glossy black car inside an {dna}, holding a buffer polisher with orange foam pad, folded grey microfiber towels, and unbranded dark glass coating bottles"),
+              ("step-4-handover.jpg", 1024, 768, "landscape", "black luxury sedan modern building daylight", "Freshly polished mirror-gloss black sedan outside dark modern entrance in daylight, zero people", "Crisp golden-hour daylight commercial automotive photo of a freshly ceramic-coated mirror-gloss jet-black luxury sedan parked outside a sleek dark matte architectural studio entrance, blank black plate, zero people, no text, no watermark"),
+              ("social-banner.jpg", 1200, 630, "landscape", "black luxury car dark studio wide", "Wide low-angle glossy black luxury sedan centered under linear white ceiling LEDs, zero people", f"Wide cinematic low-angle studio shot centered in frame showing a sleek mirror-gloss obsidian-black luxury sedan under geometric white linear LED ceiling bars inside an {dna}, blank black plate"),
           ]
           run_slots = slots if target == "all" else [s for s in slots if s[0] == target]
 
@@ -112,19 +120,16 @@ jobs:
               im = Image.open(io.BytesIO(jpg)).convert("L")
               m, s = ImageStat.Stat(im).mean[0], ImageStat.Stat(im).stddev[0]
               e = ImageStat.Stat(im.filter(ImageFilter.FIND_EDGES)).mean[0]
-              ok = (12 <= m <= 190) and (s >= 18) and (e >= 6.5)
-              return {"score": 8 if (ok and e >= 10) else (7 if ok else 4), "has_human": False, "has_bad_text": False, "has_distortion": not ok, "matches_brief": ok, "qa_engine": "Pillow-QA", "reason": f"luma={m:.0f} sharp={e:.1f}"}
+              ok_p = (12 <= m <= 190) and (s >= 18) and (e >= 6.5)
+              return {"score": 8 if (ok_p and e >= 10) else (7 if ok_p else 4), "has_human": False, "has_bad_text": False, "has_distortion": not ok_p, "matches_brief": ok_p, "qa_engine": "Pillow-QA", "reason": f"luma={m:.0f} sharp={e:.1f}"}
 
           def judge(jpg, brief):
               live = [m for m in v_models if m not in dead_v]
-              if not live:
-                  ctx["qa"] = "Pillow-QA"
-                  return pillow_qa(jpg)
-              im = Image.open(io.BytesIO(jpg)).convert("RGB")
-              im.thumbnail((512, 512))
+              if not live: ctx["qa"] = "Pillow-QA"; return pillow_qa(jpg)
+              im = Image.open(io.BytesIO(jpg)).convert("RGB"); im.thumbnail((512, 512))
               b = io.BytesIO(); im.save(b, format="JPEG", quality=76)
               b64 = base64.b64encode(b.getvalue()).decode("ascii")
-              pr = f"Rate this luxury automotive photo for brief: '{brief}'. Reply ONLY raw JSON: {{\"score\":1-10,\"has_human\":bool,\"has_bad_text\":bool,\"has_distortion\":bool,\"matches_brief\":bool,\"reason\":\"max 8 words\"}}. has_human=true if any person/face/hand visible. Ignore normal car grille emblems."
+              pr = f"Strict commercial QA for brief: '{brief}'. Reply ONLY raw JSON: {{\"score\":1-10,\"has_human\":bool,\"has_bad_text\":bool,\"has_distortion\":bool,\"matches_brief\":bool,\"reason\":\"max 8 words\"}}. Set has_distortion=true if motorcycle handlebars/forks/levers/mirrors/wheels look bent, extra, or asymmetric, or car parts warp. has_human=true if any person/face/hand visible."
               body = json.dumps({"contents": [{"parts": [{"text": pr}, {"inline_data": {"mime_type": "image/jpeg", "data": b64}}]}], "generationConfig": {"temperature": 0.1}}).encode("utf-8")
               for m in live:
                   try:
@@ -135,10 +140,8 @@ jobs:
                       ctx["qa"] = m.replace("models/", "")
                       return {"score": int(v.get("score", 0)), "has_human": bool(v.get("has_human", False)), "has_bad_text": bool(v.get("has_bad_text", False)), "has_distortion": bool(v.get("has_distortion", False)), "matches_brief": bool(v.get("matches_brief", True)), "qa_engine": ctx["qa"], "reason": str(v.get("reason", ""))[:70]}
                   except Exception as e:
-                      log(f"  Vision {m} skipped: {str(e)[:90]}")
-                      dead_v.add(m)
-              ctx["qa"] = "Pillow-QA"
-              return pillow_qa(jpg)
+                      log(f"  Vision {m} skipped: {str(e)[:80]}"); dead_v.add(m)
+              ctx["qa"] = "Pillow-QA"; return pillow_qa(jpg)
 
           def enc(raw, w, h):
               im = Image.open(io.BytesIO(raw)); im.load()
@@ -149,30 +152,49 @@ jobs:
 
           def ok(v): return v["score"] >= 7 and not v["has_human"] and not v["has_bad_text"] and not v["has_distortion"] and v["matches_brief"]
 
-          used_px = set()
-          def run_pexels(q, orient, w, h, brief):
-              if not p_key: return None
-              try:
-                  req = urllib.request.Request(f"https://api.pexels.com/v1/search?query={urllib.parse.quote(q)}&orientation={orient}&per_page=4", headers={"Authorization": p_key, "User-Agent": "DriveShine/3.0"})
-                  photos = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8")).get("photos", [])
-              except Exception: return None
-              for p in photos:
-                  pid, u = p.get("id"), (p.get("src") or {}).get("large2x") or (p.get("src") or {}).get("large")
-                  if not u or pid in used_px: continue
+          used_ids = set()
+          def try_stock(urls, eng, w, h, brief):
+              for pid, u in urls:
+                  if not u or f"{eng}:{pid}" in used_ids: continue
                   try:
-                      jpg = enc(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "DriveShine/3.0"}), timeout=15).read(), w, h)
+                      jpg = enc(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "DriveShine/3.1"}), timeout=15).read(), w, h)
                       v = judge(jpg, brief)
-                      log(f"  Pexels #{pid} -> {v['score']}/10 [{v['qa_engine']}] {v['reason']}")
-                      if ok(v): used_px.add(pid); return (jpg, "Pexels DSLR", v)
+                      log(f"  {eng} #{pid} -> {v['score']}/10 [{v['qa_engine']}] dist={v['has_distortion']} {v['reason']}")
+                      if ok(v): used_ids.add(f"{eng}:{pid}"); return (jpg, f"{eng} DSLR", v)
                   except Exception: pass
               return None
 
-          def run_flux(prompt, w, h, brief):
-              best = None
-              for i, tw in enumerate(["", ", clean symmetrical studio framing, tack-sharp natural reflections"], 1):
+          def run_stock(q, orient, w, h, brief):
+              if px_key:
                   try:
-                      req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell", data=json.dumps({"prompt": prompt + tw, "steps": 6}).encode("utf-8"), headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}, method="POST")
-                      with urllib.request.urlopen(req, timeout=40) as r:
+                      ori = "horizontal" if orient == "landscape" else "vertical"
+                      d = json.loads(urllib.request.urlopen(f"https://pixabay.com/api/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&image_type=photo&orientation={ori}&per_page=5", timeout=15).read().decode("utf-8"))
+                      win = try_stock([(str(x["id"]), x.get("largeImageURL")) for x in d.get("hits", [])], "Pixabay", w, h, brief)
+                      if win: return win
+                  except Exception as e: log(f"  Pixabay skip: {str(e)[:70]}")
+              if un_key:
+                  try:
+                      req = urllib.request.Request(f"https://api.unsplash.com/search/photos?query={urllib.parse.quote(q)}&orientation={orient}&per_page=5", headers={"Authorization": f"Client-ID {un_key}", "User-Agent": "DriveShine/3.1"})
+                      d = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+                      win = try_stock([(str(x["id"]), (x.get("urls") or {}).get("regular")) for x in d.get("results", [])], "Unsplash", w, h, brief)
+                      if win: return win
+                  except Exception as e: log(f"  Unsplash skip: {str(e)[:70]}")
+              if p_key:
+                  try:
+                      req = urllib.request.Request(f"https://api.pexels.com/v1/search?query={urllib.parse.quote(q)}&orientation={orient}&per_page=4", headers={"Authorization": p_key, "User-Agent": "DriveShine/3.1"})
+                      d = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+                      win = try_stock([(str(x["id"]), (x.get("src") or {}).get("large2x")) for x in d.get("photos", [])], "Pexels", w, h, brief)
+                      if win: return win
+                  except Exception as e: log(f"  Pexels skip: {str(e)[:70]}")
+              return None
+
+          def run_flux(prompt, w, h, brief):
+              if not (cf_acc and cf_tok) or cf_state["dead"]: return None
+              best = None
+              for i, tw in enumerate(["", ", clean symmetrical studio framing, crisp natural metal reflections"], 1):
+                  try:
+                      req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell", data=json.dumps({"prompt": prompt + tw, "steps": 4}).encode("utf-8"), headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}, method="POST")
+                      with urllib.request.urlopen(req, timeout=35) as r:
                           raw = r.read()
                           if raw.lstrip().startswith(b"{"):
                               parsed = json.loads(raw.decode("utf-8"))
@@ -182,49 +204,53 @@ jobs:
                       v = judge(jpg, brief)
                       log(f"  Flux #{i} -> {v['score']}/10 [{v['qa_engine']}] human={v['has_human']} dist={v['has_distortion']} {v['reason']}")
                       if ok(v): return (jpg, "Cloudflare Flux", v)
-                      if not v["has_human"] and (best is None or v["score"] > best[2]["score"]): best = (jpg, "Cloudflare Flux", v)
+                      if not v["has_human"] and not v["has_distortion"] and v["score"] >= 6 and (best is None or v["score"] > best[2]["score"]): best = (jpg, "Cloudflare Flux", v)
                   except urllib.error.HTTPError as e:
-                      err = e.read().decode("utf-8", errors="ignore")[:150]
+                      err = e.read().decode("utf-8", errors="ignore")[:140]
+                      if e.code == 429: cf_state["dead"] = True; log("  CF HTTP 429 (10k daily Neurons used, resets 5:30 AM IST) -> tripping breaker."); break
                       if e.code in (401, 403): raise SystemExit(f"Cloudflare Auth Error ({e.code}): {err}")
                       log(f"  Flux #{i} HTTP {e.code}: {err}")
                   except Exception as e:
-                      log(f"  Flux #{i} err: {str(e)[:120]}")
+                      log(f"  Flux #{i} err: {str(e)[:100]}")
               return best
 
-          staged, qa_log = {}, {}
+          staged, qa_log, mem_events = {}, {}, []
           for fn, w, h, orient, pq, brief, fp in run_slots:
               if time.time() - T0 > 300: raise SystemExit(f"TIME GUARD at {fn}")
+              dest = os.path.join(out_dir, fn)
+              if target == "all" and skip_ex and os.path.exists(dest) and os.path.getsize(dest) > 15000:
+                  log(f"SKIP existing: {fn}"); continue
               log(f">>> {fn}")
-              win = run_pexels(pq, orient, w, h, brief) or run_flux(fp, w, h, brief)
-              if not win: raise SystemExit(f"FAILED QA: {fn}")
+              win = run_stock(pq, orient, w, h, brief) or run_flux(fp, w, h, brief)
+              if not win:
+                  msg = f"FAILED {fn}: {'CF 429 quota exhausted (resets 5:30 AM IST) & no stock key' if cf_state['dead'] else 'QA rejected all candidates'}"
+                  mem_events.append({"date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"), "file": fn, "status": "FAIL", "reason": msg})
+                  raise SystemExit(msg)
               staged[fn], qa_log[fn] = win[0], {"engine": win[1], **win[2]}
+              mem_events.append({"date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"), "file": fn, "status": "PASS", "engine": win[1], "score": win[2]["score"]})
               log(f"OK: {fn} ({win[2]['score']}/10 via {win[1]})")
 
-          for fn, jpg in staged.items():
-              open(os.path.join(out_dir, fn), "wb").write(jpg)
-
+          for fn, jpg in staged.items(): open(os.path.join(out_dir, fn), "wb").write(jpg)
           rpath = os.path.join(out_dir, "qa-report.json")
           rep = json.loads(open(rpath, encoding="utf-8").read()) if os.path.exists(rpath) else {}
-          rep.update(qa_log)
-          open(rpath, "w", encoding="utf-8").write(json.dumps(rep, indent=2))
+          rep.update(qa_log); open(rpath, "w", encoding="utf-8").write(json.dumps(rep, indent=2))
+          mpath = "state/assets-memory.json"
+          mem = json.loads(open(mpath, encoding="utf-8").read()) if os.path.exists(mpath) else {"runs": []}
+          mem["runs"] = (mem.get("runs", []) + mem_events)[-40:]
+          open(mpath, "w", encoding="utf-8").write(json.dumps(mem, indent=2))
 
           ts = int(time.time())
-          cards = "".join(
-              f'<div class="c"><img src="./{fn}?v={ts}"><div class="m"><b>{fn}</b><span>{rep.get(fn,{}).get("score","-")}/10</span></div><div class="s">{escape(str(rep.get(fn,{}).get("engine","")))} • {escape(str(rep.get(fn,{}).get("reason","")))}</div></div>'
-              for fn, *_ in slots if os.path.exists(os.path.join(out_dir, fn))
-          )
-          open(os.path.join(out_dir, "preview.html"), "w", encoding="utf-8").write(
-              f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(biz)} QA</title><style>body{{margin:0;padding:18px;background:#07080a;color:#fff;font-family:system-ui}}img.l{{max-width:300px;border-radius:10px;margin:0 0 18px;display:block}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.c{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.c img{{width:100%;display:block}}.m{{padding:9px 11px 3px;display:flex;justify-content:space-between;font-size:12px}}.m span{{color:#d4af6a;font-weight:700}}.s{{padding:0 11px 10px;font-size:11px;color:#a1a1aa}}</style></head><body><h2>{escape(biz)} — Verified Studio Pack</h2><p style="color:#a1a1aa;font-size:12px">QA: {escape(ctx["qa"])}</p><img class="l" src="./logo.svg?v={ts}"><div class="g">{cards}</div></body></html>'
-          )
+          cards = "".join(f'<div class="c"><img src="./{fn}?v={ts}"><div class="m"><b>{fn}</b><span>{rep.get(fn,{}).get("score","-")}/10</span></div><div class="s">{escape(str(rep.get(fn,{}).get("engine","")))} • {escape(str(rep.get(fn,{}).get("reason","")))}</div></div>' for fn, *_ in slots if os.path.exists(os.path.join(out_dir, fn)))
+          open(os.path.join(out_dir, "preview.html"), "w", encoding="utf-8").write(f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(biz)} QA</title><style>body{{margin:0;padding:18px;background:#07080a;color:#fff;font-family:system-ui}}img.l{{max-width:300px;border-radius:10px;margin:0 0 18px;display:block}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.c{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.c img{{width:100%;display:block}}.m{{padding:9px 11px 3px;display:flex;justify-content:space-between;font-size:12px}}.m span{{color:#d4af6a;font-weight:700}}.s{{padding:0 11px 10px;font-size:11px;color:#a1a1aa}}</style></head><body><h2>{escape(biz)} — Verified Studio Pack</h2><p style="color:#a1a1aa;font-size:12px">QA: {escape(ctx["qa"])}</p><img class="l" src="./logo.svg?v={ts}"><div class="g">{cards}</div></body></html>')
           log("ALL DONE & VERIFIED.")
           EOF
       - name: Commit & Push Verified Assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A "${{ github.event.inputs.folder_name }}/assets"
+          git add -A "${{ github.event.inputs.folder_name }}/assets" state
           if ! git diff --staged --quiet; then
             git commit -m "auto-assets: verified studio pack (${{ github.event.inputs.target_file }})"
-            git pull --rebase origin main || true
+            git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
             git push
           fi
