@@ -1,9 +1,10 @@
-# Autonomous QA Test Agent Report (2026-12-11 15:30 UTC)
+# Autonomous QA Test Agent Report (2026-12-11 15:36 UTC)
 - Base URL: https://officialsahil925-stack.github.io/live-biz-demos/
-- Summary: 32 PASS | 1 WARN | 0 FAIL
+- Summary: 32 PASS | 1 WARN | 2 FAIL
 
 ## FAIL (Must Fix Now)
-- None! All critical checks passed.
+- [FAIL] Broken ref in demos/drive-shine/expert/index.html: '${cfg.logo}?v=4' -> 'demos/drive-shine/expert/${cfg.logo}' not found.
+- [FAIL] Broken ref in demos/drive-shine/expert/index.html: '${u}?v=4' -> 'demos/drive-shine/expert/${u}' not found.
 
 ## WARN (Review)
 - [WARN] Duplicate folders: both 'drive-shine/' and 'demos/drive-shine/' exist -> check which serves live site vs assets.
