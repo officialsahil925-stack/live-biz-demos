@@ -97,12 +97,12 @@ document.querySelectorAll('[data-sub]').forEach(el => el.textContent = cfg.sub);
 document.querySelectorAll('[data-city]').forEach(el => el.textContent = cfg.city);
 document.querySelectorAll('[data-hero]').forEach(el => el.src = cfg.heroImg);
 document.querySelectorAll('[data-logo-slot]').forEach(s => {
-  s.innerHTML = cfg.logo ? `<img src="${cfg.logo}?v=5" alt="${cfg.name}" style="height:44px;max-width:190px;object-fit:contain;display:block" onerror="this.outerHTML='<span class=mono-badge>${ini}</span>'">` : `<span class="mono-badge">${ini}</span>`;
+  s.innerHTML = cfg.logo ? `<img src="${cfg.logo}?v=6" alt="${cfg.name}" style="height:44px;max-width:190px;object-fit:contain;display:block" onerror="this.outerHTML='<span class=mono-badge>${ini}</span>'">` : `<span class="mono-badge">${ini}</span>`;
 });
 const kBox = document.getElementById('kpis');
 if (kBox && cfg.kpis) kBox.innerHTML = cfg.kpis.map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
 const gBox = document.getElementById('gallery');
-if (gBox) gBox.innerHTML = ((cfg.gallery && cfg.gallery.length) ? cfg.gallery : [cfg.heroImg, cfg.storyImg, cfg.beforeImg]).slice(0,6).map((u,i) => `<img src="${u}?v=5" alt="Studio ${i+1}" loading="lazy" onerror="this.style.display='none'">`).join('');
+if (gBox) gBox.innerHTML = ((cfg.gallery && cfg.gallery.length) ? cfg.gallery : [cfg.heroImg, cfg.storyImg, cfg.beforeImg]).slice(0,6).map((u,i) => `<img src="${u}?v=6" alt="Studio ${i+1}" loading="lazy" onerror="this.style.display='none'">`).join('');
 const priceFor = b => (!b || b <= 0) ? 0 : Math.round((b * vehicles[vIdx][1]) / 50) * 50;
 function render() {
   const vBox = document.getElementById('veh-bar');
