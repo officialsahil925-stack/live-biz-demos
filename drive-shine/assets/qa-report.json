@@ -1,0 +1,12 @@
+{
+  "bike-bay.jpg": {
+    "engine": "Cloudflare Flux",
+    "score": 7,
+    "has_human": false,
+    "has_bad_text": false,
+    "has_distortion": false,
+    "matches_brief": true,
+    "qa_engine": "gemini-3.6-flash",
+    "reason": "Clean glossy motorcycle in dark studio setting."
+  }
+}

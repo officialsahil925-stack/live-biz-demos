@@ -1,0 +1,11 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-11",
+      "file": "bike-bay.jpg",
+      "status": "PASS",
+      "engine": "Cloudflare Flux",
+      "score": 7
+    }
+  ]
+}
