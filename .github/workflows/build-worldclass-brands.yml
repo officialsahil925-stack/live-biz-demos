@@ -45,12 +45,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add demos data index.html
           if ! git diff --staged --quiet; then
-            git commit -m "feat(brands): 3 world-class brand sites"
+            git commit -m "feat(brands): 3 agency-grade brand sites"
             git pull --rebase origin main || true
             git push
           fi
       - uses: actions/configure-pages@v5
-      - run: tar --dereference --hard-dereference -cf /tmp/artifact.tar --exclude=.git --exclude=.github --exclude=state .
+      - name: Pack Pages Artifact
+        run: tar --dereference --hard-dereference -cf /tmp/artifact.tar --exclude=.git --exclude=.github --exclude=state .
       - uses: actions/upload-artifact@v4
         with:
           name: github-pages
