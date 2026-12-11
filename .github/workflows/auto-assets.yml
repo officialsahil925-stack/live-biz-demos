@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       folder_name:
-        description: "Client slug (e.g. drive-shine, royal-jewels)"
+        description: "Client slug (e.g. drive-shine)"
         required: true
         default: "drive-shine"
       business_name:
@@ -12,21 +12,15 @@ on:
         required: true
         default: "Drive & Shine"
       niche:
-        description: "Any client niche (e.g. car bike detailing, jewellery showroom, hair salon)"
+        description: "Client niche (e.g. car bike detailing, jewellery showroom)"
         required: true
         default: "car and bike detailing studio"
       target_file:
-        description: "Generate all 9 or 1 specific file"
+        description: "Generate all 9 or 1 file"
         required: true
         default: "all"
         type: choice
-        options: [all, bike-bay.jpg, hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg]
-      skip_existing:
-        description: "true = keep existing good files | false = overwrite all"
-        required: true
-        default: "false"
-        type: choice
-        options: ["false", "true"]
+        options: [all, hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, bike-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg]
 
 permissions:
   contents: write
@@ -34,209 +28,137 @@ permissions:
 jobs:
   generate-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install --quiet pillow
-      - name: 4-Layer Never-Fail Studio Asset Engine
+      - run: python3 -m pip install -q pillow
+      - name: 5-Layer Unlimited Photo Engine
         env:
           PYTHONUNBUFFERED: "1"
-          FOLDER_NAME: ${{ github.event.inputs.folder_name }}
-          BUSINESS_NAME: ${{ github.event.inputs.business_name }}
+          FOLDER: ${{ github.event.inputs.folder_name }}
+          BIZ: ${{ github.event.inputs.business_name }}
           NICHE: ${{ github.event.inputs.niche }}
-          TARGET_FILE: ${{ github.event.inputs.target_file }}
-          SKIP_EXISTING: ${{ github.event.inputs.skip_existing }}
+          TARGET: ${{ github.event.inputs.target_file }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python3 -u - << 'EOF'
-          import base64, datetime, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
-          from xml.sax.saxutils import escape
-          from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageStat
+          cat << 'EOF' > /tmp/gen_assets.py
+          import base64, io, json, os, random, shutil, time, urllib.parse, urllib.request
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageStat, ImageFilter
 
-          T0 = time.time()
-          def log(m): print(f"[+{int(time.time()-T0):03d}s] {m}", flush=True)
-
+          folder = os.environ["FOLDER"].strip().strip("/") or "drive-shine"
+          biz, niche = os.environ["BIZ"].strip(), os.environ["NICHE"].strip()
+          target = os.environ.get("TARGET", "all").strip()
           px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
           hf_tok = os.environ.get("HF_TOKEN", "").strip()
           cf_acc, cf_tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_API_TOKEN", "").strip()
-          g_key = os.environ.get("GEMINI_API_KEY", "").strip()
-          folder = os.environ["FOLDER_NAME"].strip().strip("/")
-          biz, niche = os.environ["BUSINESS_NAME"].strip(), os.environ["NICHE"].strip()
-          target = os.environ.get("TARGET_FILE", "all").strip()
-          skip_ex = os.environ.get("SKIP_EXISTING", "false").lower() == "true"
 
-          dirs = [os.path.join("demos", folder, "assets"), os.path.join(folder, "assets")]
-          for d in dirs: os.makedirs(d, exist_ok=True)
-          os.makedirs("state", exist_ok=True)
+          dirs = [Path("demos") / folder / "assets", Path(folder) / "assets"]
+          for d in dirs: d.mkdir(parents=True, exist_ok=True)
 
-          v_models, dead_v, ctx, cf_dead = [], set(), {"qa": "Pillow-QA"}, False
-          if g_key:
-              try:
-                  u = f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={urllib.parse.quote(g_key)}"
-                  data = json.loads(urllib.request.urlopen(u, timeout=12).read().decode("utf-8"))
-                  bad = ("embedding","aqa","imagen","veo","tts","audio","live","robotics","computer-use","image-","gemini-1.0","learnlm","thinking","pro")
-                  cand = [m["name"] for m in data.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower() and not any(b in m["name"].lower() for b in bad)]
-                  v_models = sorted(cand, reverse=True)[:3]
-              except Exception as e:
-                  log(f"Gemini list note: {str(e)[:70]}")
-          log(f"Engine Ready | Niche='{niche}' | Pixabay={bool(px_key)} HF={bool(hf_tok)} CF={bool(cf_acc and cf_tok)} Vision={v_models or ['Pillow-QA']}")
+          # Sync user's real logo.svg across both folders
+          logos = [p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80]
+          if logos:
+              for d in dirs:
+                  if not (d / "logo.svg").exists(): shutil.copy2(logos[0], d / "logo.svg")
 
-          dna = "luxury dark charcoal studio lighting, crisp reflections, zero people, no hands, no text, no watermark, commercial DSLR photography"
-          is_auto = any(k in niche.lower() for k in ("car", "bike", "auto", "detailing", "wash", "garage"))
-          if is_auto:
-              slots = [
-                  ("hero-bay.jpg", 1024, 768, "landscape", ["black luxury car dark garage", "black sports car studio"], "Glossy black luxury car in dark studio, zero people", f"Three-quarter front view of freshly polished obsidian-black luxury SUV in dark LED detailing studio, blank license plate, {dna}"),
-                  ("hero-mobile.jpg", 820, 1024, "portrait", ["black car headlight dark", "luxury car hood reflection"], "Vertical glossy black car hood and LED headlight, zero people", f"Vertical close-up of sculpted jet-black glossy car hood and sleek LED headlight in dark studio, {dna}"),
-                  ("car-bay.jpg", 1024, 768, "landscape", ["luxury car leather interior dark", "black car dashboard seats"], "Spotless dark leather car interior, zero people", f"Spotless freshly vacuumed matte-black perforated leather car cabin interior with right-hand-drive steering wheel on right side, blank door sill, {dna}"),
-                  ("bike-bay.jpg", 1024, 768, "landscape", ["black motorcycle fuel tank", "classic motorcycle dark"], "Clean glossy black motorcycle tank and chrome engine, zero bent handlebars", f"Macro three-quarter close-up of mirror-gloss jet-black classic motorcycle teardrop fuel tank and polished chrome engine fins, blank smooth tank, {dna}"),
-                  ("step-1-inspect.jpg", 1024, 768, "landscape", ["car paint reflection close up", "glossy black car hood"], "Macro crisp LED reflection on glossy black car paint", f"Macro close-up of mirror-gloss jet-black car bonnet under overhead linear white LED inspection bar, {dna}"),
-                  ("step-2-mask.jpg", 1024, 768, "landscape", ["car door window trim black", "black car side mirror"], "Close-up of glossy black car door panel and trim, zero people", f"Editorial close-up of glossy black car door edge and matte rubber window trim lined with clean green masking tape, {dna}"),
-                  ("step-3-polish.jpg", 1024, 768, "landscape", ["car polishing machine detailing", "microfiber towel car"], "Car detailing polisher and microfiber towels, zero people", f"Matte-black detailing cart holding rotary buffer polisher with orange foam pad and folded grey microfiber towels beside glossy black car, {dna}"),
-                  ("step-4-handover.jpg", 1024, 768, "landscape", ["black luxury sedan modern building", "black sports car sunset"], "Mirror-gloss black sedan parked outside modern building", f"Golden-hour daylight commercial photo of mirror-gloss jet-black luxury sedan parked outside sleek dark architectural studio entrance, blank plate, {dna}"),
-                  ("social-banner.jpg", 1200, 630, "landscape", ["black luxury car studio wide", "dark sports car garage"], "Wide low-angle glossy black sedan in dark LED studio", f"Wide cinematic low-angle shot of mirror-gloss obsidian-black luxury sedan centered under geometric white ceiling LED bars, {dna}"),
-              ]
-          else:
-              ai_plan = {}
-              if v_models and g_key:
-                  try:
-                      pr = f"Create 9 commercial photo search & generation specs for '{biz}' (niche: '{niche}'). Return ONLY JSON mapping filenames [hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, bike-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg] to {{\"q1\":\"2-3 word stock query\",\"q2\":\"2 word fallback query\",\"prompt\":\"detailed luxury commercial photo prompt, zero people, no text\"}}."
-                      req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/{v_models[0]}:generateContent?key={urllib.parse.quote(g_key)}", data=json.dumps({"contents": [{"parts": [{"text": pr}]}], "generationConfig": {"temperature": 0.4}}).encode("utf-8"), headers={"Content-Type": "application/json"})
-                      txt = "".join(p.get("text", "") for p in json.loads(urllib.request.urlopen(req, timeout=18).read().decode("utf-8"))["candidates"][0]["content"]["parts"])
-                      ai_plan = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
-                  except Exception as e:
-                      log(f"Dynamic niche prompt fallback: {str(e)[:70]}")
-              dims = [("hero-bay.jpg",1024,768,"landscape"),("hero-mobile.jpg",820,1024,"portrait"),("car-bay.jpg",1024,768,"landscape"),("bike-bay.jpg",1024,768,"landscape"),("step-1-inspect.jpg",1024,768,"landscape"),("step-2-mask.jpg",1024,768,"landscape"),("step-3-polish.jpg",1024,768,"landscape"),("step-4-handover.jpg",1024,768,"landscape"),("social-banner.jpg",1200,630,"landscape")]
-              slots = [(fn, w, h, ori, [ai_plan.get(fn,{}).get("q1", niche), ai_plan.get(fn,{}).get("q2", "luxury interior")], f"Luxury {niche} showcase, zero people", f"{ai_plan.get(fn,{}).get('prompt', f'Luxury {niche} flagship showroom interior')}, {dna}") for fn, w, h, ori in dims]
+          dna = "ultra realistic commercial automotive DSLR photography, dark obsidian studio LED lighting, mirror reflections, zero people, no hands, no text, 8k"
+          slots = [
+              ("hero-bay.jpg", 1024, 768, "horizontal", "black luxury car dark garage", f"Three-quarter front shot of mirror-gloss jet-black luxury SUV in dark architectural detailing studio under geometric LED ceiling bars, {dna}"),
+              ("hero-mobile.jpg", 820, 1024, "vertical", "black sports car headlight dark", f"Dramatic macro vertical shot of glossy obsidian-black car hood and sleek LED headlight with liquid reflections, {dna}"),
+              ("car-bay.jpg", 1024, 768, "horizontal", "luxury car leather interior dark", f"Spotless freshly detailed matte-black perforated leather car cabin interior, right-hand-drive steering wheel on right side, {dna}"),
+              ("bike-bay.jpg", 1024, 768, "horizontal", "black classic motorcycle fuel tank", f"Macro studio close-up of mirror-gloss jet-black classic motorcycle teardrop fuel tank and polished chrome engine cooling fins, {dna}"),
+              ("step-1-inspect.jpg", 1024, 768, "horizontal", "glossy black car paint reflection", f"Macro close-up of overhead linear white LED inspection bar reflecting crisply on flawless black car bonnet paint, {dna}"),
+              ("step-2-mask.jpg", 1024, 768, "horizontal", "black car door side mirror close up", f"Close-up detail shot of glossy black car door panel edge and matte rubber window trim cleanly taped for machine polishing, {dna}"),
+              ("step-3-polish.jpg", 1024, 768, "horizontal", "car detailing polisher microfiber", f"Luxury dark detailing trolley with rotary buffer polisher, orange foam pad and neatly folded grey microfiber towels beside glossy black car, {dna}"),
+              ("step-4-handover.jpg", 1024, 768, "horizontal", "black luxury sedan modern building", f"Golden-hour exterior shot of mirror-gloss jet-black luxury sedan parked outside modern dark glass studio entrance, {dna}"),
+              ("social-banner.jpg", 1200, 630, "horizontal", "black luxury sports car studio", f"Wide cinematic low-angle hero shot of mirror-gloss black sedan and classic motorcycle side by side in dark LED showroom, {dna}"),
+          ]
+          if not any(k in niche.lower() for k in ("car", "bike", "auto", "detail")):
+              slots = [(fn, w, h, ori, f"{niche} luxury", f"Luxury {niche} flagship showroom interior and hero product showcase, {dna}") for fn, w, h, ori, _, _ in slots]
 
           run_slots = slots if target == "all" else [s for s in slots if s[0] == target]
 
-          def pillow_qa(jpg):
-              im = Image.open(io.BytesIO(jpg)).convert("L")
-              m, s = ImageStat.Stat(im).mean[0], ImageStat.Stat(im).stddev[0]
-              e = ImageStat.Stat(im.filter(ImageFilter.FIND_EDGES)).mean[0]
-              ok = (12 <= m <= 215) and (s >= 16) and (e >= 5.5)
-              return {"score": 8 if (ok and e >= 9) else (7 if ok else 4), "ok": ok, "qa": "Pillow-QA", "reason": f"luma={m:.0f} sharp={e:.1f}"}
-
-          def judge(jpg, brief):
-              live = [m for m in v_models if m not in dead_v]
-              if not live: return pillow_qa(jpg)
-              im = Image.open(io.BytesIO(jpg)).convert("RGB"); im.thumbnail((512, 512))
-              b = io.BytesIO(); im.save(b, format="JPEG", quality=75)
-              pr = f"QA photo for '{brief}'. Reply ONLY JSON: {{\"score\":1-10,\"bad\":bool,\"reason\":\"max 6 words\"}}. Set bad=true ONLY if human face/hands visible, severe AI distortion/bent bike parts, or gibberish text."
-              body = json.dumps({"contents": [{"parts": [{"text": pr}, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode("ascii")}}]}], "generationConfig": {"temperature": 0.1}}).encode("utf-8")
-              for m in live:
-                  try:
-                      req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/{m}:generateContent?key={urllib.parse.quote(g_key)}", data=body, headers={"Content-Type": "application/json"})
-                      txt = "".join(p.get("text", "") for p in json.loads(urllib.request.urlopen(req, timeout=16).read().decode("utf-8"))["candidates"][0]["content"]["parts"])
-                      v = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
-                      ctx["qa"] = m.replace("models/", "")
-                      sc, bad = int(v.get("score", 6)), bool(v.get("bad", False))
-                      return {"score": sc, "ok": (sc >= 6 and not bad), "qa": ctx["qa"], "reason": str(v.get("reason", ""))[:60]}
-                  except Exception:
-                      dead_v.add(m)
-              return pillow_qa(jpg)
-
-          def enc(raw, w, h):
+          def clean_jpg(raw, w, h):
               im = Image.open(io.BytesIO(raw)); im.load()
-              if im.width < 400 or im.height < 400: raise ValueError("small")
-              rgb = ImageOps.fit(im.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
-              b = io.BytesIO(); rgb.save(b, format="JPEG", quality=90, optimize=True, progressive=True)
-              return b.getvalue()
+              if im.width < 380 or im.height < 380: raise ValueError("too small")
+              gray = im.convert("L")
+              if ImageStat.Stat(gray).stddev[0] < 14: raise ValueError("flat image")
+              rgb = ImageOps.fit(im.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS)
+              out = io.BytesIO(); rgb.save(out, format="JPEG", quality=90, optimize=True)
+              return out.getvalue()
 
-          used_px = set()
-          def layer1_pixabay(queries, orient, w, h, brief):
-              if not px_key: return None
-              ori = "horizontal" if orient == "landscape" else "vertical"
-              best = None
-              for q in queries:
+          def try_pollinations(prompt, w, h):
+              for model in ("flux", "turbo"):
                   try:
-                      u = f"https://pixabay.com/api/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&image_type=photo&orientation={ori}&per_page=8"
-                      hits = json.loads(urllib.request.urlopen(u, timeout=15).read().decode("utf-8")).get("hits", [])
-                      for hit in hits:
-                          pid, img_u = str(hit.get("id")), hit.get("largeImageURL")
-                          if not img_u or pid in used_px: continue
-                          jpg = enc(urllib.request.urlopen(urllib.request.Request(img_u, headers={"User-Agent": "Mozilla/5.0"}), timeout=15).read(), w, h)
-                          v = judge(jpg, brief)
-                          log(f"  Pixabay #{pid} ({q}) -> {v['score']}/10 [{v['qa']}] {v['reason']}")
-                          if v["ok"]: used_px.add(pid); return (jpg, "Pixabay DSLR", v)
-                          if best is None or v["score"] > best[2]["score"]: best = (jpg, "Pixabay DSLR", v, pid)
-                  except Exception as e:
-                      log(f"  Pixabay note ({q}): {str(e)[:60]}")
-              if best and best[2]["score"] >= 5:
-                  used_px.add(best[3]); return (best[0], best[1], best[2])
+                      seed = random.randint(1000, 999999)
+                      u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={w}&height={h}&model={model}&nologo=true&seed={seed}"
+                      raw = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=45).read()
+                      return clean_jpg(raw, w, h), f"Pollinations-{model} (Unlimited)"
+                  except Exception: continue
               return None
 
-          def layer2_hf(prompt, w, h, brief):
+          used_px = set()
+          def try_pixabay(q, ori, w, h):
+              if not px_key: return None
+              try:
+                  u = f"https://pixabay.com/api/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&image_type=photo&orientation={ori}&per_page=10"
+                  hits = json.loads(urllib.request.urlopen(u, timeout=15).read().decode("utf-8")).get("hits", [])
+                  for hit in hits:
+                      pid = str(hit.get("id"))
+                      if pid in used_px or not hit.get("largeImageURL"): continue
+                      raw = urllib.request.urlopen(urllib.request.Request(hit["largeImageURL"], headers={"User-Agent": "Mozilla/5.0"}), timeout=15).read()
+                      jpg = clean_jpg(raw, w, h)
+                      used_px.add(pid)
+                      return jpg, f"Pixabay DSLR #{pid}"
+              except Exception: pass
+              return None
+
+          def try_hf(prompt, w, h):
               if not hf_tok: return None
               try:
                   req = urllib.request.Request("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", data=json.dumps({"inputs": prompt}).encode("utf-8"), headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"})
-                  jpg = enc(urllib.request.urlopen(req, timeout=45).read(), w, h)
-                  v = judge(jpg, brief)
-                  log(f"  HF Flux -> {v['score']}/10 [{v['qa']}] {v['reason']}")
-                  return (jpg, "HuggingFace FLUX", v)
-              except Exception as e:
-                  log(f"  HF skip: {str(e)[:70]}")
-                  return None
+                  return clean_jpg(urllib.request.urlopen(req, timeout=45).read(), w, h), "HuggingFace FLUX"
+              except Exception: return None
 
-          def layer3_cf(prompt, w, h, brief):
-              global cf_dead
-              if not (cf_acc and cf_tok) or cf_dead: return None
+          def try_cf(prompt, w, h):
+              if not (cf_acc and cf_tok): return None
               try:
                   req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell", data=json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8"), headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"})
                   raw = urllib.request.urlopen(req, timeout=35).read()
                   if raw.lstrip().startswith(b"{"): raw = base64.b64decode(json.loads(raw.decode("utf-8"))["result"]["image"])
-                  jpg = enc(raw, w, h)
-                  v = judge(jpg, brief)
-                  log(f"  CF Flux -> {v['score']}/10 [{v['qa']}] {v['reason']}")
-                  return (jpg, "Cloudflare FLUX", v)
-              except urllib.error.HTTPError as e:
-                  if e.code == 429: cf_dead = True; log("  CF 429 daily limit -> skipped cleanly")
-                  return None
-              except Exception:
-                  return None
+                  return clean_jpg(raw, w, h), "Cloudflare FLUX"
+              except Exception: return None
 
-          def layer4_studio_card(fn, w, h):
-              im = Image.new("RGB", (w, h), "#090B10")
-              d = ImageDraw.Draw(im)
-              d.rectangle([28, 28, w - 28, h - 28], outline="#D4AF6A", width=3)
-              d.line([(60, h // 2 - 40), (w - 60, h // 2 - 40)], fill="#D4AF6A", width=2)
-              d.text((64, h // 2 - 20), biz.upper()[:28], fill="#FFFFFF")
-              d.text((64, h // 2 + 16), f"{niche.upper()[:34]}  •  {fn.replace('.jpg','').upper()}", fill="#D4AF6A")
-              b = io.BytesIO(); im.save(b, format="JPEG", quality=90)
-              return (b.getvalue(), "Studio Card Fallback", {"score": 7, "ok": True, "qa": "Fallback", "reason": "always-on studio fallback"})
+          def try_wikimedia(q, w, h):
+              try:
+                  u = f"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+{urllib.parse.quote(q)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth={w}&format=json"
+                  pages = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "StudioBuilder/1.0"}), timeout=15).read().decode("utf-8")).get("query", {}).get("pages", {})
+                  for p in pages.values():
+                      iu = p.get("imageinfo", [{}])[0].get("thumburl")
+                      if iu: return clean_jpg(urllib.request.urlopen(urllib.request.Request(iu, headers={"User-Agent": "StudioBuilder/1.0"}), timeout=15).read(), w, h), "Wikimedia DSLR"
+              except Exception: pass
+              return None
 
-          staged, qa_log = {}, {}
-          for fn, w, h, orient, qs, brief, fp in run_slots:
-              if skip_ex and all(os.path.exists(os.path.join(d, fn)) and os.path.getsize(os.path.join(d, fn)) > 15000 for d in dirs):
-                  log(f"SKIP existing: {fn}"); continue
-              log(f">>> {fn}")
-              win = layer1_pixabay(qs, orient, w, h, brief) or layer2_hf(fp, w, h, brief) or layer3_cf(fp, w, h, brief) or layer4_studio_card(fn, w, h)
-              staged[fn], qa_log[fn] = win[0], {"engine": win[1], **win[2]}
-              log(f"SAVED: {fn} via {win[1]} ({win[2]['score']}/10)")
-
-          for fn, jpg in staged.items():
-              for d in dirs: open(os.path.join(d, fn), "wb").write(jpg)
-
-          for d in dirs:
-              rpath = os.path.join(d, "qa-report.json")
-              rep = json.loads(open(rpath, encoding="utf-8").read()) if os.path.exists(rpath) else {}
-              rep.update(qa_log); open(rpath, "w", encoding="utf-8").write(json.dumps(rep, indent=2))
-              ts = int(time.time())
-              cards = "".join(f'<div class="c"><img src="./{fn}?v={ts}"><div class="m"><b>{fn}</b><span>{rep.get(fn,{}).get("score","-")}/10</span></div><div class="s">{escape(str(rep.get(fn,{}).get("engine","")))} • {escape(str(rep.get(fn,{}).get("reason","")))}</div></div>' for fn, *_ in slots if os.path.exists(os.path.join(d, fn)))
-              open(os.path.join(d, "preview.html"), "w", encoding="utf-8").write(f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(biz)} Studio Pack</title><style>body{{margin:0;padding:18px;background:#07080a;color:#fff;font-family:system-ui}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}.c{{background:#0f1117;border:1px solid #27272a;border-radius:10px;overflow:hidden}}.c img{{width:100%;display:block}}.m{{padding:9px 11px 3px;display:flex;justify-content:space-between;font-size:12px}}.m span{{color:#d4af6a;font-weight:700}}.s{{padding:0 11px 10px;font-size:11px;color:#a1a1aa}}</style></head><body><h2>{escape(biz)} — Verified Studio Pack</h2><div class="g">{cards}</div></body></html>')
-          log("ALL 9 STUDIO ASSETS READY.")
+          for fn, w, h, ori, q, prompt in run_slots:
+              res = try_pollinations(prompt, w, h) or try_pixabay(q, ori, w, h) or try_hf(prompt, w, h) or try_cf(prompt, w, h) or try_wikimedia(q, w, h)
+              if res:
+                  for d in dirs: (d / fn).write_bytes(res[0])
+                  print(f"OK {fn} -> {res[1]}", flush=True)
+              else:
+                  print(f"WARN {fn} -> all 5 layers skipped", flush=True)
           EOF
-      - name: Commit & Push Verified Assets
+          python3 -u /tmp/gen_assets.py
+      - name: Commit Studio Photos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "demos/${{ github.event.inputs.folder_name }}/assets" "${{ github.event.inputs.folder_name }}/assets"
           if ! git diff --staged --quiet; then
-            git commit -m "auto-assets v4: never-fail studio pack (${{ github.event.inputs.folder_name }})"
+            git commit -m "assets: 5-layer unlimited studio photos (${{ github.event.inputs.folder_name }})"
             git pull --rebase origin main || true
             git push
           fi
