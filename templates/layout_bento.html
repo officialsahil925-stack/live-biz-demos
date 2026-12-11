@@ -1,201 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Drive & Shine — Studio Bento</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#06080d;--card:#0e131f;--card2:#141b2b;--line:rgba(255,255,255,.09);--txt:#f8fafc;--mut:#94a3b8;--acc:#10b981;--acc2:#34d399}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;padding-bottom:100px;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
-a{color:inherit;text-decoration:none}
-.nav{position:sticky;top:0;z-index:50;background:rgba(6,8,13,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.nav-in,.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-.nav-in{height:60px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;font-family:Syne,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.3px}
-.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04100b;display:grid;place-items:center;font-weight:800;font-size:14px}
-.nav-cta{background:var(--txt);color:#06080d;padding:8px 15px;border-radius:99px;font-size:12.5px;font-weight:700}
-.bento{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
-@media(min-width:760px){.bento{grid-template-columns:repeat(12,1fr)}.c-hero{grid-column:span 7;grid-row:span 2}.c-img{grid-column:span 5;min-height:240px}.c-kpi1{grid-column:span 2}.c-kpi2{grid-column:span 3}}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
-.tile:hover{border-color:rgba(255,255,255,.22)}
-.c-hero{display:flex;flex-direction:column;justify-content:space-between;min-height:320px;background:radial-gradient(circle at 90% 10%,rgba(16,185,129,.16),transparent 48%),var(--card)}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--acc2);background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);padding:5px 11px;border-radius:99px;width:fit-content}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
-h1{font-family:Syne,sans-serif;font-size:clamp(30px,5.2vw,52px);line-height:1.04;letter-spacing:-1.2px;margin:14px 0 12px}
-.sub{color:var(--mut);font-size:15px;max-width:480px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn-p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04100b;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:12px;border:none;cursor:pointer}
-.btn-s{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);font-weight:600;font-size:13.5px;padding:12px 18px;border-radius:12px}
-.c-img{padding:0;min-height:220px}
-.c-img img{width:100%;height:100%;object-fit:cover;display:block}
-.img-cap{position:absolute;left:12px;bottom:12px;background:rgba(6,8,13,.8);backdrop-filter:blur(8px);padding:6px 11px;border-radius:10px;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
-.kpi-v{font-family:Syne,sans-serif;font-size:28px;font-weight:800;color:var(--acc)}
-.kpi-l{font-size:12px;color:var(--mut);margin-top:2px}
-.sec{margin-top:46px}
-.sec-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
-h2{font-family:Syne,sans-serif;font-size:clamp(22px,3.8vw,32px);letter-spacing:-.6px}
-.tabs{display:flex;flex-wrap:wrap;gap:7px}
-.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s}
-.tab.on{background:var(--acc);color:#04100b;border-color:var(--acc);font-weight:800}
-.s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
-.s-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;cursor:pointer;transition:border-color .2s,background .2s}
-.s-card.sel{border-color:var(--acc);background:linear-gradient(180deg,rgba(16,185,129,.12),var(--card))}
-.s-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--acc2);font-weight:700}
-.s-card h3{font-size:16.5px;margin:4px 0}
-.s-card p{font-size:13px;color:var(--mut)}
-.s-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
-.s-pr{font-family:Syne,sans-serif;font-size:18px;font-weight:800}
-.s-add{font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;border:1px solid var(--line);color:var(--txt)}
-.s-card.sel .s-add{background:var(--acc);color:#04100b;border-color:var(--acc)}
-.loc-grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:760px){.loc-grid{grid-template-columns:1fr 1.2fr}}
-.map{width:100%;height:220px;border:0;border-radius:16px;filter:invert(92%) hue-rotate(180deg)}
-.drawer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,520px);z-index:60;background:rgba(14,19,31,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.65)}
-.dr-l small{display:block;font-size:11px;color:var(--mut)}
-.dr-l strong{font-family:Syne,sans-serif;font-size:17px;color:var(--acc2)}
-.rev{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
-.rev.in{opacity:1;transform:none}
-</style>
-</head>
-<body>
-<script id="site-config" type="application/json">
-{
-  "name": "Drive & Shine",
-  "tag": "Howrah & Kolkata • Auto Detailing Studio",
-  "headline": "Liquid-Glass Gloss Without Showroom Prices.",
-  "sub": "Swirl-free machine polishing, deep interior steam sanitization, and clear-coat safe rubbing for cars & bikes.",
-  "city": "Howrah, Kolkata",
-  "phone": "916292070697",
-  "accent": "#10b981",
-  "heroImg": "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1000&q=80",
-  "kpis": [["1,200+", "Vehicles Polished"], ["Same Day", "Bay Turnaround"]],
-  "services": [
-    {"id": 1, "cat": "Exterior", "title": "3-Step Machine Polishing", "dur": "3 hrs", "price": 1499, "desc": "Erases swirl marks, dull oxidation & light scratches for mirror-like depth."},
-    {"id": 2, "cat": "Exterior", "title": "Heavy Rubbing & Wax Seal", "dur": "2 hrs", "price": 999, "desc": "Calibrated rotary compounding with protective carnauba gloss shield."},
-    {"id": 3, "cat": "Interior", "title": "Deep Cabin Vacuum & Spa", "dur": "90 mins", "price": 799, "desc": "Seat extraction, roof-liner clean, AC vent sanitization & matte dressing."},
-    {"id": 4, "cat": "Bikes", "title": "Bike Full Detailing", "dur": "60 mins", "price": 499, "desc": "Tank rubbing, chrome & alloy polish, and UV-safe matte dressing."},
-    {"id": 5, "cat": "Exterior", "title": "Headlight Restoration", "dur": "45 mins", "price": 599, "desc": "Clears yellow fogging for sharp night beam clarity."},
-    {"id": 6, "cat": "Protection", "title": "9H Ceramic Shield", "dur": "5 hrs", "price": 4999, "desc": "Hydrophobic UV & hard-water barrier built for Indian weather."}
-  ]
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#f6f5f1;color:#0f172a;font-family:'Plus Jakarta Sans',sans-serif;padding-bottom:84px}.wrap{max-width:960px;margin:0 auto;padding:16px}.nav{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.nav [data-logo-slot]{background:#0b0e14;padding:6px 10px;border-radius:10px}.mono-badge{color:#d4af6a;font-weight:800;font-size:16px}.call{background:#0f172a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:9px 14px;border-radius:10px}.hero{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:20px;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;align-items:center}.hero img{width:100%;height:230px;object-fit:cover;border-radius:16px}.badge{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px}h1{font-size:30px;line-height:1.15;margin:10px 0;font-weight:800;letter-spacing:-.02em}.sub{color:#475569;font-size:14px;line-height:1.55}#kpis{display:flex;gap:10px;margin-top:14px}.kpi{background:#f8fafc;border:1px solid #e2e8f0;padding:10px 14px;border-radius:12px;flex:1}.kpi b{display:block;font-size:20px;color:#0f172a}.kpi span{font-size:11px;color:#64748b;font-weight:600}.sec{margin-top:22px}.sec h2{font-size:22px;font-weight:800;margin-bottom:12px}#veh-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.vbtn{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.vbtn.on{background:#0f172a;color:#fff;border-color:#0f172a}#srv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.scard{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:16px;cursor:pointer}.scard.picked{border-color:#0f172a;background:#fffbeb}.stop{display:flex;justify-content:space-between;margin-bottom:6px}.scat{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase}.spr{font-weight:800;font-size:15px;color:#b45309}.scard h3{font-size:17px;font-weight:800;margin-bottom:5px}.scard p{font-size:13px;color:#475569;line-height:1.45}.sfoot{margin-top:10px;font-size:11px;font-weight:800;color:#0f172a}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#gallery img{width:100%;height:130px;object-fit:cover;border-radius:14px}.dock{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:90}.dock small{display:block;color:#64748b;font-size:11px;font-weight:700}.dock b{color:#0f172a;font-size:14px}.wabtn{background:#16a34a;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:800;font-size:13px}</style></head><body><div class="wrap"><div class="nav"><div data-logo-slot></div><a class="call" data-wa href="#">Instant Slot</a></div><div class="hero"><div><span class="badge" data-tag></span><h1 data-head></h1><p class="sub" data-sub></p><div id="kpis"></div></div><img data-hero src="" alt="Studio"></div><div class="sec"><h2>Transparent Rate Builder</h2><div id="veh-bar"></div><div id="srv-grid"></div></div><div class="sec"><h2>Inside Our Studio</h2><div id="gallery"></div></div><p style="margin-top:20px;color:#64748b;font-size:12px" data-city></p></div><div class="dock"><div><small>INSTANT QUOTE</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">WhatsApp Booking →</a></div><script id="site-config" type="application/json">{"name":"Drive & Shine","tag":"Balitikuri, Howrah","headline":"Showroom Gloss","sub":"Detailing Studio","city":"Howrah","phone":"916292070697","accent":"#d4af6a","heroImg":"","storyImg":"","beforeImg":"","gallery":[],"logo":"../assets/logo.svg","kpis":[],"services":[]}</script><script>
+const cfg = JSON.parse(document.getElementById('site-config').textContent);
+const isAuto = /detail|car|bike|auto/i.test(cfg.tag + ' ' + cfg.services.map(s=>s.cat).join(' '));
+const vehicles = isAuto ? [['Bike / Scooter', 0.65], ['Hatchback', 1.0], ['Sedan', 1.15], ['SUV / Luxury', 1.35]] : [['Standard', 1.0]];
+let vIdx = isAuto ? 1 : 0, picked = new Set([1]);
+const ini = cfg.name.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+document.title = cfg.name + ' — ' + cfg.tag;
+document.querySelectorAll('[data-name]').forEach(el => el.textContent = cfg.name);
+document.querySelectorAll('[data-tag]').forEach(el => el.textContent = cfg.tag);
+document.querySelectorAll('[data-head]').forEach(el => el.textContent = cfg.headline);
+document.querySelectorAll('[data-sub]').forEach(el => el.textContent = cfg.sub);
+document.querySelectorAll('[data-city]').forEach(el => el.textContent = cfg.city);
+document.querySelectorAll('[data-hero]').forEach(el => el.src = cfg.heroImg);
+document.querySelectorAll('[data-logo-slot]').forEach(slot => {
+  if (cfg.logo) {
+    slot.innerHTML = `<img src="${cfg.logo}?v=4" alt="${cfg.name}" style="height:44px;max-width:190px;object-fit:contain;display:block" onerror="this.outerHTML='<span class=mono-badge>${ini}</span>'">`;
+  } else {
+    slot.innerHTML = `<span class="mono-badge">${ini}</span>`;
+  }
+});
+const kpiBox = document.getElementById('kpis');
+if (kpiBox && cfg.kpis) kpiBox.innerHTML = cfg.kpis.map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+const galBox = document.getElementById('gallery');
+if (galBox) {
+  const imgs = (cfg.gallery && cfg.gallery.length) ? cfg.gallery : [cfg.heroImg, cfg.storyImg, cfg.beforeImg];
+  galBox.innerHTML = imgs.slice(0,6).map((u,i) => `<img src="${u}?v=4" alt="Studio ${i+1}" loading="lazy" onerror="this.style.display='none'">`).join('');
 }
-</script>
-
-<header class="nav"><div class="nav-in">
-  <a href="#" class="brand"><span class="mark" id="bMark">D</span><span id="bName"></span></a>
-  <a class="nav-cta" id="topCall" href="#">Call Studio</a>
-</div></header>
-
-<main class="wrap">
-  <section class="bento">
-    <div class="tile c-hero rev">
-      <div>
-        <div class="pill"><span class="dot"></span><span id="bTag"></span></div>
-        <h1 id="bHead"></h1>
-        <p class="sub" id="bSub"></p>
-      </div>
-      <div class="btns">
-        <a href="#services" class="btn-p">Build Custom Quote ↓</a>
-        <a id="waHero" target="_blank" rel="noopener" class="btn-s">WhatsApp Direct</a>
-      </div>
-    </div>
-    <div class="tile c-img rev">
-      <img id="bImg" alt="Studio Showcase">
-      <div class="img-cap" id="bCity"></div>
-    </div>
-    <div class="tile c-kpi1 rev"><div class="kpi-v" id="k1v"></div><div class="kpi-l" id="k1l"></div></div>
-    <div class="tile c-kpi2 rev"><div class="kpi-v" id="k2v"></div><div class="kpi-l" id="k2l"></div></div>
-  </section>
-
-  <section class="sec" id="services">
-    <div class="sec-top">
-      <div><h2>Tap Services to Build Quote</h2><p style="font-size:13px;color:var(--mut)">Filter by category & select what you need.</p></div>
-      <div class="tabs" id="catTabs"></div>
-    </div>
-    <div class="s-grid" id="srvGrid"></div>
-  </section>
-
-  <section class="sec">
-    <div class="loc-grid">
-      <div class="tile rev">
-        <h2 style="margin-bottom:10px">Visit the Studio</h2>
-        <p style="font-size:14px;color:var(--mut);margin-bottom:14px" id="locInfo"></p>
-        <div class="btns" style="margin-top:0">
-          <a id="mapBtn" target="_blank" rel="noopener" class="btn-s">Open Google Maps ↗</a>
-          <a id="callBtn" class="btn-s">Direct Call</a>
-        </div>
-      </div>
-      <div class="tile rev" style="padding:10px"><iframe class="map" id="mapFrame" loading="lazy" title="Map"></iframe></div>
-    </div>
-  </section>
-</main>
-
-<div class="drawer">
-  <div class="dr-l"><small id="drCount">0 services selected</small><strong id="drTotal">Tap any service above</strong></div>
-  <button type="button" class="btn-p" id="drSend">Book on WhatsApp →</button>
-</div>
-
-<script>
-const D = JSON.parse(document.getElementById('site-config').textContent);
-if(D.accent){document.documentElement.style.setProperty('--acc',D.accent)}
-document.title = D.name + ' — Official Studio';
-const $ = id => document.getElementById(id);
-$('bName').textContent = D.name;
-$('bMark').textContent = (D.name||'S')[0].toUpperCase();
-$('bTag').textContent = D.tag;
-$('bHead').textContent = D.headline;
-$('bSub').textContent = D.sub;
-$('bImg').src = D.heroImg;
-$('bCity').textContent = '📍 ' + D.city;
-$('k1v').textContent = D.kpis[0][0]; $('k1l').textContent = D.kpis[0][1];
-$('k2v').textContent = D.kpis[1][0]; $('k2l').textContent = D.kpis[1][1];
-const dispPh = '+91 ' + D.phone.slice(-10,-5) + ' ' + D.phone.slice(-5);
-$('locInfo').textContent = D.name + ' • ' + D.city + ' • ' + dispPh + ' • Open Daily 9:30 AM – 8:30 PM';
-$('topCall').href = $('callBtn').href = 'tel:+' + D.phone;
-$('waHero').href = 'https://wa.me/' + D.phone + '?text=' + encodeURIComponent('Hi ' + D.name + ', I want to book a slot.');
-const qm = encodeURIComponent(D.name + ' ' + D.city);
-$('mapBtn').href = 'https://www.google.com/maps/search/?api=1&query=' + qm;
-$('mapFrame').src = 'https://maps.google.com/maps?q=' + qm + '&t=&z=14&ie=UTF8&iwloc=&output=embed';
-
-let activeCat = 'All';
-const picked = new Set();
-const cats = ['All', ...new Set(D.services.map(s => s.cat))];
-
-function renderTabs(){
-  $('catTabs').innerHTML = cats.map(c => `<button type="button" class="tab ${c===activeCat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+function priceFor(base) {
+  if (!base || base <= 0) return 0;
+  return Math.round((base * vehicles[vIdx][1]) / 50) * 50;
 }
-function renderServices(){
-  const list = activeCat==='All' ? D.services : D.services.filter(s => s.cat===activeCat);
-  $('srvGrid').innerHTML = list.map(s => {
-    const on = picked.has(s.id);
-    return `<article class="s-card ${on?'sel':''}" onclick="toggleSrv(${s.id})">
-      <div><div class="s-meta"><span>${s.cat}</span><span>${s.dur}</span></div><h3>${s.title}</h3><p>${s.desc}</p></div>
-      <div class="s-foot"><span class="s-pr">₹${s.price.toLocaleString('en-IN')}</span><span class="s-add">${on?'✓ Added':'+ Add'}</span></div>
-    </article>`;
-  }).join('');
+function render() {
+  const vBox = document.getElementById('veh-bar');
+  if (vBox) {
+    vBox.style.display = isAuto ? 'flex' : 'none';
+    vBox.innerHTML = vehicles.map((v,i) => `<button type="button" class="vbtn ${i===vIdx?'on':''}" onclick="setVeh(${i})">${v[0]}</button>`).join('');
+  }
+  const sBox = document.getElementById('srv-grid');
+  if (sBox) {
+    sBox.innerHTML = cfg.services.map(s => {
+      const pr = priceFor(s.price), on = picked.has(s.id);
+      return `<div class="scard ${on?'picked':''}" onclick="togSrv(${s.id})">
+        <div class="stop"><span class="scat">${s.cat} • ${s.dur}</span><span class="spr">${pr>0 ? '₹'+pr.toLocaleString('en-IN') : 'Custom Quote'}</span></div>
+        <h3>${s.title}</h3><p>${s.desc}</p>
+        <div class="sfoot"><span>${on ? '✓ Selected' : '+ Tap to Select'}</span></div>
+      </div>`;
+    }).join('');
+  }
+  const sel = cfg.services.filter(s => picked.has(s.id));
+  const tot = sel.reduce((a,s) => a + priceFor(s.price), 0);
+  const names = sel.map(s => s.title).join(', ') || 'Studio Consultation';
+  const sumEl = document.getElementById('est-total');
+  if (sumEl) sumEl.textContent = tot > 0 ? `₹${tot.toLocaleString('en-IN')} (${sel.length} selected)` : `${sel.length} service selected`;
+  const msg = encodeURIComponent(`Hi ${cfg.name}, I visited your website.\n${isAuto ? 'Vehicle: '+vehicles[vIdx][0]+'\n' : ''}Services: ${names}\n${tot>0 ? 'Estimated Total: ₹'+tot+'\n' : ''}Please confirm available slot.`);
+  document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${cfg.phone}?text=${msg}`);
 }
-function updateDrawer(){
-  const sel = D.services.filter(s => picked.has(s.id));
-  const sum = sel.reduce((a,b) => a + b.price, 0);
-  $('drCount').textContent = sel.length ? sel.length + ' service(s) selected' : '0 services selected';
-  $('drTotal').textContent = sel.length ? 'Est. ₹' + sum.toLocaleString('en-IN') : 'Tap any service above';
-}
-window.setCat = c => { activeCat = c; renderTabs(); renderServices(); };
-window.toggleSrv = id => { picked.has(id) ? picked.delete(id) : picked.add(id); renderServices(); updateDrawer(); };
-$('drSend').onclick = () => {
-  const sel = D.services.filter(s => picked.has(s.id));
-  const sum = sel.reduce((a,b) => a + b.price, 0);
-  const msg = sel.length
-    ? `Hi ${D.name}, I selected: ${sel.map(s=>s.title).join(', ')} (Est. ₹${sum.toLocaleString('en-IN')}). Please share next available slot.`
-    : `Hi ${D.name}, I visited your website and want to book a slot.`;
-  window.open('https://wa.me/' + D.phone + '?text=' + encodeURIComponent(msg), '_blank');
-};
-renderTabs(); renderServices(); updateDrawer();
-const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
-document.querySelectorAll('.rev').forEach(el => io.observe(el));
-</script>
-</body>
-</html>
+window.setVeh = i => { vIdx = i; render(); };
+window.togSrv = id => { if (picked.has(id) && picked.size > 1) picked.delete(id); else picked.add(id); render(); };
+render();
+</script></body></html>

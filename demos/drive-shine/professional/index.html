@@ -76,36 +76,47 @@ h1 em{font-style:italic;color:var(--acc);font-weight:500}
 .sg{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
 .sn{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet"><style id="brand-archetype-css">:root{--accent:#d4af6a;}h1,h2,.hero-title{font-family:"Cormorant Garamond",Georgia, serif!important;letter-spacing:-0.01em;}</style>
 </head>
 <body>
-<div style="background:#05080d;padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,sans-serif;"><span style="color:#94a3b8;font-size:11px;font-weight:700;">Drive &amp; Shine:</span><span style="background:#10b981;color:#05080d;font-weight:800;padding:4px 10px;border-radius:99px;font-size:11px;">1. Editorial</span><a href="../expert/" style="color:#e2e8f0;text-decoration:none;padding:4px 10px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.2);">2. Bento</a><a href="../world-class/" style="color:#e2e8f0;text-decoration:none;padding:4px 10px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.2);">3. Showcase</a></div>
+<div style="position:sticky;top:0;z-index:999;background:rgba(5,8,13,.94);backdrop-filter:blur(10px);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,system-ui,sans-serif;"><span style="color:#d4af6a;font-size:11px;font-weight:800;letter-spacing:.04em;">DRIVE &amp; SHINE</span><span style="background:#d4af6a;color:#05080d;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px;">Brand 1 • Heritage Atelier</span><a href="../expert/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22);">Brand 2 • Precision Studio</a><a href="../world-class/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22);">Brand 3 • Flagship Concierge</a></div>
 <script id="site-config" type="application/json">
 {
   "name": "Drive & Shine",
-  "tag": "Howrah • Auto Detailing Studio",
-  "headline": "Precision Craft & Trusted Care at Drive & Shine.",
-  "sub": "Auto Detailing Studio in Howrah, Kolkata — transparent pricing and instant WhatsApp slot confirmation.",
-  "city": "Howrah, Kolkata",
+  "tag": "Balitikuri (Sekhpara) • Heritage Atelier",
+  "headline": "Bespoke Craft & Timeless Finish at Drive & Shine.",
+  "sub": "An intimate auto detailing studio in Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah dedicated to unhurried perfection and lasting care.",
+  "city": "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah",
   "phone": "916292070697",
-  "accent": "#10b981",
-  "heroImg": "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80",
-  "storyImg": "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1000&q=80",
-  "beforeImg": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80",
+  "accent": "#d4af6a",
+  "heroImg": "../assets/hero-bay.jpg",
+  "storyImg": "../assets/car-bay.jpg",
+  "beforeImg": "../assets/bike-bay.jpg",
+  "gallery": [
+    "../assets/hero-bay.jpg",
+    "../assets/car-bay.jpg",
+    "../assets/bike-bay.jpg",
+    "../assets/step-1-inspect.jpg",
+    "../assets/step-2-mask.jpg",
+    "../assets/step-3-polish.jpg",
+    "../assets/step-4-handover.jpg"
+  ],
+  "logo": "../assets/logo.svg",
   "kpis": [
     [
       "1,200+",
-      "Vehicles Polished"
+      "Vehicles Detailed"
     ],
     [
       "Same Day",
-      "Bay Turnaround"
+      "Studio Delivery"
     ]
   ],
   "services": [
     {
       "id": 1,
       "cat": "Exterior",
-      "title": "3-Step Machine Polishing",
+      "title": "3-Step Machine Polishing & Paint Correction",
       "dur": "3 hrs",
       "price": 1499,
       "desc": "Erases swirl marks, dull oxidation & light scratches for mirror depth."
@@ -113,42 +124,42 @@ h1 em{font-style:italic;color:var(--acc);font-weight:500}
     {
       "id": 2,
       "cat": "Exterior",
-      "title": "Heavy Rubbing & Wax Seal",
+      "title": "Heavy Rubbing & Carnauba Wax Seal",
       "dur": "2 hrs",
       "price": 999,
-      "desc": "Calibrated compounding finished with protective carnauba gloss."
+      "desc": "Calibrated compounding finished with hydrophobic carnauba gloss."
     },
     {
       "id": 3,
       "cat": "Interior",
-      "title": "Deep Cabin Vacuum & Spa",
+      "title": "Interior Deep Cleaning & Vacuum Spa",
       "dur": "90 mins",
       "price": 799,
-      "desc": "Seat extraction, roof-liner clean, AC sanitization & matte dressing."
+      "desc": "Seat extraction, roof-liner care, AC sanitization & matte dressing."
     },
     {
       "id": 4,
       "cat": "Bikes",
-      "title": "Bike Full Detailing",
+      "title": "Bike Full Detailing & Chrome Polish",
       "dur": "60 mins",
       "price": 499,
-      "desc": "Tank rubbing, chrome & alloy polish, and UV matte protection."
+      "desc": "Tank machine polish, chrome & alloy restoration, and UV matte shield."
     },
     {
       "id": 5,
-      "cat": "Exterior",
-      "title": "Headlight Restoration",
-      "dur": "45 mins",
-      "price": 599,
-      "desc": "Clears yellow fogging for sharp night beam clarity."
+      "cat": "Protection",
+      "title": "Teflon & Headlight Restoration Combo",
+      "dur": "90 mins",
+      "price": 899,
+      "desc": "Clears yellow fogging for sharp night beams with Teflon protection."
     },
     {
       "id": 6,
-      "cat": "Protection",
-      "title": "9H Ceramic & Graphene Coat",
+      "cat": "Flagship",
+      "title": "9H Ceramic, Graphene Coat & PPF",
       "dur": "5 hrs",
       "price": 4999,
-      "desc": "Hydrophobic UV & hard-water shield built for Indian weather."
+      "desc": "Multi-year hydrophobic shield built for Indian road & weather conditions."
     }
   ]
 }
