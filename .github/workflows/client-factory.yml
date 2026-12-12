@@ -1,0 +1,168 @@
+name: Parameterized Client Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      brand_name:
+        description: "1. Brand Name"
+        required: true
+        default: "AFT WIRE"
+      location:
+        description: "2. Location & Hours"
+        required: true
+        default: "36, Ganga Ram Bairagi Ln, Tikiapara, Howrah 711101 | Mon-Sat 10AM-8PM"
+      phone:
+        description: "3. WhatsApp / Call Number"
+        required: true
+        default: "08910684070"
+      offer_line:
+        description: "4. Core Offers (Pipe | separated)"
+        required: true
+        default: "FR PVC House Wire:1450|Submersible Cable:3400|Armoured Power Cable:6800"
+      deal_note:
+        description: "5. Deal & Scope Boundary"
+        required: true
+        default: "₹1.5L Total (₹50k Advance) • 2 Revisions Included • Extra AMC Paid"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  generate-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate Client App, Pitch & Build
+        env:
+          PYTHONUNBUFFERED: "1"
+          BRAND: ${{ github.event.inputs.brand_name }}
+          LOC: ${{ github.event.inputs.location }}
+          PHONE: ${{ github.event.inputs.phone }}
+          OFFERS: ${{ github.event.inputs.offer_line }}
+          DEAL: ${{ github.event.inputs.deal_note }}
+        run: |
+          python3 -u - << 'EOF'
+          import json, os, re, shutil
+          from pathlib import Path
+
+          brand = os.environ["BRAND"].strip()
+          slug = re.sub(r"[^a-z0-9]+", "-", brand.lower()).strip("-") or "client-site"
+          loc = os.environ["LOC"].strip()
+          digits = re.sub(r"\D+", "", os.environ["PHONE"])
+          phone = digits if digits.startswith("91") and len(digits) >= 12 else "91" + digits[-10:]
+          deal = os.environ["DEAL"].strip()
+
+          items = []
+          for idx, part in enumerate(os.environ["OFFERS"].split("|"), 1):
+              name, _, price_s = part.partition(":")
+              price = int(re.sub(r"\D+", "", price_s) or 1500)
+              items.append({"id": idx, "name": name.strip() or f"Service {idx}", "price": price})
+          if not items:
+              items = [{"id": 1, "name": "Flagship Package", "price": 1500}]
+
+          cdir = Path("clients") / slug
+          cdir.mkdir(parents=True, exist_ok=True)
+          (cdir / "pitch.md").write_text(
+              f"# {brand} — Client Proposal\n\n- **Location:** {loc}\n- **Phone:** {phone}\n- **Scope & Commercials:** {deal}\n- **Offers:** " + ", ".join(f"{x['name']} (₹{x['price']})" for x in items) + "\n",
+              encoding="utf-8",
+          )
+
+          app_jsx = f'''import React, {{ useState }} from "react";
+          const OFFERS = {json.dumps(items)};
+          export default function App() {{
+            const [selId, setSelId] = useState(OFFERS[0].id);
+            const [qty, setQty] = useState(5);
+            const [leadType, setLeadType] = useState("WhatsApp Quote");
+            const [clientName, setClientName] = useState("");
+            const cur = OFFERS.find((o) => o.id === selId) || OFFERS[0];
+            const nQty = Math.max(1, Number(qty) || 1);
+            const total = nQty * cur.price;
+            const wa = `https://wa.me/{phone}?text=${{encodeURIComponent("Hello {brand} (" + leadType + ")\\nItem: " + cur.name + "\\nQty: " + nQty + "\\nEst: ₹" + total.toLocaleString("en-IN") + "\\nFrom: " + (clientName || "Buyer"))}}`;
+            return (
+              <div className="min-h-screen bg-[#07090d] text-[#f5f7fa] p-5">
+                <div className="mx-auto max-w-4xl space-y-6">
+                  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div>
+                      <h1 className="text-2xl font-bold text-amber-400">{brand}</h1>
+                      <p className="text-xs text-zinc-400">{loc}</p>
+                    </div>
+                    <a href="tel:+{phone}" className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black">Call Now</a>
+                  </header>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {{OFFERS.map((o) => (
+                      <button key={{o.id}} onClick={{() => setSelId(o.id)}} className={{`rounded-2xl border p-4 text-left ${{o.id === selId ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-white/[0.02]"}}`}}>
+                        <div className="text-sm font-semibold">{{o.name}}</div>
+                        <div className="mt-2 font-mono text-base font-bold text-amber-300">₹{{o.price.toLocaleString("en-IN")}}</div>
+                      </button>
+                    ))}}
+                  </div>
+                  <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:grid-cols-3">
+                    <label className="text-xs text-zinc-300">Qty<input type="number" min="1" value={{qty}} onChange={{(e) => setQty(e.target.value)}} className="mt-1 w-full rounded-xl border border-white/15 bg-black/50 p-2.5 text-sm text-white" /></label>
+                    <label className="text-xs text-zinc-300">Action<select value={{leadType}} onChange={{(e) => setLeadType(e.target.value)}} className="mt-1 w-full rounded-xl border border-white/15 bg-black/50 p-2.5 text-sm text-white"><option>WhatsApp Quote</option><option>Sample / Slot Booking</option><option>Direct Inquiry</option></select></label>
+                    <label className="text-xs text-zinc-300">Name / Firm<input type="text" value={{clientName}} onChange={{(e) => setClientName(e.target.value)}} placeholder="Buyer Name" className="mt-1 w-full rounded-xl border border-white/15 bg-black/50 p-2.5 text-sm text-white" /></label>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.04] p-5">
+                    <div><div className="text-xs text-zinc-400">Estimate</div><div className="font-mono text-2xl font-bold text-amber-400">₹{{total.toLocaleString("en-IN")}}</div></div>
+                    <a href={{wa}} target="_blank" rel="noreferrer" className="rounded-full bg-amber-400 px-6 py-3 text-xs font-bold uppercase text-black">Send {{leadType}} →</a>
+                  </div>
+                  <p className="text-xs text-zinc-400">{deal}</p>
+                </div>
+              </div>
+            );
+          }}
+          '''
+          (cdir / "src/App.jsx").parent.mkdir(parents=True, exist_ok=True)
+          (cdir / "src/App.jsx").write_text(app_jsx, encoding="utf-8")
+
+          build = Path("/tmp/client-build")
+          if build.exists(): shutil.rmtree(build)
+          (build / "src").mkdir(parents=True, exist_ok=True)
+          shutil.copy2(cdir / "src/App.jsx", build / "src/App.jsx")
+          (build / "package.json").write_text(json.dumps({"name": slug, "private": True, "type": "module", "scripts": {"build": "vite build"}, "dependencies": {"react": "18.3.1", "react-dom": "18.3.1"}, "devDependencies": {"vite": "5.4.10", "@vitejs/plugin-react": "4.3.3", "tailwindcss": "3.4.14", "postcss": "8.4.47", "autoprefixer": "10.4.20"}}), encoding="utf-8")
+          (build / "vite.config.js").write_text('import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ base: "./", plugins: [react()] });\n', encoding="utf-8")
+          (build / "postcss.config.js").write_text('export default { plugins: { tailwindcss: {}, autoprefixer: {} } };\n', encoding="utf-8")
+          (build / "tailwind.config.js").write_text('export default { content: ["./index.html", "./src/**/*.{js,jsx}"], theme: { extend: {} }, plugins: [] };\n', encoding="utf-8")
+          (build / "index.html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{brand}</title></head><body class="bg-[#07090d]"><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>', encoding="utf-8")
+          (build / "src/index.css").write_text('@tailwind base;\n@tailwind components;\n@tailwind utilities;\n', encoding="utf-8")
+          (build / "src/main.jsx").write_text('import React from "react";import ReactDOM from "react-dom/client";import "./index.css";import App from "./App.jsx";ReactDOM.createRoot(document.getElementById("root")).render(<App />);', encoding="utf-8")
+          print(f"CLIENT GENERATED: {slug}", flush=True)
+          EOF
+          cd /tmp/client-build && npm install --no-audit --no-fund && npm run build
+          cd "$GITHUB_WORKSPACE"
+          SLUG=$(python3 -c 'import os,re;print(re.sub(r"[^a-z0-9]+","-",os.environ["BRAND"].lower()).strip("-") or "client-site")')
+          rm -rf "clients/$SLUG/assets" "clients/$SLUG/index.html"
+          cp -r /tmp/client-build/dist/* "clients/$SLUG/"
+      - name: Commit Client Build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A clients
+          if ! git diff --staged --quiet; then
+            git commit -m "feat(client-factory): generate client flagship & pitch"
+            git pull --rebase origin main || true
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
