@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q pillow
-      - name: Auto-Generate Missing Assets & Build 3 Cinema Worlds
+      - name: Auto-Assets + Build 3 Cinema Worlds + Inject Cinema FX
         env:
           PYTHONUNBUFFERED: "1"
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -56,13 +56,14 @@ jobs:
           FLAG=""
           if [ "${{ github.event.inputs.force_assets }}" = "true" ]; then FLAG="--force-assets"; fi
           python3 -u sniper_demo_factory.py --business-name "${{ github.event.inputs.business_name }}" --category "${{ github.event.inputs.category }}" --city-area "${{ github.event.inputs.city_area }}" --phone "${{ github.event.inputs.phone }}" $FLAG
+          python3 -u -c "from pathlib import Path; t='<script src=\"../../../ui-lib/cinema-fx.js?v=1\" defer></script>'; [p.write_text(p.read_text(encoding='utf-8').replace('</body>', t+'</body>'), encoding='utf-8') for p in Path('demos').rglob('index.html') if len(p.parts)==4 and 'cinema-fx.js' not in p.read_text(encoding='utf-8')]"
       - name: Commit Assets & Built Sites
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A demos data index.html
           if ! git diff --staged --quiet; then
-            git commit -m "feat(cinema): autonomous 14-visual flagship site"
+            git commit -m "feat(fx): cinema-fx 7-effect motion engine injected"
             git pull --rebase origin main || true
             git push
           fi
