@@ -1,0 +1,93 @@
+name: GBP Rank Tracker
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      business_name:
+        description: "Business Name"
+        required: true
+        default: "Drive & Shine"
+      area:
+        description: "Target Area"
+        required: true
+        default: "Balitikuri, Bankra, Howrah"
+      phone:
+        description: "Contact Number"
+        required: true
+        default: "6292070697"
+
+permissions:
+  contents: write
+
+jobs:
+  track-gbp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Track Local GBP Keywords & Competitor Checklist
+        env:
+          PYTHONUNBUFFERED: "1"
+          BIZ: ${{ github.event.inputs.business_name }}
+          AREA: ${{ github.event.inputs.area }}
+          PHONE: ${{ github.event.inputs.phone }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: |
+          python3 -u - << 'EOF'
+          import datetime, json, os, urllib.request
+          from pathlib import Path
+
+          biz = os.environ.get("BIZ", "Drive & Shine").strip()
+          area = os.environ.get("AREA", "Balitikuri, Bankra, Howrah").strip()
+          phone = os.environ.get("PHONE", "6292070697").strip()
+          key = os.environ.get("SERPER_API_KEY", "").strip()
+          kws = [
+              f"car detailing {area}",
+              f"car polishing Balitikuri Howrah",
+              f"bike detailing Bankra Howrah",
+              f"ceramic coating Howrah",
+              f"interior car cleaning Howrah",
+          ]
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          rows = []
+          for kw in kws:
+              rank, top3 = "Manual Check Needed", []
+              if key:
+                  try:
+                      req = urllib.request.Request(
+                          "https://google.serper.dev/maps",
+                          data=json.dumps({"q": kw, "gl": "in"}).encode("utf-8"),
+                          headers={"X-API-KEY": key, "Content-Type": "application/json"},
+                      )
+                      places = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8")).get("places", [])
+                      for idx, p in enumerate(places[:10], 1):
+                          title = p.get("title", "")
+                          if biz.lower() in title.lower():
+                              rank = f"#{idx}"
+                          if idx <= 3:
+                              top3.append(f"{title} ({p.get('rating', 'N/A')}★, {p.get('ratingCount', 0)})")
+                  except Exception as e:
+                      rank = f"API Err: {str(e)[:35]}"
+              rows.append({"keyword": kw, "rank": rank, "top3": top3})
+
+          Path("state").mkdir(exist_ok=True)
+          Path("state/gbp-rank-history.json").write_text(json.dumps({"updated": now, "business": biz, "area": area, "phone": phone, "rows": rows}, indent=2), encoding="utf-8")
+          md = [f"# GBP Rank Tracker — {biz} ({now})", f"**Area:** {area} | **Phone:** {phone}", ""]
+          for r in rows:
+              md.append(f"- **{r['keyword']}**: `{r['rank']}`" + (f" | Top 3: {', '.join(r['top3'])}" if r["top3"] else " | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually"))
+          md += ["", "## Weekly Howrah Pack Action", "- Post 1 real phone photo + 1 service update every week after GBP video verification is live.", "- Keep NAP identical across GBP, website, Instagram (`driveandshine.studio`), and WhatsApp (`6292070697`)."]
+          Path("state/gbp-rank-report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+          print(f"GBP TRACKER OK: {len(rows)} keywords logged.", flush=True)
+          EOF
+      - name: Commit GBP Report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/gbp-rank-history.json state/gbp-rank-report.md 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "seo: gbp rank tracker snapshot"
+            git pull --rebase origin main || true
+            git push
+          fi
