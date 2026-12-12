@@ -1,134 +1,132 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drive &amp; Shine — Automotive Detailing Studio</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>:root{--bg:#05060A;--card:#0B0F19;--ink:#F8FAFC;--muted:#94A3B8;--line:rgba(212,175,106,.24);--ac:#F59E0B;--ac2:#38BDF8;--glow:rgba(56,189,248,.16);--dock:rgba(5,6,10,.95);--hf:Cinzel,serif;--bf:Inter,sans-serif}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drive &amp; Shine — 3. 3D Bento + 8 Styles</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../../ui-lib/magic-cinematic.css?v=12"><style>:root{--m-accent:#f59e0b;--hf:Cinzel,serif;--bf:Inter,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--bf);padding-bottom:92px;overflow-x:hidden}
-.hud-bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:1100;transition:width .08s linear}
-.sw{position:sticky;top:0;z-index:1000;background:rgba(5,6,10,.92);backdrop-filter:blur(14px);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.1);font-family:Inter,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:18px 16px}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px;border-bottom:1px solid var(--line)}
-.brand-logo{position:relative;display:inline-flex;align-items:center;overflow:hidden;border-radius:10px}
-.brand-logo img{height:50px;max-width:215px;object-fit:contain;display:block;animation:logoFloat 4.5s ease-in-out infinite}
-@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.cta-top{border:1px solid var(--ac);color:var(--ac);padding:8px 14px;border-radius:99px;text-decoration:none;font-size:11.5px;font-weight:700;transition:transform .18s}
-.cta-top:active,.pill:active,.scard:active,.wabtn:active{transform:scale(.96)}
-.tele{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-h1{font-family:var(--hf);font-size:clamp(2.1rem,5.8vw,3.7rem);line-height:1.08;letter-spacing:-.02em;margin:8px 0 12px}
-.sub{color:var(--muted);font-size:14.5px;line-height:1.62;max-width:660px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.stat b{font-family:var(--hf);font-size:23px;color:var(--ac);display:block}
-.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.sec{margin-top:34px}
-.sec-tag{font-size:10.5px;letter-spacing:.22em;color:var(--ac);font-weight:800;text-transform:uppercase;display:block;margin-bottom:4px}
-.sec h2{font-family:var(--hf);font-size:clamp(1.55rem,4vw,2.2rem);margin-bottom:14px}
-.tilt-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transform-style:preserve-3d;transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .25s}
-.tilt-card::before{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),var(--glow),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
-.tilt-card:hover::before{opacity:1}
-.j-wrap{position:relative;padding-left:26px;display:grid;gap:14px}
-.j-rail{position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.j-fill{width:100%;height:0;background:linear-gradient(180deg,var(--ac),var(--ac2));transition:height .2s ease-out}
-.j-node{padding:15px 16px}
-.j-dot{position:absolute;left:-23px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--ac);box-shadow:0 0 12px var(--ac)}
-.j-grid{display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center}
-.j-grid img{width:96px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.j-ch{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--ac);text-transform:uppercase}
-.j-node h3{font-family:var(--hf);font-size:19px;margin:3px 0}
-.j-node p{font-size:12.5px;color:var(--muted);line-height:1.45}
-.ba-box{position:relative;height:260px;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none}
+body{background:var(--m-bg,#040508);color:var(--m-ink,#f8fafc);font-family:var(--bf,Inter,sans-serif);padding-bottom:94px;overflow-x:hidden;transition:background .35s,color .35s}
+.hud-bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--m-accent,#d4af6a),var(--m-accent-2,#38bdf8));z-index:1200}
+.sw{position:sticky;top:0;z-index:1000;background:rgba(4,5,8,.88);backdrop-filter:blur(16px);padding:8px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--m-border)}
+.logo-box{display:inline-flex;align-items:center;padding:5px 10px;border-radius:12px;background:rgba(4,5,8,.78);border:1px solid rgba(212,175,106,.28)}
+.logo-box img{height:44px;max-width:195px;object-fit:contain;display:block}
+.hero-card{padding:20px;margin-top:14px;will-change:transform,opacity;transform-origin:center top}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px;align-items:center}
+.hero-img{width:100%;height:245px;object-fit:cover;border-radius:16px;border:1px solid var(--m-border);will-change:transform}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dual img{width:100%;height:215px;object-fit:cover;border-radius:14px;border:1px solid var(--m-border)}
+.tele{display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;color:var(--m-muted);margin-bottom:8px}
+h1{font-family:var(--hf,Cinzel,serif);font-size:clamp(1.9rem,5.4vw,3.3rem);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+.sub{color:var(--m-muted);font-size:14px;line-height:1.6}
+.kin-strip{overflow:hidden;margin:26px -16px 8px;padding:10px 0;border-top:1px solid var(--m-border);border-bottom:1px solid var(--m-border)}
+.kin-text{font-family:var(--hf,Cinzel,serif);font-size:clamp(1.4rem,4.5vw,2.4rem);font-weight:700;letter-spacing:.14em;white-space:nowrap;opacity:.26;will-change:transform}
+.sec{margin-top:30px}
+.sec-tag{font-size:10.5px;letter-spacing:.22em;color:var(--m-accent,#d4af6a);font-weight:800;text-transform:uppercase;display:block;margin-bottom:4px}
+.sec h2{font-family:var(--hf,Cinzel,serif);font-size:clamp(1.45rem,4vw,2.1rem);margin-bottom:14px}
+.bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:rgba(255,255,255,.06);color:inherit;border:1px solid var(--m-border);padding:8px 13px;border-radius:12px;font-size:11.5px;font-weight:700;cursor:pointer}
+.pill.on{background:var(--m-accent,#d4af6a);color:#040508;border-color:var(--m-accent,#d4af6a)}
+.scard{padding:16px;cursor:pointer;will-change:transform}
+.scard.picked{outline:2px solid var(--m-accent,#d4af6a)}
+.stop{display:flex;justify-content:space-between;font-size:11px;color:var(--m-muted);margin-bottom:6px}
+.stop b,.sfoot,.j-ch,.rev b{color:var(--m-accent,#d4af6a)}
+.scard h3,.j-node h3{font-family:var(--hf,Cinzel,serif);font-size:18px;margin:4px 0}
+.scard p,.j-node p,.rev p{font-size:12.5px;color:var(--m-muted);line-height:1.48}
+.sfoot{margin-top:10px;font-size:11px;font-weight:800}
+.j-wrap{position:relative;padding-left:24px;display:grid;gap:14px}
+.j-rail{position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--m-border)}
+.j-fill{width:100%;height:0;background:linear-gradient(180deg,var(--m-accent,#d4af6a),var(--m-accent-2,#38bdf8))}
+.j-node{padding:15px;position:relative;will-change:transform}
+.j-dot{position:absolute;left:-21px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--m-accent,#d4af6a);box-shadow:0 0 12px var(--m-accent,#d4af6a)}
+.j-grid{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center}
+.j-grid img{width:90px;height:76px;object-fit:cover;border-radius:10px}
+.ba-box{position:relative;height:255px;border-radius:18px;overflow:hidden;border:1px solid var(--m-border);touch-action:none;user-select:none}
 .ba-box img{width:100%;height:100%;object-fit:cover;display:block}
 .ba-before{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
-.ba-tag{position:absolute;top:12px;background:rgba(5,6,10,.84);color:#F5F3EF;font-size:10px;font-weight:800;letter-spacing:.1em;padding:5px 10px;border-radius:6px}
-.ba-tag.l{left:12px}.ba-tag.r{right:12px;color:var(--ac)}
-.ba-knob{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);transform:translateX(-50%)}
-.ba-knob span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ac);color:#05060A;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
+.ba-tag{position:absolute;top:12px;background:rgba(4,5,8,.84);color:#f8fafc;font-size:10px;font-weight:800;padding:5px 10px;border-radius:6px}
+.ba-tag.l{left:12px}.ba-tag.r{right:12px;color:var(--m-accent,#d4af6a)}
+.ba-knob{position:absolute;top:0;bottom:0;width:2px;background:var(--m-accent,#d4af6a);transform:translateX(-50%)}
+.ba-knob span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--m-accent,#d4af6a);color:#040508;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
 .xray{display:grid;gap:8px}
 .xlayer{padding:13px 15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.xlayer.on{border-color:var(--ac)}
-.xlayer b{font-size:13.5px;display:block}.xlayer small{font-size:12px;color:var(--muted);display:block;margin-top:2px}
-.xbadge{font-size:10.5px;font-weight:800;color:var(--ac);white-space:nowrap;padding:4px 9px;border-radius:99px;border:1px solid var(--line)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.pill{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:.18s}
-.pill.sm{padding:6px 11px;font-size:11px}
-.pill.on{background:var(--ac);color:#05060A;border-color:var(--ac)}
-.sgrid,.revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
-.scard{padding:16px;cursor:pointer}
-.scard.picked{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-.stop{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
-.stop b,.sfoot,.rev b{color:var(--ac)}
-.scard h3{font-family:var(--hf);font-size:19px;margin:4px 0}
-.scard p,.rev p{font-size:13px;color:var(--muted);line-height:1.48}
-.sfoot{margin-top:10px;font-size:11px;font-weight:800}
-.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.gal img{width:100%;height:130px;object-fit:cover;border-radius:14px;border:1px solid var(--line);transition:transform .35s ease}
-.gal img:hover{transform:scale(1.03)}
-.rev{padding:16px}.rev span{display:block;margin-top:8px;font-size:11px;font-weight:700}
-.faqs details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:8px}
-.faqs summary{font-weight:700;font-size:13.5px;cursor:pointer}
-.faqs p{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.5}
+.xlayer.on{outline:1.5px solid var(--m-accent,#d4af6a)}
+.xlayer b{font-size:13.5px;display:block}.xlayer small{font-size:12px;color:var(--m-muted);display:block;margin-top:2px}
+.xbadge{font-size:10px;font-weight:800;color:var(--m-accent,#d4af6a);white-space:nowrap;padding:4px 9px;border-radius:99px;border:1px solid var(--m-border)}
+.rev{padding:15px}.rev span{display:block;margin-top:8px;font-size:11px;font-weight:700}
 .loc{margin-top:26px;padding:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-.loc a{border:1px solid var(--ac);color:var(--ac);padding:9px 14px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:700}
-.dock{position:fixed;bottom:0;left:0;right:0;background:var(--dock);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:95}
-.dock small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em}
-.dock b{color:var(--ac);font-size:14.5px}
-.wabtn{background:var(--ac);color:#05060A;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:800;font-size:13px}
-[data-rev]{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
-[data-rev].vis{opacity:1;transform:none}
-</style></head><body><div id="hud-bar" class="hud-bar"></div><div class="sw"><span style="color:#F59E0B;font-size:11px;font-weight:800">DRIVE &AMP; SHINE</span><a href="../professional/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">1. 2060 Atelier</a><a href="../expert/" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">2. Daylight Lab</a><span style="background:#F59E0B;color:#05060A;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px">3. Apex Flagship</span></div><div id="top" class="wrap"><div class="nav"><a href="#top" class="brand-logo" style=""><img src="../assets/logo.svg?v=10" alt="Drive &amp; Shine" onerror="this.outerHTML='<b style=color:#D4AF6A;font-size:18px>Drive &amp; Shine</b>'"></a><a class="cta-top" href="tel:+916292070697">CALL 6292070697</a></div><div class="tilt-card" style="padding:18px;margin-top:16px;background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.15),transparent 45%),radial-gradient(circle at 15% 85%,rgba(245,158,11,.15),transparent 45%),#0B0F19"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px;align-items:center"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><img src="../assets/hero-bay.jpg?v=10" alt="Car" style="width:100%;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"><img src="../assets/bike-bay.jpg?v=10" alt="Bike" style="width:100%;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div><div class="tele"><span data-ist></span><span>• HOWRAH FLAGSHIP</span></div><h1>Next-Gen Car &amp; Bike Restoration Studio.</h1><p class="sub">Drive &amp; Shine — Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113. Configure your vehicle &amp; surface condition below for an instant INR package.</p><div class="stats" data-rev><div class="stat"><b data-count="1200" data-suf="+">1,200+</b><span>Vehicles Restored</span></div><div class="stat"><b data-count="9" data-suf="H">9H</b><span>Ceramic Hardness</span></div><div class="stat"><b data-count="100" data-suf="%">100%</b><span>Swirl-Free Check</span></div></div></div></div></div><div class="sec"><span class="sec-tag">01 • SMART CONFIGURATOR</span><h2>Build Your Studio Package</h2><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP A: VEHICLE SILHOUETTE</p><div id="veh-bar" class="bar"></div><p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">STEP B: CURRENT CONDITION (AUTO-RECOMMENDS)</p><div id="cond-bar" class="bar"></div><div id="srv-grid" class="sgrid"></div></div><div class="sec"><span class="sec-tag">02 • OPTICAL LENS</span><h2>Before &amp; After Swirl Comparison</h2><div class="ba-box" data-rev id="ba-box"><img src="../assets/hero-bay.jpg?v=10" alt="Mirror Gloss"><div class="ba-before"><img src="../assets/step-1-inspect.jpg?v=10" alt="Raw Paint" style="filter:contrast(.76) brightness(.8) saturate(.6)"></div><span class="ba-tag l">BEFORE</span><span class="ba-tag r">AFTER MIRROR</span><div class="ba-knob" style="left:50%"><span>↔</span></div></div><p id="ba-pct" style="font-size:11px;letter-spacing:.12em;color:var(--muted);margin-top:8px;font-weight:700">50% RAW HAZE  |  50% MIRROR GLOSS</p></div><div class="sec"><span class="sec-tag">03 • BRAND JOURNEY</span><h2>The 5-Chapter Studio Craft</h2><div id="j-track" class="j-wrap"><div class="j-rail"><div id="j-fill" class="j-fill"></div></div><div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 01 • GENESIS</span><h3>Built for Howrah's Roads & Climate</h3><p>Dust, hard water, and harsh sun dull factory clear coats fast. We built a dedicated dry-bay studio in Balitikuri to restore showroom depth.</p></div><img src="../assets/hero-bay.jpg?v=10" alt="Built for Howrah's Roads & Climate" loading="lazy"></div></div><div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 02 • DIAGNOSTICS</span><h3>LED Swirl & Clear-Coat Mapping</h3><p>Every car and bike enters under high-CRI linear inspection lights to map oxidation and micro-scratches before a pad touches paint.</p></div><img src="../assets/step-1-inspect.jpg?v=10" alt="LED Swirl & Clear-Coat Mapping" loading="lazy"></div></div><div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 03 • CALIBRATION</span><h3>Zero-Haze Multi-Stage Correction</h3><p>Edges and rubber trims are masked cleanly while calibrated rotary and dual-action machines level defects using 3M and Waxpol-grade compounds.</p></div><img src="../assets/step-3-polish.jpg?v=10" alt="Zero-Haze Multi-Stage Correction" loading="lazy"></div></div><div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 04 • CABIN SANCTUARY</span><h3>Deep Extraction & Matte Restoration</h3><p>Seats, roof-liners, and AC vents undergo deep vacuum extraction and anti-bacterial steam care without greasy dashboard shine.</p></div><img src="../assets/car-bay.jpg?v=10" alt="Deep Extraction & Matte Restoration" loading="lazy"></div></div><div class="j-node tilt-card" data-rev><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 05 • HANDOVER RITUAL</span><h3>9H Hydrophobic Lock & Daylight Check</h3><p>Sealed with carnauba, Teflon, or 9H ceramic protection and inspected in open Howrah sunlight before keys return to you.</p></div><img src="../assets/step-4-handover.jpg?v=10" alt="9H Hydrophobic Lock & Daylight Check" loading="lazy"></div></div></div></div><div class="sec"><span class="sec-tag">04 • CERAMIC X-RAY</span><h2>Molecular Protection Stack</h2><div class="xray" data-rev><div class="xlayer tilt-card on" onclick="setXray(0)"><div><b>Layer 01 • Hydrophobic Topcoat</b><small>115° water-beading contact angle repels monsoon mud & hard-water spots.</small></div><span class="xbadge">SELF-CLEANING</span></div><div class="xlayer tilt-card " onclick="setXray(1)"><div><b>Layer 02 • 9H Ceramic / Graphene Matrix</b><small>Cross-linked thermal & UV barrier preventing oxidation and fading.</small></div><span class="xbadge">9H HARDNESS</span></div><div class="xlayer tilt-card " onclick="setXray(2)"><div><b>Layer 03 • Swirl-Free Corrected Clear Coat</b><small>3-stage machine leveled optical clarity for deep mirror reflection.</small></div><span class="xbadge">OPTICAL DEPTH</span></div><div class="xlayer tilt-card " onclick="setXray(3)"><div><b>Layer 04 • Preserved Factory Paint</b><small>Zero aggressive wet-sanding; factory paint thickness stays protected.</small></div><span class="xbadge">OEM SAFE</span></div></div></div><div class="sec"><span class="sec-tag">05 • STUDIO BAYS &amp; PROOF</span><h2>Bay Gallery, Reviews &amp; FAQ</h2><div class="gal" data-rev><img src="../assets/hero-bay.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"><img src="../assets/car-bay.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"><img src="../assets/bike-bay.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"><img src="../assets/step-1-inspect.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"><img src="../assets/step-2-mask.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"><img src="../assets/step-3-polish.jpg?v=10" alt="Drive &amp; Shine" loading="lazy"></div><div style="margin-top:14px"><div class="revs" data-rev><div class="rev tilt-card"><b>★★★★★</b><p>"Swirl marks completely gone on my black Creta. Looks deeper than showroom delivery."</p><span>— Arindam S., Santragachi</span></div><div class="rev tilt-card"><b>★★★★★</b><p>"Honest inspection and zero water mess. Interior deep clean made the cabin smell brand new."</p><span>— Tanmoy M., Liluah</span></div><div class="rev tilt-card"><b>★★★★★</b><p>"Got my Royal Enfield tank polished &amp; coated — mirror reflection in Howrah sunlight."</p><span>— Imran K., Bankra</span></div></div></div><div style="margin-top:14px"><div class="faqs" data-rev><details open><summary>How long does 3-step machine polishing take?</summary><p>Typically 2.5 to 3.5 hours depending on paint oxidation and vehicle size, with same-day handover.</p></details><details><summary>Is machine rubbing safe for factory clear coat?</summary><p>Yes. We inspect paint condition first and use calibrated dual-action pads so clear-coat thickness stays protected.</p></details><details><summary>Do you service both cars and bikes in Balitikuri?</summary><p>Yes, we service bikes, scooters, hatchbacks, sedans, and SUVs daily from 9:00 AM to 8:00 PM IST.</p></details></div></div></div><div class="loc tilt-card"><div><b style="color:var(--ac)">Drive &amp; Shine</b><p style="font-size:12px;color:var(--muted);margin-top:4px">Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113</p></div><a href="https://www.google.com/maps/search/?api=1&query=Drive%20%26%20Shine%20Balitikuri%20%28Sekhpara%29%2C%20Near%20HP%20Petrol%20Pump%2C%20Howrah%20711113" target="_blank">Google Maps →</a></div></div><div class="dock"><div><small>PACKAGE TOTAL</small><b id="est-total"></b></div><a class="wabtn" data-wa href="#">Lock Slot on WhatsApp →</a></div><script id="site-config" type="application/json">{"name": "Drive & Shine", "cat": "car_detailing", "city": "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113", "phone": "916292070697", "services": [{"id": 1, "cat": "Exterior", "title": "3-Step Machine Polishing & Swirl Removal", "dur": "3 hrs", "price": 1499, "desc": "Rotary & DA paint correction removing swirl marks and dull oxidation."}, {"id": 2, "cat": "Exterior", "title": "Heavy Rubbing & Carnauba Wax Seal", "dur": "2 hrs", "price": 999, "desc": "Calibrated compounding finished with deep hydrophobic carnauba gloss."}, {"id": 3, "cat": "Interior", "title": "Interior Deep Extraction & Vacuum Spa", "dur": "90 mins", "price": 799, "desc": "Seat extraction, roof-liner care, AC steam sanitization & matte dressing."}, {"id": 4, "cat": "Bikes", "title": "Bike Full Detailing & Chrome Restoration", "dur": "60 mins", "price": 499, "desc": "Tank machine polish, chrome & alloy restoration, and UV matte shield."}, {"id": 5, "cat": "Protection", "title": "Headlight Restoration + Teflon Shield", "dur": "90 mins", "price": 899, "desc": "Clears yellow fogging for sharp night beam throw with Teflon gloss."}, {"id": 6, "cat": "Flagship", "title": "9H Ceramic, Graphene Coat & PPF", "dur": "5 hrs", "price": 4999, "desc": "Multi-year hydrophobic shield engineered for Indian sun, dust & monsoon."}]}</script><script>
+.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(4,5,8,.92);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.14);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:95;color:#f8fafc}
+.dock small{display:block;color:#94a3b8;font-size:10px;letter-spacing:.1em}
+.dock b{color:var(--m-accent,#d4af6a);font-size:15px;display:inline-block}
+</style></head><body data-ui-style="bento"><div id="hud-bar" class="hud-bar"></div>
+        <div id="m-3d-canvas" class="m-canvas-wrap" data-accent="#f59e0b"></div>
+        <div class="sw"><span style="color:#f59e0b;font-size:11px;font-weight:800">DRIVE &AMP; SHINE</span><a href="../professional/" class="m-squash" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">1. Liquid Glass 3D</a><a href="../expert/" class="m-squash" style="color:#e2e8f0;text-decoration:none;padding:5px 11px;border-radius:99px;font-size:11px;border:1px solid rgba(255,255,255,.22)">2. Minimalist Lab</a><span style="background:#f59e0b;color:#040508;font-weight:800;padding:5px 11px;border-radius:99px;font-size:11px">3. 3D Bento + 8 Styles</span></div>
+        <div id="top" class="wrap">
+          <div class="nav"><a href="#top" class="logo-box m-squash"><img src="../assets/logo.svg?v=12" alt="Drive &amp; Shine" onerror="this.outerHTML='<b style=color:#d4af6a>Drive &amp; Shine</b>'"></a><a class="m-shimmer m-squash" href="tel:+916292070697">Call 6292070697</a></div>
+          <div class="m-beam" data-scroll-hero style="margin-top:16px"><div class="m-beam-inner hero-card m-card">
+            <div class="hgrid">
+              <div><div class="tele"><span data-ist></span><span>• 3D STUDIO</span></div><h1>Drive &amp; Shine — Cinematic Mirror Gloss &amp; Protection.</h1><p class="sub">Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113. Scroll to explore our 3D craft journey, optical lens &amp; live INR estimator.</p></div>
+              <div class="dual"><img src="../assets/hero-bay.jpg?v=12" data-parallax="0.06" alt="Car"><img src="../assets/bike-bay.jpg?v=12" data-parallax="-0.06" alt="Bike"></div>
+            </div>
+          </div></div>
+          <div class="m-marquee" style="margin:18px 0"><div class="m-marquee-track"><span class="m-chip">3-STEP PAINT CORRECTION</span><span class="m-chip">9H CERAMIC & GRAPHENE</span><span class="m-chip">BIKE CHROME RESTORATION</span><span class="m-chip">INTERIOR DEEP SPA</span><span class="m-chip">HEADLIGHT CLARITY</span><span class="m-chip">BALITIKURI HOWRAH</span><span class="m-chip">3-STEP PAINT CORRECTION</span><span class="m-chip">9H CERAMIC & GRAPHENE</span><span class="m-chip">BIKE CHROME RESTORATION</span><span class="m-chip">INTERIOR DEEP SPA</span><span class="m-chip">HEADLIGHT CLARITY</span><span class="m-chip">BALITIKURI HOWRAH</span></div></div><div class="sec"><span class="sec-tag">LIVE UI LIBRARY SWITCHER</span><h2>Test All 8 UI Design Styles</h2><div id="style-bar" class="bar"></div></div><div class="kin-strip"><div class="kin-text" data-scroll-x="1">DRIVE &AMP; SHINE  •  3D CINEMATIC DETAILING  •  HOWRAH  •  DRIVE &AMP; SHINE</div></div>
+          <div class="sec"><span class="sec-tag">01 • INTERACTIVE CONFIGURATOR</span><h2>Select Vehicle &amp; Packages</h2><div id="veh-bar" class="bar"></div><div id="srv-grid" class="m-bento m-stage-group"></div></div>
+          <div class="sec"><span class="sec-tag">02 • OPTICAL LENS</span><h2>Before &amp; After Paint Correction</h2><div class="ba-box" data-scroll-fold id="ba-box"><img src="../assets/hero-bay.jpg?v=12" alt="After Mirror Gloss"><div class="ba-before"><img src="../assets/step-1-inspect.jpg?v=12" alt="Before Haze" style="filter:contrast(.75) brightness(.8) saturate(.6)"></div><span class="ba-tag l">BEFORE</span><span class="ba-tag r">AFTER MIRROR</span><div class="ba-knob" style="left:50%"><span>↔</span></div></div></div>
+          <div class="sec"><span class="sec-tag">03 • SCROLL JOURNEY</span><h2>5-Chapter Studio Craft</h2><div id="j-track" class="j-wrap"><div class="j-rail"><div id="j-fill" class="j-fill"></div></div><div class="j-node m-card m-spot" data-scroll-fold><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 01 • GENESIS</span><h3>Built for Howrah Roads</h3><p>Restoring swirl-free showroom depth against dust, monsoon & hard water.</p></div><img src="../assets/hero-bay.jpg?v=12" alt="Built for Howrah Roads" loading="lazy"></div></div><div class="j-node m-card m-spot" data-scroll-fold><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 02 • LED AUDIT</span><h3>Swirl & Clear-Coat Scan</h3><p>High-CRI inspection lights map every scratch before machine compounding.</p></div><img src="../assets/step-1-inspect.jpg?v=12" alt="Swirl & Clear-Coat Scan" loading="lazy"></div></div><div class="j-node m-card m-spot" data-scroll-fold><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 03 • CORRECTION</span><h3>3-Stage Mirror Polish</h3><p>Calibrated rotary & DA pads with 3M/Waxpol compounds protect OEM clear coat.</p></div><img src="../assets/step-3-polish.jpg?v=12" alt="3-Stage Mirror Polish" loading="lazy"></div></div><div class="j-node m-card m-spot" data-scroll-fold><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 04 • CABIN SPA</span><h3>Deep Vacuum & Sanitize</h3><p>Seat extraction, AC vent steam and non-greasy matte interior restoration.</p></div><img src="../assets/car-bay.jpg?v=12" alt="Deep Vacuum & Sanitize" loading="lazy"></div></div><div class="j-node m-card m-spot" data-scroll-fold><span class="j-dot"></span><div class="j-grid"><div><span class="j-ch">CHAPTER 05 • HANDOVER</span><h3>9H Hydrophobic Seal</h3><p>Cured ceramic/Teflon shield verified in open Howrah daylight.</p></div><img src="../assets/step-4-handover.jpg?v=12" alt="9H Hydrophobic Seal" loading="lazy"></div></div></div></div>
+          <div class="sec"><span class="sec-tag">04 • MOLECULAR X-RAY</span><h2>4-Layer Protection Stack</h2><div class="xray"><div class="xlayer m-card m-squash on" data-scroll-fold onclick="setXray(0)"><div><b>Layer 01 • Hydrophobic Topcoat</b><small>115° water-beading barrier repels monsoon mud & spots.</small></div><span class="xbadge">SELF-CLEAN</span></div><div class="xlayer m-card m-squash " data-scroll-fold onclick="setXray(1)"><div><b>Layer 02 • 9H Ceramic / Graphene</b><small>UV & thermal cross-linked shield preventing oxidation.</small></div><span class="xbadge">9H SHIELD</span></div><div class="xlayer m-card m-squash " data-scroll-fold onclick="setXray(2)"><div><b>Layer 03 • Corrected Clear Coat</b><small>3-stage machine leveled optical mirror reflection.</small></div><span class="xbadge">MIRROR DEPTH</span></div><div class="xlayer m-card m-squash " data-scroll-fold onclick="setXray(3)"><div><b>Layer 04 • Preserved Factory Paint</b><small>Zero harsh wet-sanding; OEM thickness stays intact.</small></div><span class="xbadge">OEM SAFE</span></div></div></div>
+          <div class="sec"><span class="sec-tag">05 • VERIFIED PROOF</span><h2>Howrah Client Impressions</h2><div class="m-bento m-stage-group"><div class="rev m-card m-focus m-arc-in"><b>★★★★★</b><p class="m-follow">"Swirl marks completely gone on my black Creta. Deeper than showroom delivery."</p><span class="m-follow">— Arindam S., Santragachi</span></div><div class="rev m-card m-focus m-arc-in"><b>★★★★★</b><p class="m-follow">"Honest inspection & spotless cabin spa. Felt like a brand-new car."</p><span class="m-follow">— Tanmoy M., Liluah</span></div><div class="rev m-card m-focus m-arc-in"><b>★★★★★</b><p class="m-follow">"Royal Enfield tank mirror polish & coat looks insane in Howrah sun."</p><span class="m-follow">— Imran K., Bankra</span></div></div></div>
+          <div class="loc m-card" data-scroll-fold><div><b style="color:var(--m-accent)">Drive &amp; Shine</b><p style="font-size:12px;color:var(--m-muted);margin-top:4px">Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113</p></div><a class="m-shimmer m-squash" href="https://www.google.com/maps/search/?api=1&query=Drive%20%26%20Shine%20Balitikuri%20%28Sekhpara%29%2C%20Near%20HP%20Petrol%20Pump%2C%20Howrah%20711113" target="_blank">Google Maps →</a></div>
+        </div>
+        <div class="dock"><div><small>LIVE STUDIO ESTIMATE</small><b id="est-total"></b></div><a class="m-shimmer m-squash" data-wa href="#">Book on WhatsApp →</a></div><script id="site-config" type="application/json">{"name": "Drive & Shine", "cat": "car_detailing", "city": "Balitikuri (Sekhpara), Near HP Petrol Pump, Howrah 711113", "phone": "916292070697", "services": [{"id": 1, "cat": "Exterior", "title": "3-Step Machine Polishing & Swirl Removal", "dur": "3 hrs", "price": 1499, "desc": "Rotary & DA paint correction removing swirls and dull oxidation."}, {"id": 2, "cat": "Exterior", "title": "Heavy Rubbing & Carnauba Wax Seal", "dur": "2 hrs", "price": 999, "desc": "Calibrated compounding finished with hydrophobic carnauba gloss."}, {"id": 3, "cat": "Interior", "title": "Interior Deep Extraction & Vacuum Spa", "dur": "90 mins", "price": 799, "desc": "Seat extraction, roof-liner care, AC steam & matte dressing."}, {"id": 4, "cat": "Bikes", "title": "Bike Full Detailing & Chrome Polish", "dur": "60 mins", "price": 499, "desc": "Tank machine polish, chrome restoration & UV matte shield."}, {"id": 5, "cat": "Protection", "title": "Headlight Restoration + Teflon Coat", "dur": "90 mins", "price": 899, "desc": "Clears yellow fogging for sharp night beams + Teflon gloss."}, {"id": 6, "cat": "Flagship", "title": "9H Ceramic, Graphene Coat & PPF", "dur": "5 hrs", "price": 4999, "desc": "Multi-year hydrophobic shield engineered for Indian weather."}]}</script><script>
 const CFG = JSON.parse(document.getElementById('site-config').textContent);
 const isAuto = /detail|car|bike|auto/i.test(CFG.cat);
 const VEHS = isAuto ? [['Bike / Scooter', 0.65], ['Hatchback', 1.0], ['Sedan', 1.15], ['SUV / Luxury', 1.35]] : [['Standard', 1.0]];
-const CONDS = isAuto ? [['Swirl Marks & Haze', 1], ['Interior & Cabin Deep Clean', 3], ['New Vehicle 9H Ceramic', 6], ['Bike Full Restoration', 4]] : [];
-let vIdx = isAuto ? 1 : 0, cIdx = 0, picked = new Set([1]), xIdx = 0;
+const STYLES = ['liquid-glass','glassmorphism','bento','claymorphism','neumorphism','brutalism','minimalism','skeuomorphism'];
+let vIdx = isAuto ? 1 : 0, picked = new Set([1]), xIdx = 0, curY = 0, tgtY = 0;
 const priceFor = b => (!b || b <= 0) ? 0 : Math.round((b * VEHS[vIdx][1]) / 50) * 50;
 
-function onScroll() {
-  const h = document.documentElement;
-  const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+window.addEventListener('scroll', () => { tgtY = window.scrollY || 0; }, {passive: true});
+function scrollLoop() {
+  curY += (tgtY - curY) * 0.12;
+  const doc = document.documentElement, vh = window.innerHeight;
+  const maxS = Math.max(1, doc.scrollHeight - vh), pct = Math.min(1, curY / maxS);
   const hb = document.getElementById('hud-bar');
-  if (hb) hb.style.width = Math.min(100, pct) + '%';
+  if (hb) hb.style.width = (pct * 100) + '%';
+
+  const hero = document.querySelector('[data-scroll-hero]');
+  if (hero) {
+    const k = Math.min(1, curY / 520);
+    hero.style.transform = `perspective(1100px) translateY(${(k * 22).toFixed(1)}px) rotateX(${(k * 7).toFixed(2)}deg) scale(${(1 - k * 0.065).toFixed(3)})`;
+    hero.style.opacity = (1 - k * 0.38).toFixed(2);
+  }
+  document.querySelectorAll('[data-scroll-x]').forEach(el => {
+    const dir = parseFloat(el.dataset.scrollX || '1');
+    el.style.transform = `translate3d(${(dir * -curY * 0.24).toFixed(1)}px,0,0)`;
+  });
+  document.querySelectorAll('[data-parallax]').forEach(el => {
+    const r = el.getBoundingClientRect(), spd = parseFloat(el.dataset.parallax || '0.08');
+    const off = ((r.top + r.height / 2) - vh / 2) * spd;
+    el.style.transform = `translate3d(0,${off.toFixed(1)}px,0) scale(1.04)`;
+  });
+  document.querySelectorAll('[data-scroll-fold]').forEach(el => {
+    const r = el.getBoundingClientRect();
+    const prog = Math.max(0, Math.min(1, (vh * 0.96 - r.top) / (vh * 0.42)));
+    const inv = 1 - prog;
+    el.style.transform = `perspective(950px) translateY(${(inv * 24).toFixed(1)}px) rotateX(${(inv * 11).toFixed(1)}deg) scale(${(0.95 + prog * 0.05).toFixed(3)})`;
+    el.style.opacity = (0.35 + prog * 0.65).toFixed(2);
+  });
   const jt = document.getElementById('j-track'), jf = document.getElementById('j-fill');
   if (jt && jf) {
     const r = jt.getBoundingClientRect();
-    const p = Math.max(0, Math.min(1, (window.innerHeight * 0.65 - r.top) / Math.max(1, r.height)));
+    const p = Math.max(0, Math.min(1, (vh * 0.65 - r.top) / Math.max(1, r.height)));
     jf.style.height = (p * 100) + '%';
   }
+  requestAnimationFrame(scrollLoop);
 }
-window.addEventListener('scroll', onScroll, {passive: true});
-
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('vis');
-  e.target.querySelectorAll('[data-count]').forEach(el => {
-    if (el.dataset.done) return;
-    el.dataset.done = '1';
-    const end = parseInt(el.dataset.count, 10), suf = el.dataset.suf || '', t0 = performance.now();
-    const tick = now => {
-      const k = Math.min(1, (now - t0) / 1100);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN') + suf;
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-}), {threshold: 0.08});
-document.querySelectorAll('[data-rev]').forEach(el => io.observe(el));
-
-document.querySelectorAll('.tilt-card').forEach(c => {
-  c.addEventListener('pointermove', e => {
-    const r = c.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    c.style.setProperty('--mx', x + 'px');
-    c.style.setProperty('--my', y + 'px');
-    const rx = ((y / r.height) - 0.5) * -4, ry = ((x / r.width) - 0.5) * 4;
-    c.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-  });
-  c.addEventListener('pointerleave', () => { c.style.transform = ''; });
-});
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(scrollLoop);
 
 (function initIST() {
   const h = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Kolkata'})).getHours();
   const open = h >= 9 && h < 20;
   document.querySelectorAll('[data-ist]').forEach(el => {
-    el.textContent = open ? '● BAY OPEN NOW • CLOSES 8:00 PM IST' : '● OPENS 9:00 AM IST • DAILY';
+    el.textContent = open ? '● BAY OPEN NOW • 9AM–8PM IST' : '● OPENS 9:00 AM IST • DAILY';
     el.style.color = open ? '#22c55e' : '#f59e0b';
   });
 })();
@@ -136,47 +134,53 @@ document.querySelectorAll('.tilt-card').forEach(c => {
 (function initBA() {
   const box = document.getElementById('ba-box');
   if (!box) return;
-  const top = box.querySelector('.ba-before'), knob = box.querySelector('.ba-knob'), lbl = document.getElementById('ba-pct');
+  const top = box.querySelector('.ba-before'), knob = box.querySelector('.ba-knob');
   let drag = false;
-  const setPos = x => {
+  const move = x => {
     const r = box.getBoundingClientRect();
-    const pct = Math.max(6, Math.min(94, ((x - r.left) / r.width) * 100));
-    top.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-    knob.style.left = pct + '%';
-    if (lbl) lbl.textContent = `${Math.round(pct)}% RAW HAZE  |  ${Math.round(100 - pct)}% MIRROR GLOSS`;
+    const p = Math.max(6, Math.min(94, ((x - r.left) / r.width) * 100));
+    top.style.clipPath = `inset(0 ${100 - p}% 0 0)`; knob.style.left = p + '%';
   };
-  box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); setPos(e.clientX); });
-  box.addEventListener('pointermove', e => { if (drag) setPos(e.clientX); });
+  box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); move(e.clientX); });
+  box.addEventListener('pointermove', e => { if (drag) move(e.clientX); });
   box.addEventListener('pointerup', () => drag = false);
 })();
 
-function renderAll() {
+function renderUI(popPrice) {
+  const sb = document.getElementById('style-bar');
+  if (sb) {
+    const cur = document.body.dataset.uiStyle || 'liquid-glass';
+    sb.innerHTML = STYLES.map(s => `<button type="button" class="pill m-squash ${s===cur?'on':''}" onclick="setStyle('${s}')">${s.replace('-',' ')}</button>`).join('');
+  }
   const vb = document.getElementById('veh-bar');
-  if (vb) { vb.style.display = isAuto ? 'flex' : 'none'; vb.innerHTML = VEHS.map((v, i) => `<button type="button" class="pill ${i===vIdx?'on':''}" onclick="setVeh(${i})">${v[0]}</button>`).join(''); }
-  const cb = document.getElementById('cond-bar');
-  if (cb && CONDS.length) cb.innerHTML = CONDS.map((c, i) => `<button type="button" class="pill sm ${i===cIdx?'on':''}" onclick="setCond(${i})">${c[0]}</button>`).join('');
+  if (vb) {
+    vb.style.display = isAuto ? 'flex' : 'none';
+    vb.innerHTML = VEHS.map((v, i) => `<button type="button" class="pill m-squash ${i===vIdx?'on':''}" onclick="setVeh(${i})">${v[0]}</button>`).join('');
+  }
   document.querySelectorAll('.xlayer').forEach((el, i) => el.classList.toggle('on', i === xIdx));
   const sg = document.getElementById('srv-grid');
   if (sg) {
     sg.innerHTML = CFG.services.map(s => {
       const p = priceFor(s.price), on = picked.has(s.id);
-      return `<div class="scard tilt-card ${on?'picked':''}" onclick="togSrv(${s.id})">
-        <div class="stop"><span>${s.cat} • ${s.dur}</span><b>${p>0 ? '₹'+p.toLocaleString('en-IN') : 'Custom Quote'}</b></div>
+      return `<div class="scard m-card m-spot m-squash m-focus ${on?'picked':''}" onclick="togSrv(${s.id})">
+        <div class="stop"><span>${s.cat} • ${s.dur}</span><b>${p>0?'₹'+p.toLocaleString('en-IN'):'Custom Quote'}</b></div>
         <h3>${s.title}</h3><p>${s.desc}</p>
-        <div class="sfoot">${on ? '✓ Selected in Package' : '+ Tap to Add'}</div>
+        <div class="sfoot">${on?'✓ Added to Package':'+ Tap to Select'}</div>
       </div>`;
     }).join('');
   }
-  const sel = CFG.services.filter(s => picked.has(s.id));
-  const tot = sel.reduce((a, s) => a + priceFor(s.price), 0);
+  const sel = CFG.services.filter(s => picked.has(s.id)), tot = sel.reduce((a, s) => a + priceFor(s.price), 0);
   const el = document.getElementById('est-total');
-  if (el) el.textContent = tot > 0 ? `₹${tot.toLocaleString('en-IN')} (${sel.length} selected)` : `${sel.length} selected`;
-  const msg = encodeURIComponent(`Hi ${CFG.name}, I explored your website.\n${isAuto?'Vehicle: '+VEHS[vIdx][0]+'\n':''}Services: ${sel.map(s=>s.title).join(', ')}\n${tot>0?'Estimated Total: ₹'+tot+'\n':''}Please confirm today's studio slot.`);
+  if (el) {
+    el.textContent = tot > 0 ? `₹${tot.toLocaleString('en-IN')} (${sel.length} selected)` : `${sel.length} selected`;
+    if (popPrice) { el.classList.remove('m-pop'); void el.offsetWidth; el.classList.add('m-pop'); }
+  }
+  const msg = encodeURIComponent(`Hi ${CFG.name}, I explored your 3D website.\n${isAuto?'Vehicle: '+VEHS[vIdx][0]+'\n':''}Services: ${sel.map(s=>s.title).join(', ')}\n${tot>0?'Estimated Total: ₹'+tot+'\n':''}Please confirm today's slot.`);
   document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${CFG.phone}?text=${msg}`);
 }
-window.setVeh = i => { vIdx = i; renderAll(); };
-window.setCond = i => { cIdx = i; picked = new Set([CONDS[i][1]]); renderAll(); };
-window.setXray = i => { xIdx = i; renderAll(); };
-window.togSrv = id => { if (picked.has(id) && picked.size > 1) picked.delete(id); else picked.add(id); renderAll(); };
-renderAll(); onScroll();
-</script></body></html>
+window.setStyle = s => { document.body.dataset.uiStyle = s; renderUI(false); };
+window.setVeh = i => { vIdx = i; renderUI(true); };
+window.setXray = i => { xIdx = i; renderUI(false); };
+window.togSrv = id => { if (picked.has(id) && picked.size > 1) picked.delete(id); else picked.add(id); renderUI(true); };
+renderUI(false);
+</script><script type="module" src="../../../ui-lib/magic-3d-engine.js?v=12"></script></body></html>
