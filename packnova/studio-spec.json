@@ -1,0 +1,13 @@
+{
+  "brand": "Packnova",
+  "domain": "packnovapackaging.com",
+  "category": "b2b_jewellery_packaging",
+  "location": "Kolkata, West Bengal, India",
+  "positioning": "Precision Jewellery Packaging Engineering & Manufacturing for Indian & Global Brands",
+  "tiers": [
+    { "code": "01", "name": "Rigid Hinged & Drawer Boxes", "moq": "250+ units", "finish": "Velvet / Suede / Foil" },
+    { "code": "02", "name": "Microfiber & Velvet Pouches", "moq": "500+ units", "finish": "Custom Emboss & Drawstring" },
+    { "code": "03", "name": "Bridal & Export Display Trays", "moq": "100+ units", "finish": "Modular Insert Engineering" }
+  ],
+  "whatsapp_cta": "Request Packnova Sample & INR Quote"
+}
