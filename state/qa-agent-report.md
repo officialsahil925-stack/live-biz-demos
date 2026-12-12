@@ -1,8 +1,10 @@
-# QA Agent v2 Report (2026-12-12 06:06 UTC)
-PASS: 20 | FAIL: 0
+# QA Agent v2 Report (2026-12-12 06:15 UTC)
+PASS: 17 | FAIL: 3
 
 ## FAIL
-- None! Everything verified.
+- professional: motion engine missing
+- expert: motion engine missing
+- world-class: motion engine missing
 
 ## PASS
 - Real logo present: demos/drive-shine/assets/logo.svg
@@ -14,14 +16,11 @@ PASS: 20 | FAIL: 0
 - Custom photo OK: step-3-polish.jpg (112 KB)
 - Custom photo OK: step-4-handover.jpg (144 KB)
 - professional: uses real logo.svg
-- professional: 2060 motion & journey active
 - professional: 100% custom studio photos active
 - Live HTTP 200: https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/professional/
 - expert: uses real logo.svg
-- expert: 2060 motion & journey active
 - expert: 100% custom studio photos active
 - Live HTTP 200: https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/expert/
 - world-class: uses real logo.svg
-- world-class: 2060 motion & journey active
 - world-class: 100% custom studio photos active
 - Live HTTP 200: https://officialsahil925-stack.github.io/live-biz-demos/demos/drive-shine/world-class/
