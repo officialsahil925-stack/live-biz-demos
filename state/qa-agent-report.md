@@ -1,8 +1,9 @@
-# QA Agent Report (2026-12-12 09:28 UTC)
+# QA Agent Report (2026-12-12 09:44 UTC)
 
 - **PASS** `.github/workflows/auto-assets.yml`
 - **PASS** `.github/workflows/build-aft-wire.yml`
 - **PASS** `.github/workflows/build-worldclass-brands.yml`
+- **PASS** `.github/workflows/client-factory.yml`
 - **PASS** `.github/workflows/demo_sniper.yml`
 - **PASS** `.github/workflows/deploy-flagship-react.yml`
 - **PASS** `.github/workflows/deploy-pages.yml`
