@@ -1,0 +1,71 @@
+name: Social Approval Queue
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      brand_name:
+        description: "Brand Name"
+        required: true
+        default: "Drive & Shine"
+      area:
+        description: "Local Area"
+        required: true
+        default: "Balitikuri, Bankra, Howrah"
+      phone:
+        description: "WhatsApp / Call Number"
+        required: true
+        default: "6292070697"
+
+permissions:
+  contents: write
+
+jobs:
+  build-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Approval-Ready Social & GBP Drafts
+        env:
+          PYTHONUNBUFFERED: "1"
+          BRAND: ${{ github.event.inputs.brand_name }}
+          AREA: ${{ github.event.inputs.area }}
+          PHONE: ${{ github.event.inputs.phone }}
+        run: |
+          python3 -u - << 'EOF'
+          import datetime, os
+          from pathlib import Path
+
+          brand = os.environ.get("BRAND", "Drive & Shine").strip()
+          area = os.environ.get("AREA", "Balitikuri, Bankra, Howrah").strip()
+          phone = os.environ.get("PHONE", "6292070697").strip()
+          today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+          posts = [
+              ("Instagram / Facebook Reel Hook", f"{area} mein car ya bike ki shine gayab? 60–180 min mein paint polish, interior cleaning & quote direct WhatsApp par lo — {brand}. Call/WA: {phone}"),
+              ("Google Business Profile Update", f"{brand} ({area}) is open for car polishing, rubbing, deep interior cleaning & bike detailing. Book your slot via WhatsApp/Call on {phone}."),
+              ("WhatsApp Broadcast / Status", f"Aaj ke slot ke liye apni car ya bike ka model bhejein — {brand} ({area}) se instant INR estimate paayein. WA: {phone}")
+          ]
+          lines = [f"# Social & GBP Approval Queue ({today})", "**Status:** Pending Your Approval Before Posting", ""]
+          for title, copy in posts:
+              lines.append(f"## [ ] {title}")
+              lines.append(f"- **Copy:** {copy}")
+              lines.append("- **Visual Needed:** Real studio photo or short clip (never AI fake shopfront for GBP)")
+              lines.append("")
+
+          Path("state").mkdir(exist_ok=True)
+          Path("state/social-approval-queue.md").write_text("\n".join(lines), encoding="utf-8")
+          print("SOCIAL QUEUE READY", flush=True)
+          EOF
+      - name: Save Draft Queue
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/social-approval-queue.md 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "social: daily approval-ready content queue"
+            git pull --rebase origin main || true
+            git push
+          fi
