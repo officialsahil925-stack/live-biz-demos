@@ -4,23 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       folder_name:
-        description: "Client slug (e.g. drive-shine)"
+        description: "Client slug"
         required: true
         default: "drive-shine"
       business_name:
         description: "Business Name"
         required: true
         default: "Drive & Shine"
-      niche:
-        description: "Client niche (e.g. car bike detailing, jewellery showroom)"
-        required: true
-        default: "car and bike detailing studio"
       target_file:
-        description: "Generate all 9 or 1 file"
+        description: "all = generate all 14 WebP visuals"
         required: true
         default: "all"
-        type: choice
-        options: [all, hero-bay.jpg, hero-mobile.jpg, car-bay.jpg, bike-bay.jpg, step-1-inspect.jpg, step-2-mask.jpg, step-3-polish.jpg, step-4-handover.jpg, social-banner.jpg]
 
 permissions:
   contents: write
@@ -32,133 +26,145 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q pillow
-      - name: 5-Layer Unlimited Photo Engine
+      - name: Generate 14 Power Master v2 Automotive WebP Visuals
         env:
           PYTHONUNBUFFERED: "1"
           FOLDER: ${{ github.event.inputs.folder_name }}
           BIZ: ${{ github.event.inputs.business_name }}
-          NICHE: ${{ github.event.inputs.niche }}
           TARGET: ${{ github.event.inputs.target_file }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
-          cat << 'EOF' > /tmp/gen_assets.py
-          import base64, io, json, os, random, shutil, time, urllib.parse, urllib.request
+          cat << 'EOF' > /tmp/gen14.py
+          import base64, concurrent.futures, io, json, os, random, shutil, threading, time, urllib.parse, urllib.request
           from pathlib import Path
-          from PIL import Image, ImageOps, ImageStat, ImageFilter
+          from PIL import Image, ImageOps, ImageStat
 
           folder = os.environ["FOLDER"].strip().strip("/") or "drive-shine"
-          biz, niche = os.environ["BIZ"].strip(), os.environ["NICHE"].strip()
+          biz = os.environ["BIZ"].strip() or "Drive & Shine"
           target = os.environ.get("TARGET", "all").strip()
-          px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
           hf_tok = os.environ.get("HF_TOKEN", "").strip()
           cf_acc, cf_tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_API_TOKEN", "").strip()
+          px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
 
           dirs = [Path("demos") / folder / "assets", Path(folder) / "assets"]
           for d in dirs: d.mkdir(parents=True, exist_ok=True)
-
-          # Sync user's real logo.svg across both folders
-          logos = [p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80]
+          logos = sorted([p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80], key=lambda p: len(str(p)))
           if logos:
               for d in dirs:
-                  if not (d / "logo.svg").exists(): shutil.copy2(logos[0], d / "logo.svg")
+                  if logos[0].resolve() != (d / "logo.svg").resolve(): shutil.copy2(logos[0], d / "logo.svg")
 
-          dna = "ultra realistic commercial automotive DSLR photography, dark obsidian studio LED lighting, mirror reflections, zero people, no hands, no text, 8k"
-          slots = [
-              ("hero-bay.jpg", 1024, 768, "horizontal", "black luxury car dark garage", f"Three-quarter front shot of mirror-gloss jet-black luxury SUV in dark architectural detailing studio under geometric LED ceiling bars, {dna}"),
-              ("hero-mobile.jpg", 820, 1024, "vertical", "black sports car headlight dark", f"Dramatic macro vertical shot of glossy obsidian-black car hood and sleek LED headlight with liquid reflections, {dna}"),
-              ("car-bay.jpg", 1024, 768, "horizontal", "luxury car leather interior dark", f"Spotless freshly detailed matte-black perforated leather car cabin interior, right-hand-drive steering wheel on right side, {dna}"),
-              ("bike-bay.jpg", 1024, 768, "horizontal", "black classic motorcycle fuel tank", f"Macro studio close-up of mirror-gloss jet-black classic motorcycle teardrop fuel tank and polished chrome engine cooling fins, {dna}"),
-              ("step-1-inspect.jpg", 1024, 768, "horizontal", "glossy black car paint reflection", f"Macro close-up of overhead linear white LED inspection bar reflecting crisply on flawless black car bonnet paint, {dna}"),
-              ("step-2-mask.jpg", 1024, 768, "horizontal", "black car door side mirror close up", f"Close-up detail shot of glossy black car door panel edge and matte rubber window trim cleanly taped for machine polishing, {dna}"),
-              ("step-3-polish.jpg", 1024, 768, "horizontal", "car detailing polisher microfiber", f"Luxury dark detailing trolley with rotary buffer polisher, orange foam pad and neatly folded grey microfiber towels beside glossy black car, {dna}"),
-              ("step-4-handover.jpg", 1024, 768, "horizontal", "black luxury sedan modern building", f"Golden-hour exterior shot of mirror-gloss jet-black luxury sedan parked outside modern dark glass studio entrance, {dna}"),
-              ("social-banner.jpg", 1200, 630, "horizontal", "black luxury sports car studio", f"Wide cinematic low-angle hero shot of mirror-gloss black sedan and classic motorcycle side by side in dark LED showroom, {dna}"),
+          dna = "full-frame 50mm f/1.8 commercial automotive DSLR photo, dark obsidian studio, overhead hexagonal white LED bars, crisp liquid reflections, blank black license plate, zero people, no hands, no text, no watermark"
+          SLOTS = [
+              ("hero-car.webp", 1200, 760, "horizontal", "black luxury suv dark studio", f"Dramatic low three-quarter front shot of mirror-gloss jet-black luxury SUV under glowing hexagonal LED detailing studio ceiling, wet dark reflective floor, {dna}"),
+              ("hero-mobile.webp", 780, 980, "vertical", "black car headlight dark", f"Vertical editorial shot of sculpted mirror-black luxury car bonnet and sharp glowing LED DRL headlamp reflecting hex studio lights, {dna}"),
+              ("ba-before.webp", 960, 640, "horizontal", "car hood scratches paint", f"Macro studio shot of dark black car hood paint under bright LED inspection light showing realistic circular wash swirl marks, haze and dull oxidation, {dna}"),
+              ("ba-after.webp", 960, 640, "horizontal", "glossy black car reflection", f"Macro studio shot of flawless jet-black corrected car hood paint with deep liquid mirror gloss reflecting crisp overhead hexagonal LED light bars, zero swirls, {dna}"),
+              ("headlight-split.webp", 960, 640, "horizontal", "car headlight close up", f"Close-up 50/50 split macro of modern car headlamp with matte yellow tape down center, left half hazy oxidized yellow polycarbonate, right half crystal-clear restored glass optics, {dna}"),
+              ("ceramic-beads.webp", 960, 640, "horizontal", "water droplets black car", f"85mm macro low-angle shot of tight uniform spherical water droplets beading sharply across mirror-gloss obsidian-black ceramic coated car fender under studio light strips, {dna}"),
+              ("interior-rhd.webp", 960, 640, "horizontal", "black leather car interior", f"Open front right-side door of Indian right-hand-drive SUV showing spotless matte-black perforated leather seats, right-side steering wheel, dust-free console, blank stainless door sill, {dna}"),
+              ("bike-tank.webp", 960, 640, "horizontal", "black classic motorcycle tank", f"Three-quarter studio close-up of Royal Enfield style jet-black glossy teardrop motorcycle fuel tank and polished mirror chrome engine fins under linear white studio LED tubes, {dna}"),
+              ("polisher-action.webp", 960, 640, "horizontal", "car polishing detailing", f"Matte-black detailing studio trolley holding dual-action rotary buffer polisher with fresh orange foam pad, compound bottles without text and folded grey microfibers beside glossy black car, {dna}"),
+              ("foam-wash.webp", 960, 640, "horizontal", "car snow foam wash", f"Thick snowy white pre-wash foam blanketing a dark SUV inside a dramatic backlit obsidian detailing bay, {dna}"),
+              ("wheel-caliper.webp", 960, 640, "horizontal", "black car alloy wheel", f"Low-angle 85mm close-up of spotless gloss-black sport alloy wheel, metallic gold brake caliper and satin-dressed matte black tyre sidewall, {dna}"),
+              ("ppf-edge.webp", 960, 640, "horizontal", "glossy black car fender", f"Clean studio close-up of ultra-clear glossy paint protection film conforming smoothly over a sculpted jet-black car fender curve, {dna}"),
+              ("handover-sunset.webp", 960, 640, "horizontal", "black suv sunset modern", f"Golden-hour exterior delivery shot of mirror-gloss obsidian SUV parked outside sleek dark architectural glass detailing studio, {dna}"),
+              ("suv-profile.webp", 960, 640, "horizontal", "black sports car side dark", f"Dramatic low side-profile silhouette of gleaming jet-black SUV inside dark architectural detailing bay with warm gold rim lighting, {dna}"),
           ]
-          if not any(k in niche.lower() for k in ("car", "bike", "auto", "detail")):
-              slots = [(fn, w, h, ori, f"{niche} luxury", f"Luxury {niche} flagship showroom interior and hero product showcase, {dna}") for fn, w, h, ori, _, _ in slots]
+          run_slots = SLOTS if target == "all" else [s for s in SLOTS if s[0] == target]
 
-          run_slots = slots if target == "all" else [s for s in slots if s[0] == target]
+          lock = threading.Lock()
+          state = {"hf_dead": False, "cf_dead": False, "used_px": set()}
 
-          def clean_jpg(raw, w, h):
+          def to_webp(raw, w, h):
               im = Image.open(io.BytesIO(raw)); im.load()
-              if im.width < 380 or im.height < 380: raise ValueError("too small")
-              gray = im.convert("L")
-              if ImageStat.Stat(gray).stddev[0] < 14: raise ValueError("flat image")
+              if im.width < 380 or im.height < 380: raise ValueError("small")
+              if ImageStat.Stat(im.convert("L")).stddev[0] < 13: raise ValueError("flat")
               rgb = ImageOps.fit(im.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS)
-              out = io.BytesIO(); rgb.save(out, format="JPEG", quality=90, optimize=True)
-              return out.getvalue()
+              buf = io.BytesIO(); rgb.save(buf, format="WEBP", quality=82, method=6)
+              return buf.getvalue()
 
-          def try_pollinations(prompt, w, h):
+          def gen_hf(prompt, w, h):
+              if not hf_tok or state["hf_dead"]: return None
+              try:
+                  req = urllib.request.Request("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+                      data=json.dumps({"inputs": prompt}).encode("utf-8"),
+                      headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"})
+                  return to_webp(urllib.request.urlopen(req, timeout=45).read(), w, h), "HF FLUX"
+              except urllib.error.HTTPError as e:
+                  if e.code in (402, 429): state["hf_dead"] = True
+                  return None
+              except Exception: return None
+
+          def gen_cf(prompt, w, h):
+              if not (cf_acc and cf_tok) or state["cf_dead"]: return None
+              try:
+                  req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+                      data=json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8"),
+                      headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"})
+                  raw = urllib.request.urlopen(req, timeout=35).read()
+                  if raw.lstrip().startswith(b"{"): raw = base64.b64decode(json.loads(raw.decode("utf-8"))["result"]["image"])
+                  return to_webp(raw, w, h), "CF FLUX"
+              except urllib.error.HTTPError as e:
+                  if e.code == 429: state["cf_dead"] = True
+                  return None
+              except Exception: return None
+
+          def gen_poll(prompt, w, h):
               for model in ("flux", "turbo"):
                   try:
-                      seed = random.randint(1000, 999999)
-                      u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={w}&height={h}&model={model}&nologo=true&seed={seed}"
-                      raw = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=45).read()
-                      return clean_jpg(raw, w, h), f"Pollinations-{model} (Unlimited)"
+                      u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width={w}&height={h}&model={model}&nologo=true&seed={random.randint(1000,999999)}"
+                      raw = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=50).read()
+                      return to_webp(raw, w, h), f"Pollinations-{model}"
                   except Exception: continue
               return None
 
-          used_px = set()
-          def try_pixabay(q, ori, w, h):
+          def gen_px(q, ori, w, h):
               if not px_key: return None
               try:
-                  u = f"https://pixabay.com/api/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&image_type=photo&orientation={ori}&per_page=10"
+                  u = f"https://pixabay.com/api/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&image_type=photo&orientation={ori}&per_page=15"
                   hits = json.loads(urllib.request.urlopen(u, timeout=15).read().decode("utf-8")).get("hits", [])
                   for hit in hits:
                       pid = str(hit.get("id"))
-                      if pid in used_px or not hit.get("largeImageURL"): continue
+                      with lock:
+                          if pid in state["used_px"] or not hit.get("largeImageURL"): continue
+                          state["used_px"].add(pid)
                       raw = urllib.request.urlopen(urllib.request.Request(hit["largeImageURL"], headers={"User-Agent": "Mozilla/5.0"}), timeout=15).read()
-                      jpg = clean_jpg(raw, w, h)
-                      used_px.add(pid)
-                      return jpg, f"Pixabay DSLR #{pid}"
+                      return to_webp(raw, w, h), f"Pixabay #{pid}"
               except Exception: pass
               return None
 
-          def try_hf(prompt, w, h):
-              if not hf_tok: return None
-              try:
-                  req = urllib.request.Request("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", data=json.dumps({"inputs": prompt}).encode("utf-8"), headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"})
-                  return clean_jpg(urllib.request.urlopen(req, timeout=45).read(), w, h), "HuggingFace FLUX"
-              except Exception: return None
-
-          def try_cf(prompt, w, h):
-              if not (cf_acc and cf_tok): return None
-              try:
-                  req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell", data=json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8"), headers={"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"})
-                  raw = urllib.request.urlopen(req, timeout=35).read()
-                  if raw.lstrip().startswith(b"{"): raw = base64.b64decode(json.loads(raw.decode("utf-8"))["result"]["image"])
-                  return clean_jpg(raw, w, h), "Cloudflare FLUX"
-              except Exception: return None
-
-          def try_wikimedia(q, w, h):
-              try:
-                  u = f"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+{urllib.parse.quote(q)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth={w}&format=json"
-                  pages = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "StudioBuilder/1.0"}), timeout=15).read().decode("utf-8")).get("query", {}).get("pages", {})
-                  for p in pages.values():
-                      iu = p.get("imageinfo", [{}])[0].get("thumburl")
-                      if iu: return clean_jpg(urllib.request.urlopen(urllib.request.Request(iu, headers={"User-Agent": "StudioBuilder/1.0"}), timeout=15).read(), w, h), "Wikimedia DSLR"
-              except Exception: pass
-              return None
-
-          for fn, w, h, ori, q, prompt in run_slots:
-              res = try_pollinations(prompt, w, h) or try_pixabay(q, ori, w, h) or try_hf(prompt, w, h) or try_cf(prompt, w, h) or try_wikimedia(q, w, h)
+          results = {}
+          def worker(slot):
+              fn, w, h, ori, q, prompt = slot
+              res = gen_hf(prompt, w, h) or gen_cf(prompt, w, h) or gen_poll(prompt, w, h) or gen_px(q, ori, w, h)
               if res:
                   for d in dirs: (d / fn).write_bytes(res[0])
-                  print(f"OK {fn} -> {res[1]}", flush=True)
-              else:
-                  print(f"WARN {fn} -> all 5 layers skipped", flush=True)
+                  kb = len(res[0]) // 1024
+                  print(f"OK {fn} ({kb} KB) -> {res[1]}", flush=True)
+                  return fn, f"{res[1]} • {kb} KB"
+              print(f"WARN {fn} failed all engines", flush=True)
+              return fn, "failed"
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              for fn, info in ex.map(worker, run_slots): results[fn] = info
+
+          ts = int(time.time())
+          cards = "".join(f'<div class="c"><img src="./{fn}?v={ts}"><div><b>{fn}</b><span>{results.get(fn,"saved")}</span></div></div>' for fn, *_ in SLOTS if (dirs[0] / fn).exists())
+          prev = f'<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{biz} 14-Visual Pack</title><style>body{{margin:0;padding:16px;background:#050608;color:#fff;font-family:system-ui}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}}.c{{background:#0e1118;border:1px solid #27272a;border-radius:12px;overflow:hidden}}.c img{{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}}.c div{{padding:9px 11px;display:flex;justify-content:space-between;font-size:11.5px}}.c span{{color:#d4af6a;font-weight:700}}</style></head><body><h2>{biz} — 14 Power Master WebP Visuals</h2><div class="g">{cards}</div></body></html>'
+          for d in dirs: (d / "preview.html").write_text(prev, encoding="utf-8")
+          print("DONE 14-VISUAL PACK.", flush=True)
           EOF
-          python3 -u /tmp/gen_assets.py
-      - name: Commit Studio Photos
+          python3 -u /tmp/gen14.py
+      - name: Commit 14 WebP Visuals
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "demos/${{ github.event.inputs.folder_name }}/assets" "${{ github.event.inputs.folder_name }}/assets"
           if ! git diff --staged --quiet; then
-            git commit -m "assets: 5-layer unlimited studio photos (${{ github.event.inputs.folder_name }})"
+            git commit -m "assets: 14 Power Master v2 WebP visuals (${{ github.event.inputs.folder_name }})"
             git pull --rebase origin main || true
             git push
           fi
