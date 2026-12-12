@@ -34,14 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Build React + Tailwind + Framer Motion + GSAP + Lenis
+      - name: Auto-Fetch Hero Video & Build React Flagship
         env:
+          PYTHONUNBUFFERED: "1"
           BIZ: ${{ github.event.inputs.business_name }}
           CITY: ${{ github.event.inputs.city_area }}
           PHONE: ${{ github.event.inputs.phone }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           python3 -u - << 'EOF'
-          import json, os, re, shutil
+          import json, os, re, shutil, urllib.parse, urllib.request
           from pathlib import Path
 
           root = Path("/tmp/flagship-build")
@@ -51,10 +53,28 @@ jobs:
           shutil.copy2("flagship/src/modules/CinemaModules.jsx", root / "src/modules/CinemaModules.jsx")
 
           adir = Path("demos/drive-shine/assets")
+          adir.mkdir(parents=True, exist_ok=True)
+          vid_path = adir / "hero-loop.mp4"
+          px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+          if px_key and not (vid_path.exists() and vid_path.stat().st_size > 200000):
+              for q in ("car wash detailing", "black sports car dark", "luxury car headlights"):
+                  try:
+                      u = f"https://pixabay.com/api/videos/?key={urllib.parse.quote(px_key)}&q={urllib.parse.quote(q)}&per_page=8"
+                      hits = json.loads(urllib.request.urlopen(u, timeout=15).read().decode()).get("hits", [])
+                      vurl = next((h.get("videos", {}).get("small", {}).get("url") or h.get("videos", {}).get("tiny", {}).get("url") for h in hits if h.get("videos")), "")
+                      if vurl:
+                          raw = urllib.request.urlopen(urllib.request.Request(vurl, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+                          if 200000 < len(raw) < 9000000:
+                              vid_path.write_bytes(raw)
+                              print(f"HERO VIDEO OK ({len(raw)//1024} KB) from '{q}'", flush=True)
+                              break
+                  except Exception as e:
+                      print(f"VIDEO FETCH SKIP: {str(e)[:60]}", flush=True)
+
           logos = sorted([p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80], key=lambda p: len(str(p)))
           if logos: shutil.copy2(logos[0], root / "public/assets/logo.svg")
           for f in adir.glob("*.*"):
-              if f.suffix.lower() in (".webp", ".jpg", ".svg", ".png"):
+              if f.suffix.lower() in (".webp", ".jpg", ".svg", ".png", ".mp4"):
                   shutil.copy2(f, root / "public/assets" / f.name)
 
           digits = re.sub(r"\D+", "", os.environ["PHONE"])
@@ -63,23 +83,23 @@ jobs:
           (root / "package.json").write_text(json.dumps({"name": "flagship", "private": True, "type": "module", "scripts": {"build": "vite build"}, "dependencies": {"react": "18.3.1", "react-dom": "18.3.1", "framer-motion": "11.11.17", "gsap": "3.12.5", "lenis": "1.1.14"}, "devDependencies": {"vite": "5.4.10", "@vitejs/plugin-react": "4.3.3", "tailwindcss": "3.4.14", "postcss": "8.4.47", "autoprefixer": "10.4.20"}}), encoding="utf-8")
           (root / "vite.config.js").write_text('import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ base: "./", plugins: [react()] });\n', encoding="utf-8")
           (root / "postcss.config.js").write_text('export default { plugins: { tailwindcss: {}, autoprefixer: {} } };\n', encoding="utf-8")
-          (root / "tailwind.config.js").write_text('export default { content: ["./index.html", "./src/**/*.{js,jsx}"], theme: { extend: { fontFamily: { serif: ["Cormorant Garamond", "Georgia", "serif"], sans: ["Inter", "system-ui", "sans-serif"] } } }, plugins: [] };\n', encoding="utf-8")
-          (root / "index.html").write_text('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drive & Shine — Flagship Studio</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head><body class="bg-[#050507] text-[#f4f1ea] antialiased"><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>', encoding="utf-8")
-          (root / "src/index.css").write_text('@tailwind base;\n@tailwind components;\n@tailwind utilities;\nhtml,body{background:#050507;color:#f4f1ea;overflow-x:hidden;margin:0}\n', encoding="utf-8")
+          (root / "tailwind.config.js").write_text('export default { content: ["./index.html", "./src/**/*.{js,jsx}"], theme: { extend: { fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] } } }, plugins: [] };\n', encoding="utf-8")
+          (root / "index.html").write_text('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drive & Shine — Titanium Flagship</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head><body class="bg-[#07080a] text-[#f5f5f3] antialiased"><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>', encoding="utf-8")
+          (root / "src/index.css").write_text('@tailwind base;\n@tailwind components;\n@tailwind utilities;\nhtml,body{background:#07080a;color:#f5f5f3;overflow-x:hidden;margin:0}\n', encoding="utf-8")
           (root / "src/main.jsx").write_text('import React from "react";import ReactDOM from "react-dom/client";import "./index.css";import App from "./App.jsx";ReactDOM.createRoot(document.getElementById("root")).render(<App />);', encoding="utf-8")
           EOF
           cd /tmp/flagship-build && npm install --no-audit --no-fund && npm run build
           cd "$GITHUB_WORKSPACE"
           rm -rf flagship/assets flagship/index.html
           cp -r /tmp/flagship-build/dist/* flagship/
-          ls -lh flagship/index.html flagship/assets/logo.svg flagship/assets/hero-car.webp
-      - name: Commit Built Flagship
+          ls -lh flagship/index.html flagship/assets/logo.svg
+      - name: Commit Built Flagship & Video
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A flagship
+          git add -A flagship demos/drive-shine/assets/hero-loop.mp4 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "feat(flagship): React + Tailwind + Framer Motion + GSAP + Lenis"
+            git commit -m "feat(flagship): Hybrid A+B Video Hero + Pinned LED Scan + Interactive Bay"
             git pull --rebase origin main || true
             git push
           fi
