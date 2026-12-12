@@ -1,0 +1,69 @@
+name: Build AFT WIRE Flagship
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build AFT WIRE React App
+        run: |
+          python3 -u - << 'EOF'
+          import json, shutil
+          from pathlib import Path
+
+          root = Path("/tmp/aft-build")
+          (root / "src").mkdir(parents=True, exist_ok=True)
+          shutil.copy2("aft-wire/src/App.jsx", root / "src/App.jsx")
+          (root / "package.json").write_text(json.dumps({"name": "aft-wire", "private": True, "type": "module", "scripts": {"build": "vite build"}, "dependencies": {"react": "18.3.1", "react-dom": "18.3.1", "framer-motion": "11.11.17"}, "devDependencies": {"vite": "5.4.10", "@vitejs/plugin-react": "4.3.3", "tailwindcss": "3.4.14", "postcss": "8.4.47", "autoprefixer": "10.4.20"}}), encoding="utf-8")
+          (root / "vite.config.js").write_text('import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ base: "./", plugins: [react()] });\n', encoding="utf-8")
+          (root / "postcss.config.js").write_text('export default { plugins: { tailwindcss: {}, autoprefixer: {} } };\n', encoding="utf-8")
+          (root / "tailwind.config.js").write_text('export default { content: ["./index.html", "./src/**/*.{js,jsx}"], theme: { extend: {} }, plugins: [] };\n', encoding="utf-8")
+          (root / "index.html").write_text('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AFT WIRE — Howrah</title></head><body class="bg-[#07090d]"><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>', encoding="utf-8")
+          (root / "src/index.css").write_text('@tailwind base;\n@tailwind components;\n@tailwind utilities;\n', encoding="utf-8")
+          (root / "src/main.jsx").write_text('import React from "react";import ReactDOM from "react-dom/client";import "./index.css";import App from "./App.jsx";ReactDOM.createRoot(document.getElementById("root")).render(<App />);', encoding="utf-8")
+          EOF
+          cd /tmp/aft-build && npm install --no-audit --no-fund && npm run build
+          cd "$GITHUB_WORKSPACE"
+          rm -rf aft-wire/assets aft-wire/index.html
+          cp -r /tmp/aft-build/dist/* aft-wire/
+          ls -lh aft-wire/index.html
+      - name: Commit Built AFT WIRE Site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A aft-wire
+          if ! git diff --staged --quiet; then
+            git commit -m "feat(aft-wire): build flagship lead & booking app"
+            git pull --rebase origin main || true
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
