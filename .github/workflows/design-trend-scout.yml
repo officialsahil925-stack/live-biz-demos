@@ -1,0 +1,136 @@
+name: Autonomous Daily Design Trend Scout
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scout-trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan YouTube + Elite Design Galleries (Up to 200 Items)
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          cat << 'EOF' > /tmp/scout.py
+          import datetime, json, os, re, urllib.parse, urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"}
+          YT_HANDLES = [
+              "@FluxAcademy", "@DesignCourse", "@Hyperplexed", "@olivierlarose",
+              "@Juxtopposed", "@WebDevSimplified", "@KevinPowell", "@Fireship",
+              "@framer", "@webflow", "@MalewiczHype", "@JesseShowalter",
+              "@Codegrid", "@OnlineTutorialsYT", "@developedbyed"
+          ]
+          RSS_FEEDS = [
+              ("Codrops", "https://tympanus.net/codrops/feed/"),
+              ("Dribbble", "https://dribbble.com/shots/popular.rss"),
+              ("Awwwards", "https://www.awwwards.com/blog/feed/"),
+              ("SmashingUX", "https://www.smashingmagazine.com/feed/"),
+              ("WebDev", "https://web.dev/static/blog/feed.xml"),
+          ]
+
+          def fetch(url, timeout=12):
+              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read().decode("utf-8", "ignore")
+
+          items, seen = [], set()
+          def add_item(src, title, link, pub=""):
+              key = link.strip()
+              if not title or not key or key in seen: return
+              seen.add(key)
+              items.append({"source": src, "title": re.sub(r"\s+", " ", title).strip()[:140], "url": key, "date": pub[:16]})
+
+          # 1. Resolve YouTube channel RSS feeds (15 videos per channel = ~200 videos, zero API quota)
+          for h in YT_HANDLES:
+              try:
+                  html = fetch(f"https://www.youtube.com/{h}", timeout=10)
+                  m = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{20,})"', html) or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{20,})', html)
+                  if not m: continue
+                  xml = fetch(f"https://www.youtube.com/feeds/videos.xml?channel_id={m.group(1)}", timeout=10)
+                  root = ET.fromstring(xml)
+                  ns = {"a": "http://www.w3.org/2005/Atom"}
+                  for e in root.findall("a:entry", ns)[:12]:
+                      t = e.findtext("a:title", "", ns)
+                      lk = e.find("a:link", ns)
+                      u = lk.attrib.get("href", "") if lk is not None else ""
+                      pub = e.findtext("a:published", "", ns)
+                      add_item(f"YT:{h}", t, u, pub)
+              except Exception:
+                  continue
+
+          # 2. Optional YouTube Data API v3 search if key exists
+          yt_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
+          if yt_key:
+              for q in ("awwwards website design breakdown", "gsap scroll animation website", "luxury brand website ui ux"):
+                  try:
+                      u = f"https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=date&maxResults=15&q={urllib.parse.quote(q)}&key={yt_key}"
+                      for it in json.loads(fetch(u)).get("items", []):
+                          sn = it.get("snippet", {})
+                          vid = it.get("id", {}).get("videoId", "")
+                          if vid: add_item("YT:Search", sn.get("title", ""), f"https://youtu.be/{vid}", sn.get("publishedAt", ""))
+                  except Exception:
+                      continue
+
+          # 3. Elite Web Design Galleries & Engineering Feeds
+          for name, url in RSS_FEEDS:
+              try:
+                  root = ET.fromstring(fetch(url, timeout=12))
+                  for it in root.findall(".//item")[:15]:
+                      add_item(name, it.findtext("title", ""), it.findtext("link", ""), it.findtext("pubDate", ""))
+                  ns = {"a": "http://www.w3.org/2005/Atom"}
+                  for e in root.findall("a:entry", ns)[:15]:
+                      lk = e.find("a:link", ns)
+                      add_item(name, e.findtext("a:title", "", ns), lk.attrib.get("href", "") if lk is not None else "", e.findtext("a:updated", "", ns))
+              except Exception:
+                  continue
+
+          items = items[:220]
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          Path("state").mkdir(exist_ok=True)
+          Path("state/design-trends.json").write_text(json.dumps({"updated": now, "count": len(items), "items": items}, indent=2), encoding="utf-8")
+
+          md_lines = [f"# Daily Design Trend Scout ({now})", f"Total Verified Trends Collected: **{len(items)}**", ""]
+          for x in items[:80]:
+              md_lines.append(f"- **[{x['source']}]** [{x['title']}]({x['url']})")
+          Path("state/design-intel.md").write_text("\n".join(md_lines), encoding="utf-8")
+          print(f"SCOUT OK: {len(items)} YouTube + Gallery design trends saved.", flush=True)
+
+          # 4. Synthesize Top 5 Human-Level Upgrades using Gemini API
+          gkey = os.environ.get("GEMINI_API_KEY", "").strip()
+          if gkey and items:
+              sample = "\n".join(f"- ({x['source']}) {x['title']}" for x in items[:90])
+              prompt = f"You are a 30-year Creative Director auditing today's top web design videos & Awwwards/Codrops trends:\n{sample}\n\nExtract the 5 highest-impact, human-impressing UI/UX patterns (typography, negative space, scroll choreography, visual storytelling, micro-interactions) that remove 'AI template' look for luxury local service brands like Drive & Shine (car detailing). Give concrete CSS/layout rules in crisp Hinglish + English."
+              try:
+                  req = urllib.request.Request(
+                      f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gkey}",
+                      data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8"),
+                      headers={"Content-Type": "application/json"}
+                  )
+                  out = json.loads(urllib.request.urlopen(req, timeout=35).read().decode("utf-8"))
+                  brief = out["candidates"][0]["content"]["parts"][0]["text"]
+                  Path("state/daily-upgrade-brief.md").write_text(f"# Daily Human-Taste Upgrade Brief ({now})\n\n{brief}\n", encoding="utf-8")
+                  print("AI BRIEF OK: state/daily-upgrade-brief.md updated.", flush=True)
+              except Exception as e:
+                  print(f"AI BRIEF SKIP: {str(e)[:80]}", flush=True)
+          EOF
+          python3 -u /tmp/scout.py
+      - name: Commit Daily Trend Intelligence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/design-trends.json state/design-intel.md state/daily-upgrade-brief.md 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "intel: daily YouTube + Awwwards/Codrops design trends"
+            git pull --rebase origin main || true
+            git push
+          fi
