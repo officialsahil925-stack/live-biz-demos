@@ -1,0 +1,153 @@
+/* Magic UI + Getlayers Cinematic Kit v1.0 (Reusable UI Library) */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --m-bg: #040508;
+  --m-surface: rgba(13, 17, 26, 0.72);
+  --m-border: rgba(255, 255, 255, 0.11);
+  --m-ink: #f8fafc;
+  --m-muted: #94a3b8;
+  --m-accent: #d4af6a;
+  --m-accent-2: #38bdf8;
+  --m-radius: 20px;
+}
+
+.m-stage {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.m-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 20%, rgba(212, 175, 106, 0.14), transparent 55%),
+              radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.12), transparent 50%),
+              var(--m-bg);
+}
+
+.m-glass {
+  background: var(--m-surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+}
+
+/* Magic UI: Animated Border Beam */
+.m-beam {
+  position: relative;
+  border-radius: var(--m-radius);
+  padding: 1.5px;
+  background: conic-gradient(from var(--beam-angle), transparent 62%, var(--m-accent) 82%, var(--m-accent-2) 94%, transparent 100%);
+  animation: m-spin 4.8s linear infinite;
+}
+.m-beam > .m-beam-inner {
+  background: #080b12;
+  border-radius: calc(var(--m-radius) - 1.5px);
+  height: 100%;
+}
+@keyframes m-spin { to { --beam-angle: 360deg; } }
+
+/* Magic UI: Shimmer CTA Button */
+.m-shimmer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+  color: #05060a;
+  background: linear-gradient(135deg, var(--m-accent), #f59e0b);
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s;
+  box-shadow: 0 0 24px rgba(212, 175, 106, 0.28);
+}
+.m-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-24deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: m-sweep 3.2s ease-in-out infinite;
+}
+.m-shimmer:active { transform: scale(0.96); }
+@keyframes m-sweep { 0%, 60% { transform: translateX(-120%) skewX(-24deg); } 100% { transform: translateX(140%) skewX(-24deg); } }
+
+/* Magic UI: Glass Bento Grid + Spotlight */
+.m-bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+.m-spot {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s;
+}
+.m-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(212, 175, 106, 0.18), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.m-spot:hover::before { opacity: 1; }
+
+/* Magic UI: Infinite Marquee */
+.m-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.m-marquee-track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  animation: m-scroll 24s linear infinite;
+}
+.m-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--m-border);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+@keyframes m-scroll { to { transform: translateX(-50%); } }
+
+/* Getlayers-style Kinetic Blur Reveal */
+.m-blur-in {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(22px) scale(0.98);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.m-blur-in.in { opacity: 1; filter: blur(0); transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-beam, .m-shimmer::after, .m-marquee-track { animation: none !important; }
+  .m-blur-in { opacity: 1; filter: none; transform: none; }
+}
