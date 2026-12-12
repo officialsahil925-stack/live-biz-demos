@@ -1,76 +1,98 @@
 name: Autonomous QA Test Agent
 
 on:
-  workflow_dispatch:
   push:
-    paths-ignore:
-      - "state/**"
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  qa-audit:
+  audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Deep Brand, Logo, Photos & Live URL Audit
+      - run: python3 -m pip install -q pillow requests
+      - name: Audit Repo, Assets & Live Pages
         env:
           PYTHONUNBUFFERED: "1"
-          REPO: ${{ github.repository }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 -u - << 'EOF'
-          import datetime, os, urllib.request
+          import os, re, time, urllib.request
           from pathlib import Path
+          from PIL import Image
 
-          owner, repo = os.environ["REPO"].split("/", 1)
-          base = f"https://{owner}.github.io/{repo}/"
-          passes, fails = [], []
+          t0 = time.time()
+          tag = lambda: f"[+{int(time.time()-t0):03d}s]"
+          lines = [f"# QA Agent Report ({time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())})", ""]
 
-          # 1. Verify Real Logo Sync
-          for p in [Path("demos/drive-shine/assets/logo.svg"), Path("drive-shine/assets/logo.svg")]:
-              if p.exists() and p.stat().st_size > 80: passes.append(f"Real logo present: {p}")
-              else: fails.append(f"Missing real logo: {p}")
+          # 1. Workflow YAML hygiene
+          for wf in sorted(Path(".github/workflows").glob("*.yml")):
+              raw = wf.read_text(encoding="utf-8", errors="ignore")
+              first = raw.splitlines()[0] if raw.splitlines() else ""
+              if first.startswith("Name:"):
+                  lines.append(f"- **FAIL** `{wf}`: Line 1 uses `Name:` instead of `name:`")
+              else:
+                  lines.append(f"- **PASS** `{wf}`")
 
-          # 2. Verify Custom Generated Studio Photos (not empty)
-          for fn in ("hero-bay.jpg", "car-bay.jpg", "bike-bay.jpg", "step-1-inspect.jpg", "step-3-polish.jpg", "step-4-handover.jpg"):
-              fp = Path("demos/drive-shine/assets") / fn
-              if fp.exists() and fp.stat().st_size > 10000: passes.append(f"Custom photo OK: {fn} ({fp.stat().st_size//1024} KB)")
-              else: fails.append(f"Missing custom photo: {fp} -> run 'Auto Generate Client Assets'")
-
-          # 3. Verify All 3 Brand Pages Have Logo + Motion + No Generic Unsplash Fallback
-          for fld in ("professional", "expert", "world-class"):
-              hp = Path(f"demos/drive-shine/{fld}/index.html")
-              if not hp.exists(): fails.append(f"Missing {hp}"); continue
-              txt = hp.read_text(encoding="utf-8")
-              if "logo.svg" in txt: passes.append(f"{fld}: uses real logo.svg")
-              else: fails.append(f"{fld}: real logo.svg not wired")
-              if "tilt-card" in txt and "j-fill" in txt: passes.append(f"{fld}: 2060 motion & journey active")
-              else: fails.append(f"{fld}: motion engine missing")
-              if "images.unsplash.com" in txt: fails.append(f"{fld}: still falling back to Unsplash -> run auto-assets")
-              else: passes.append(f"{fld}: 100% custom studio photos active")
-
-              url = f"{base}demos/drive-shine/{fld}/"
+          # 2. Asset integrity check
+          bad_imgs = 0
+          for img in sorted(Path(".").rglob("*")):
+              if ".git" in img.parts or img.suffix.lower() not in (".webp", ".jpg", ".jpeg", ".png"):
+                  continue
+              if img.stat().st_size < 1000:
+                  lines.append(f"- **FAIL** `{img}`: small file ({img.stat().st_size}B)")
+                  bad_imgs += 1
+                  continue
               try:
-                  code = urllib.request.urlopen(url, timeout=15).getcode()
-                  passes.append(f"Live HTTP {code}: {url}")
+                  with Image.open(img) as im:
+                      w, h = im.size
+                  if w < 200 or h < 200:
+                      lines.append(f"- **FAIL** `{img}`: tiny dimensions {w}x{h}")
+                      bad_imgs += 1
               except Exception as e:
-                  fails.append(f"Live URL error {url}: {str(e)[:50]}")
+                  lines.append(f"- **FAIL** `{img}`: corrupt image ({str(e)[:40]})")
+                  bad_imgs += 1
+          lines.append(f"- **SUMMARY ASSETS**: {bad_imgs} broken images found")
 
-          os.makedirs("state", exist_ok=True)
-          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-          rep = "\n".join([f"# QA Agent v2 Report ({now})", f"PASS: {len(passes)} | FAIL: {len(fails)}", "", "## FAIL"] + ([f"- {x}" for x in fails] or ["- None! Everything verified."]) + ["", "## PASS"] + [f"- {x}" for x in passes])
-          Path("state/qa-agent-report.md").write_text(rep, encoding="utf-8")
-          print("\n" + rep, flush=True)
+          # 3. Live GitHub Pages probe
+          owner, repo = os.environ.get("GITHUB_REPOSITORY", "officialsahil925-stack/live-biz-demos").split("/", 1)
+          base = f"https://{owner}.github.io/{repo}"
+          targets = [
+              f"{base}/",
+              f"{base}/flagship/",
+              f"{base}/demos/drive-shine/professional/",
+              f"{base}/demos/drive-shine/expert/",
+              f"{base}/demos/drive-shine/world-class/",
+          ]
+          for u in targets:
+              code = "ERR"
+              for _ in range(2):
+                  try:
+                      req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                      with urllib.request.urlopen(req, timeout=15) as r:
+                          code = str(r.status)
+                      break
+                  except Exception as e:
+                      code = getattr(e, "code", "ERR")
+                      time.sleep(2)
+              status = "PASS" if str(code) == "200" else "FAIL"
+              print(f"{tag()} {status} {u} -> HTTP {code}", flush=True)
+              lines.append(f"- **{status}** `{u}` -> HTTP `{code}`")
+
+          Path("state").mkdir(exist_ok=True)
+          Path("state/qa-agent-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
       - name: Save QA Report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/qa-agent-report.md
+          git add state/qa-agent-report.md 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "qa-agent v2: brand logo, photos & motion audit"
+            git commit -m "qa: automated repo & live pages audit"
             git pull --rebase origin main || true
             git push
           fi
