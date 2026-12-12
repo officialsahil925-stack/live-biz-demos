@@ -16,7 +16,7 @@ on:
         required: true
         default: "6292070697"
       run_vision_qa:
-        description: "Auto-audit & fix weak photos with Gemini Vision?"
+        description: "Auto-audit weak photos with Gemini Vision?"
         type: boolean
         default: true
 
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: "20"
       - run: python3 -m pip install -q pillow
-      - name: Sync Assets & Autonomous Gemini Vision QA Critic
+      - name: Sync Assets & Autonomous Gemini Vision QA
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -54,21 +54,25 @@ jobs:
           from PIL import Image, ImageOps
 
           adir = Path("demos/drive-shine/assets")
+          adir.mkdir(parents=True, exist_ok=True)
           pub = Path("/tmp/flagship-build/public/assets")
           pub.mkdir(parents=True, exist_ok=True)
           logos = sorted([p for p in Path(".").rglob("logo.svg") if ".git" not in p.parts and p.stat().st_size > 80], key=lambda p: len(str(p)))
-          if logos: shutil.copy2(logos[0], adir / "logo.svg")
+          if logos and logos[0].resolve() != (adir / "logo.svg").resolve():
+              shutil.copy2(logos[0], adir / "logo.svg")
           for f in adir.glob("*.*"):
-              if f.suffix.lower() in (".webp", ".jpg", ".svg", ".png"): shutil.copy2(f, pub / f.name)
+              if f.suffix.lower() in (".webp", ".jpg", ".svg", ".png"):
+                  shutil.copy2(f, pub / f.name)
 
           gkey = os.environ.get("GEMINI_API_KEY", "").strip()
           if not gkey or os.environ.get("RUN_QA") != "true":
-              print("VISION QA: skipped (no key or disabled).", flush=True); raise SystemExit(0)
+              print("VISION QA: skipped.", flush=True)
+              raise SystemExit(0)
 
           prompts = {
-              "hero-car.webp": "Dramatic low three-quarter shot of mirror-gloss jet-black luxury SUV inside dark obsidian detailing studio with overhead white hex LED bars, blank black plate, 50mm f/1.8 DSLR, zero text, zero people",
+              "hero-car.webp": "Dramatic low three-quarter shot of mirror-gloss jet-black luxury SUV inside dark obsidian detailing studio with hex white LED bars, blank black plate, 50mm f/1.8 DSLR, zero text, zero people",
               "ba-after.webp": "Macro studio photo of flawless liquid-mirror jet-black car bonnet reflecting crisp overhead hexagonal white LED bars, zero swirls, 85mm f/2 DSLR, zero text",
-              "headlight-split.webp": "50/50 split macro photo of modern car headlight with yellow tape down center, left half foggy oxidized yellow, right half crystal clear glass, studio lighting, zero text",
+              "headlight-split.webp": "50/50 split macro photo of modern car headlight with yellow tape down center, left half foggy yellow oxidized, right half crystal clear glass, studio lighting, zero text",
               "ceramic-beads.webp": "85mm macro low-angle photo of tight spherical water droplets beading sharply on mirror-gloss black ceramic coated car fender under white LED strips, zero text",
               "interior-rhd.webp": "Open right-hand-drive Indian SUV front right door showing spotless matte-black perforated leather seats, right-side steering wheel, blank metal sill, DSLR, zero text",
               "bike-tank.webp": "Close-up studio DSLR photo of glossy jet-black Royal Enfield style teardrop fuel tank and mirror chrome engine fins under white studio LED bars, zero text",
@@ -76,30 +80,33 @@ jobs:
           log = ["# Autonomous Vision QA Report", ""]
           for fn, regen_p in prompts.items():
               fp = adir / fn
-              if not fp.exists(): continue
+              if not fp.exists():
+                  continue
               try:
                   b64 = base64.b64encode(fp.read_bytes()).decode()
-                  body = {"contents": [{"parts": [{"text": 'Rate this automotive detailing photo 1-10 for photorealism, dark luxury studio lighting, and zero garbled text/artifacts. Reply strictly JSON: {"score": 8, "reason": "short"}'}, {"inline_data": {"mime_type": "image/webp", "data": b64}}]}]}
+                  body = {"contents": [{"parts": [{"text": 'Rate this automotive detailing photo 1-10 for photorealism, dark luxury studio lighting, and zero garbled text. Reply strictly JSON: {"score": 8, "reason": "short"}'}, {"inline_data": {"mime_type": "image/webp", "data": b64}}]}]}
                   req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gkey}", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
                   txt = json.loads(urllib.request.urlopen(req, timeout=25).read().decode())["candidates"][0]["content"]["parts"][0]["text"]
                   m = re.search(r"\{.*\}", txt, re.S)
                   res = json.loads(m.group(0)) if m else {"score": 8, "reason": "ok"}
                   sc = int(res.get("score", 8))
                   log.append(f"- **{fn}**: {sc}/10 — {res.get('reason','')}")
-                  print(f"VISION QA {fn}: {sc}/10 ({res.get('reason','')})", flush=True)
+                  print(f"VISION QA {fn}: {sc}/10", flush=True)
                   if sc < 7:
                       w, h = (1200, 760) if fn == "hero-car.webp" else (960, 640)
                       u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(regen_p)}?width={w}&height={h}&model=flux&nologo=true&seed={random.randint(1000,999999)}"
                       raw = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=45).read()
-                      buf = io.BytesIO(); ImageOps.fit(Image.open(io.BytesIO(raw)).convert("RGB"), (w, h)).save(buf, format="WEBP", quality=84)
-                      fp.write_bytes(buf.getvalue()); (pub / fn).write_bytes(buf.getvalue())
+                      buf = io.BytesIO()
+                      ImageOps.fit(Image.open(io.BytesIO(raw)).convert("RGB"), (w, h)).save(buf, format="WEBP", quality=84)
+                      fp.write_bytes(buf.getvalue())
+                      (pub / fn).write_bytes(buf.getvalue())
                       log.append(f"  - Auto-regenerated {fn} (scored {sc}/10)")
               except Exception as e:
                   print(f"VISION QA WARN {fn}: {str(e)[:60]}", flush=True)
           Path("state").mkdir(exist_ok=True)
           Path("state/vision-qa.md").write_text("\n".join(log) + "\n", encoding="utf-8")
           EOF
-      - name: Scaffold & Build React + Tailwind + Framer Motion + GSAP + Lenis
+      - name: Build React + Tailwind + Framer Motion + GSAP + Lenis
         env:
           BIZ: ${{ github.event.inputs.business_name }}
           CITY: ${{ github.event.inputs.city_area }}
@@ -226,4 +233,6 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
       - name: Verify Live HTTP 200
-        run: sleep 6 && echo "FLAGSHIP LIVE: $(curl -s -o /dev/null -w '%{http_code}' https://officialsahil925-stack.github.io/live-biz-demos/flagship/)"
+        run: |
+          sleep 6
+          echo "FLAGSHIP_HTTP=$(curl -s -o /dev/null -w '%{http_code}' https://officialsahil925-stack.github.io/live-biz-demos/flagship/)"
