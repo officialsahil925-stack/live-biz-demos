@@ -1,7 +1,7 @@
-# GBP Rank Tracker — Drive & Shine (2026-12-12 08:50 UTC)
-**Area:** Balitikuri, Bankra, Howrah | **Phone:** 6292070697
+# GBP Rank Tracker —  (2026-12-13 16:30 UTC)
+**Area:**  | **Phone:** 
 
-- **car detailing Balitikuri, Bankra, Howrah**: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
+- **car detailing **: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
 - **car polishing Balitikuri Howrah**: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
 - **bike detailing Bankra Howrah**: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
 - **ceramic coating Howrah**: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
