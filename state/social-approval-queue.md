@@ -1,4 +1,4 @@
-# Social & GBP Approval Queue (2026-12-17)
+# Social & GBP Approval Queue (2026-12-18)
 **Status:** Pending Your Approval Before Posting
 
 ## [ ] Instagram / Facebook Reel Hook
