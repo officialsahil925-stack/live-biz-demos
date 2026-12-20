@@ -1,4 +1,4 @@
-# GBP Rank Tracker —  (2026-12-19 08:22 UTC)
+# GBP Rank Tracker —  (2026-12-20 08:37 UTC)
 **Area:**  | **Phone:** 
 
 - **car detailing **: `Manual Check Needed` | Tip: Add `SERPER_API_KEY` secret or log Maps pack position manually
